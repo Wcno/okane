@@ -1,8 +1,16 @@
-import { Ellipsis, Plus, X } from 'lucide-react'
-import { useEffect } from 'react'
+import { ChevronDown, Ellipsis, Plus, X } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useSignedInUser } from '../auth/context'
-import { bottomBarDestinations, navigationGroups, profileDestinations, type Destination } from '../navigation'
+import {
+  bottomBarDestinations,
+  canQuickRegister,
+  profileDestinations,
+  sectionGroups,
+  standaloneDestinations,
+  type Destination,
+  type NavigationGroup,
+} from '../navigation'
 import { useData } from '../state/context'
 import { CatalogGate } from './CatalogGate'
 import { ExpenseForm } from './ExpenseForm'
@@ -34,61 +42,123 @@ function SidebarLink({ destination }: { destination: Destination }) {
   )
 }
 
-function ProfileLink({ destination }: { destination: Destination }) {
-  const Icon = destination.icon
-  return (
-    <NavLink
-      to={destination.path}
-      end
-      className={({ isActive }) =>
-        `flex h-10 w-full items-center gap-3 rounded-xl px-2 text-[0.95rem] transition-colors duration-150 ${
-          isActive
-            ? 'bg-surface font-semibold text-ink shadow-card'
-            : 'font-medium text-ink-2 hover:bg-[color-mix(in_oklab,var(--ink)_6%,transparent)] hover:text-ink'
-        }`
-      }
-    >
-      <Icon size={18} strokeWidth={2} className="shrink-0" aria-hidden="true" />
-      {destination.name}
-    </NavLink>
-  )
+function sectionContainingPath(groups: NavigationGroup[], pathname: string): string | null {
+  for (const group of groups) {
+    if (group.title && group.destinations.some((destination) => isCurrent(destination, pathname))) {
+      return group.title
+    }
+  }
+  return null
 }
 
 function Sidebar() {
   const { user } = useSignedInUser()
+  const { pathname } = useLocation()
+  const [openSection, setOpenSection] = useState<string | null>(() =>
+    sectionContainingPath(sectionGroups, pathname),
+  )
+  const [profileOpen, setProfileOpen] = useState(false)
+
+  useEffect(() => {
+    setOpenSection(sectionContainingPath(sectionGroups, pathname))
+    setProfileOpen(false)
+  }, [pathname])
+
   return (
-    <aside className="sticky top-0 hidden h-dvh flex-col border-r border-line px-4 pb-5 pt-7 lg:flex">
+    <aside className="sticky top-0 z-30 hidden h-dvh flex-col overflow-y-auto border-r border-line px-4 pb-4 pt-5 lg:flex">
       <div className="px-2">
         <Logo />
       </div>
-      <nav aria-label="Secciones" className="mt-8 flex-1 space-y-6 overflow-y-auto">
-        {navigationGroups.map((group) => (
-          <div key={group.title ?? 'home'}>
-            {group.title && (
-              <h2 className="mb-1.5 px-3 text-[0.8rem] font-medium text-ink-3">{group.title}</h2>
-            )}
-            <ul className="space-y-0.5">
-              {group.destinations.map((destination) => (
-                <li key={destination.path}>
-                  <SidebarLink destination={destination} />
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
+      <nav aria-label="Secciones" className="mt-6 flex-1 space-y-1">
+        <ul className="space-y-0">
+          {standaloneDestinations.map((destination) => (
+            <li key={destination.path}>
+              <SidebarLink destination={destination} />
+            </li>
+          ))}
+        </ul>
+        {sectionGroups.map((group) => {
+          const title = group.title as string
+          const isOpen = openSection === title
+          return (
+            <div key={title}>
+              <button
+                type="button"
+                onClick={() => setOpenSection(isOpen ? null : title)}
+                aria-expanded={isOpen}
+                className="flex h-10 w-full items-center justify-between rounded-xl px-3 text-[0.95rem] font-medium text-ink-2 transition-colors duration-150 hover:bg-[color-mix(in_oklab,var(--ink)_6%,transparent)] hover:text-ink"
+              >
+                <span>{title}</span>
+                <ChevronDown
+                  size={18}
+                  strokeWidth={2}
+                  aria-hidden="true"
+                  className={`transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
+                />
+              </button>
+              <div
+                className={`grid transition-[grid-template-rows,opacity] duration-200 ease-out ${
+                  isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
+                }`}
+              >
+                <ul className="space-y-0 overflow-hidden" aria-hidden={!isOpen}>
+                  {group.destinations.map((destination) => (
+                    <li key={destination.path}>
+                      <SidebarLink destination={destination} />
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          )
+        })}
       </nav>
-      <div className="space-y-3 border-t border-line px-1 pt-4">
-        <p className="truncate px-2 text-[0.87rem] text-ink-2" title={user.email}>
-          <span className="sr-only">Sesión iniciada como </span>
-          {user.email}
-        </p>
-        {profileDestinations.map((destination) => (
-          <ProfileLink key={destination.path} destination={destination} />
-        ))}
-        <SignOutButton
-          iconSize={18}
-          className="flex h-10 w-full items-center gap-3 rounded-xl px-2 text-left text-[0.95rem] font-medium text-ink-2 transition-colors duration-150 hover:bg-[color-mix(in_oklab,var(--ink)_6%,transparent)] hover:text-ink disabled:opacity-70"
-        />
+      <div className="relative border-t border-line px-1 pt-3">
+        <button
+          type="button"
+          onClick={() => setProfileOpen((open) => !open)}
+          aria-expanded={profileOpen}
+          aria-haspopup="menu"
+          className="flex h-10 w-full items-center gap-2 rounded-xl px-2 text-left text-[0.87rem] text-ink-2 transition-colors duration-150 hover:bg-[color-mix(in_oklab,var(--ink)_6%,transparent)] hover:text-ink"
+          title={user.email}
+        >
+          <span className="min-w-0 flex-1 truncate">
+            <span className="sr-only">Sesión iniciada como </span>
+            {user.email}
+          </span>
+          <ChevronDown
+            size={16}
+            strokeWidth={2}
+            aria-hidden="true"
+            className={`shrink-0 transition-transform duration-200 ${profileOpen ? 'rotate-180' : ''}`}
+          />
+        </button>
+        {profileOpen && (
+          <>
+            <div
+              className="fixed inset-0 z-10"
+              aria-hidden="true"
+              onClick={() => setProfileOpen(false)}
+            />
+            <div
+              role="menu"
+              className="absolute bottom-full left-1 right-1 z-20 mb-2 rounded-xl border border-line bg-surface p-2 shadow-float"
+            >
+              <ul className="space-y-0">
+                {profileDestinations.map((destination) => (
+                  <li key={destination.path}>
+                    <SidebarLink destination={destination} />
+                  </li>
+                ))}
+              </ul>
+              <div className="my-1 border-t border-line" />
+              <SignOutButton
+                iconSize={18}
+                className="flex h-10 w-full items-center gap-3 rounded-xl px-3 text-left text-[0.95rem] font-medium text-ink-2 transition-colors duration-150 hover:bg-[color-mix(in_oklab,var(--ink)_6%,transparent)] hover:text-ink disabled:opacity-70"
+              />
+            </div>
+          </>
+        )}
       </div>
     </aside>
   )
@@ -113,6 +183,7 @@ function BottomBarLink({ destination }: { destination: Destination }) {
 
 function BottomBar() {
   const { openForm } = useData()
+  const showQuickRegister = canQuickRegister(useLocation().pathname)
   return (
     <nav
       aria-label="Secciones"
@@ -122,16 +193,20 @@ function BottomBar() {
         {bottomBarDestinations.left.map((destination) => (
           <BottomBarLink key={destination.path} destination={destination} />
         ))}
-        <div className="flex items-center justify-center">
-          <button
-            type="button"
-            onClick={openForm}
-            aria-label="Registrar gasto"
-            className="grid size-13 -translate-y-3 place-items-center rounded-full bg-primary text-on-primary shadow-float transition-transform duration-150 active:scale-95"
-          >
-            <Plus size={26} strokeWidth={2.4} aria-hidden="true" />
-          </button>
-        </div>
+        {showQuickRegister ? (
+          <div className="flex items-center justify-center">
+            <button
+              type="button"
+              onClick={openForm}
+              aria-label="Registrar gasto"
+              className="grid size-13 -translate-y-3 place-items-center rounded-full bg-primary text-on-primary shadow-float transition-transform duration-150 active:scale-95"
+            >
+              <Plus size={26} strokeWidth={2.4} aria-hidden="true" />
+            </button>
+          </div>
+        ) : (
+          <div className="flex items-center justify-center" />
+        )}
         {bottomBarDestinations.right.map((destination) => (
           <BottomBarLink key={destination.path} destination={destination} />
         ))}
@@ -175,6 +250,7 @@ function Notice() {
 
 export function AppShell() {
   const { openForm } = useData()
+  const showQuickRegister = canQuickRegister(useLocation().pathname)
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[248px_minmax(0,1fr)]">
       <Sidebar />
@@ -183,16 +259,18 @@ export function AppShell() {
           <Logo />
         </header>
         <div className="relative mx-auto w-full max-w-[1180px]">
-          <div className="absolute right-10 top-9 z-10 hidden lg:block">
-            <button
-              type="button"
-              onClick={openForm}
-              className="inline-flex h-10 items-center gap-2 rounded-full bg-primary pl-3.5 pr-4.5 text-[0.95rem] font-semibold text-on-primary transition-transform duration-150 hover:-translate-y-px active:translate-y-0"
-            >
-              <Plus size={18} strokeWidth={2.4} aria-hidden="true" />
-              Registrar gasto
-            </button>
-          </div>
+          {showQuickRegister && (
+            <div className="absolute right-10 top-9 z-10 hidden lg:block">
+              <button
+                type="button"
+                onClick={openForm}
+                className="inline-flex h-10 items-center gap-2 rounded-full bg-primary pl-3.5 pr-4.5 text-[0.95rem] font-semibold text-on-primary transition-transform duration-150 hover:-translate-y-px active:translate-y-0"
+              >
+                <Plus size={18} strokeWidth={2.4} aria-hidden="true" />
+                Registrar gasto
+              </button>
+            </div>
+          )}
           <main className="w-full px-4 pb-28 pt-2 sm:px-6 lg:px-10 lg:pb-14 lg:pt-9">
             <CatalogGate>
               <Outlet />
