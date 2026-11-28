@@ -66,7 +66,35 @@ export const preferences: Destination = { path: '/settings', name: 'Preferencias
 /** The profile links shown in the sidebar and in Menú, in display order. */
 export const profileDestinations: Destination[] = [preferences, integrations, changePassword, userDeletion]
 
+/** Destinations rendered as top-level sidebar links, above the collapsible sections. */
+export const standaloneDestinations: Destination[] = [dashboard, movements]
+
+/** Collapsible sections of the desktop sidebar, in display order. */
+export const sectionGroups: NavigationGroup[] = [
+  {
+    title: 'Planificación',
+    destinations: [
+      budgets,
+      { path: '/categories', name: 'Categorías', icon: Tags },
+      { path: '/recurring-payments', name: 'Pagos recurrentes', icon: Repeat },
+      { path: '/savings/projection', name: 'Proyección', icon: Calculator, alsoActiveOn: ['/investments/projection'] },
+    ],
+  },
+  {
+    title: 'Patrimonio',
+    destinations: [
+      { path: '/accounts', name: 'Cuentas', icon: Wallet },
+      { path: '/investments/dashboard', name: 'Inversiones', icon: ChartLine },
+      { path: '/investments/positions', name: 'Posiciones', icon: ChartPie },
+    ],
+  },
+]
+
 export const allDestinations =navigationGroups.flatMap((group) => group.destinations)
 
 /** Destinations that fit in the mobile bottom bar; the rest appear under the Spanish More label. */
 export const bottomBarDestinations = { left: [dashboard, movements], right: [budgets] }
+
+/** The routes that render the quick-register button of the AppShell. */
+export const canQuickRegister = (pathname: string) =>
+  pathname === dashboard.path || pathname === movements.path

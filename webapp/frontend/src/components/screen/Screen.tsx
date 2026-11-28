@@ -1,7 +1,8 @@
 import { ArrowLeft, CircleCheck, Plus, type LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { useDocumentTitle } from '../../lib/useDocumentTitle'
+import { canQuickRegister } from '../../navigation'
 import type { Loaded } from '../../lib/useLoaded'
 import { smallSecondaryButtonClassName } from '../buttons'
 import { FormAlert } from '../FormAlert'
@@ -52,6 +53,8 @@ export function ScreenHeader({
   action?: { to: string; label: string; shortLabel?: string }
 }) {
   useDocumentTitle(title)
+  const pathname = useLocation().pathname
+  const promoteAction = action && !canQuickRegister(pathname)
   return (
     <header className="mb-5 lg:mb-7 lg:pr-48">
       {back && (
@@ -66,7 +69,7 @@ export function ScreenHeader({
           {intro && <p className="mt-1 max-w-[60ch] text-ink-2">{intro}</p>}
         </div>
         {action && (
-          <Link to={action.to} aria-label={action.label} className={`${primaryActionClassName} lg:h-10`}>
+          <Link to={action.to} aria-label={action.label} className={`${primaryActionClassName} lg:h-10${promoteAction ? ' lg:absolute lg:right-10 lg:top-9' : ''}`}>
             <Plus size={18} strokeWidth={2.4} aria-hidden="true" />
             <ActionLabel label={action.label} shortLabel={action.shortLabel} />
           </Link>
