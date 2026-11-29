@@ -1,5 +1,5 @@
 import { useId, useState, type KeyboardEvent } from 'react'
-import { formatMoney } from '../../lib/money'
+import { formatMoney, moneyColor } from '../../lib/money'
 import { shortMonthName } from '../../lib/months'
 import type { NetWorthPeriod } from '../../netWorth/api'
 import {
@@ -151,7 +151,7 @@ export function NetWorthChart({ periods }: { periods: NetWorthPeriod[] }) {
                 {shortMonthName(shown.period.month)}
                 {shown.period.estimated ? ' · estimado' : ''}
               </text>
-              <text x={tagX + 10} y={tagY + 30} className="fill-ink" fontSize={12} fontWeight={600}>
+              <text x={tagX + 10} y={tagY + 30} className={`fill-current ${moneyColor(shown.period.netWorth)}`} fontSize={12} fontWeight={600}>
                 {formatMoney(shown.period.netWorth)}
               </text>
             </g>

@@ -2,6 +2,7 @@ import { toCents } from '../../lib/decimal'
 import type { Dashboard } from '../../dashboard/api'
 import { percentOf, perDaySentence } from '../../dashboard/presentation'
 import { formatMoney } from '../../lib/money'
+import { Money } from '../Money'
 import { BigFigure } from './BigFigure'
 import { Card } from './Card'
 
@@ -19,7 +20,7 @@ export function AvailableCard({ dashboard }: { dashboard: Dashboard }) {
       <div className="mt-7 border-t border-line pt-5">
         <div className="flex items-baseline justify-between gap-4 text-[0.95rem]">
           <span className="text-ink-2">Saldo en Cuentas de gastos</span>
-          <span className="font-semibold tabular-nums">{formatMoney(spendingBalance)}</span>
+          <Money amount={spendingBalance} className="font-semibold tabular-nums" />
         </div>
 
         <div
@@ -41,7 +42,7 @@ export function AvailableCard({ dashboard }: { dashboard: Dashboard }) {
           <div className="flex items-baseline gap-2">
             <span className="size-2.5 translate-y-px rounded-full bg-ink" aria-hidden="true" />
             <dt className="text-ink-2">Disponible</dt>
-            <dd className="font-semibold tabular-nums">{formatMoney(available)}</dd>
+            <dd className="font-semibold tabular-nums"><Money amount={available} /></dd>
           </div>
           <div className="flex items-baseline gap-2">
             <span className="size-2.5 translate-y-px rounded-full bg-ink/30" aria-hidden="true" />

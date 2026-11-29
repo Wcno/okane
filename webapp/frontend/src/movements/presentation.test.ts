@@ -45,11 +45,12 @@ describe('describeMovement', () => {
       record: { id: 5, date: '2026-11-04', amount: '25.00', sourceAccountId: 3, destinationAccountId: 4, description: '' },
     }
 
-    expect(describeMovement(expense, accounts)).toMatchObject({ details: 'Gasto · Corriente', to: '/expenses/5/edit', action: 'Editar gasto', amount: '12.50' })
-    expect(describeMovement(income, accounts)).toMatchObject({ title: 'Salario', details: 'Ingreso · Corriente', to: '/incomes/5/edit' })
+    expect(describeMovement(expense, accounts)).toMatchObject({ details: 'Gasto · Corriente', to: '/expenses/5/edit', action: 'Editar gasto', amount: '-12.50' })
+    expect(describeMovement(income, accounts)).toMatchObject({ title: 'Salario', details: 'Ingreso · Corriente', to: '/incomes/5/edit', amount: '40.00' })
     expect(describeMovement(transfer, accounts)).toMatchObject({
       title: 'Corriente → Bróker',
       details: 'Transferencia · Aporte',
+      amount: '25.00',
       to: '/transfers/5/edit',
       action: 'Editar transferencia',
     })

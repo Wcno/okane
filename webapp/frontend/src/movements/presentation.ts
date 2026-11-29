@@ -45,7 +45,7 @@ function describe(movement: Movement, accounts: Map<number, Account>): MovementT
     case 'expense':
       return {
         ...describeExpense(movement.record, name(movement.record.accountId)),
-        amount: movement.record.amount,
+        amount: `-${movement.record.amount}`,
       }
     case 'income':
       return {
@@ -54,11 +54,13 @@ function describe(movement: Movement, accounts: Map<number, Account>): MovementT
       }
     case 'transfer':
       return { ...describeTransfer(movement.record, accounts), amount: movement.record.amount }
-    default:
+    default: {
+      const amount = cashMoved(movement.record)
       return {
         ...describeTransaction(movement.record, name(movement.record.accountId)),
-        amount: cashMoved(movement.record),
+        amount: movement.type === 'buy' ? `-${amount}` : amount,
       }
+    }
   }
 }
 

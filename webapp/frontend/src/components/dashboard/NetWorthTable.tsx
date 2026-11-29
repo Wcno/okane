@@ -1,12 +1,14 @@
+import type { ReactNode } from 'react'
 import { formatMoney } from '../../lib/money'
 import { monthName } from '../../lib/months'
 import type { NetWorthPeriod } from '../../netWorth/api'
+import { Money } from '../Money'
 
-function Figure({ label, amount, strong = false }: { label: string; amount: string; strong?: boolean }) {
+function Figure({ label, children, strong = false }: { label: string; children: ReactNode; strong?: boolean }) {
   return (
     <div className="flex items-baseline justify-between gap-4">
       <dt className="text-ink-3">{label}</dt>
-      <dd className={`tabular-nums ${strong ? 'font-semibold' : 'text-ink-2'}`}>{amount}</dd>
+      <dd className={`tabular-nums ${strong ? 'font-semibold' : 'text-ink-2'}`}>{children}</dd>
     </div>
   )
 }
@@ -30,10 +32,10 @@ export function NetWorthTable({ periods }: { periods: NetWorthPeriod[] }) {
               {period.estimated && <span className="ml-1.5 font-normal text-ink-3">(estimado)</span>}
             </h4>
             <dl className="mt-1.5 space-y-1 text-[0.9rem]">
-              <Figure label="Patrimonio" amount={formatMoney(period.netWorth)} strong />
-              <Figure label="Saldos iniciales" amount={formatMoney(period.openingBalancesAdded, { sign: true })} />
-              <Figure label="Ahorro neto" amount={formatMoney(period.netSavings)} />
-              <Figure label="Rendimiento" amount={formatMoney(period.periodReturn, { sign: true })} />
+              <Figure label="Patrimonio" strong><Money amount={period.netWorth} /></Figure>
+              <Figure label="Saldos iniciales">{formatMoney(period.openingBalancesAdded, { sign: true })}</Figure>
+              <Figure label="Ahorro neto"><Money amount={period.netSavings} /></Figure>
+              <Figure label="Rendimiento"><Money amount={period.periodReturn} signed /></Figure>
             </dl>
           </li>
         ))}

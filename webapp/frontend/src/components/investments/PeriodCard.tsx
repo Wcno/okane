@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { getPerformance } from '../../investments/portfolio'
 import { formatDay, isCalendarDay, todayInPanama } from '../../lib/dates'
-import { formatMoney } from '../../lib/money'
 import { useLoaded } from '../../lib/useLoaded'
 import { Card } from '../dashboard/Card'
+import { Money } from '../Money'
 import { Pending } from '../screen/Screen'
 import { TextField } from '../TextField'
 import { Figure, ReturnLine } from './Figures'
@@ -24,10 +24,10 @@ function Period({ from }: { from: string }) {
       </div>
       <dl className="mt-4 grid grid-cols-1 gap-3 min-[420px]:grid-cols-2">
         <Figure label="Acumulado al cierre" hint={`Al final del ${formatDay(period.to)}`}>
-          {formatMoney(period.closingReturn)}
+          <Money amount={period.closingReturn} signed />
         </Figure>
         <Figure label="Acumulado al inicio" hint="Al final del día anterior al período">
-          {formatMoney(period.openingReturn)}
+          <Money amount={period.openingReturn} signed />
         </Figure>
       </dl>
     </>

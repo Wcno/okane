@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatMoney, formatCompactMoney, moneyParts } from './money'
+import { formatMoney, formatCompactMoney, moneyColor, moneyParts } from './money'
 
 describe('formatMoney', () => {
   it('uses comma grouping and always shows two decimal places', () => {
@@ -15,6 +15,16 @@ describe('formatMoney', () => {
     expect(formatMoney(541.65, { sign: true })).toBe('+$541.65')
     expect(formatMoney(-64.95, { sign: true })).toBe('−$64.95')
     expect(formatMoney(0, { sign: true })).toBe('$0.00')
+    expect(formatMoney('-0.00', { sign: true })).toBe('$0.00')
+  })
+})
+
+describe('moneyColor', () => {
+  it('colors each sign and keeps zero in neutral ink', () => {
+    expect(moneyColor('0.01')).toBe('text-good')
+    expect(moneyColor('-0.01')).toBe('text-critical')
+    expect(moneyColor('0.00')).toBe('')
+    expect(moneyColor('-0.00', 'text-ink-2')).toBe('text-ink-2')
   })
 })
 

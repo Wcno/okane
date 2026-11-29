@@ -9,10 +9,10 @@ import { DeleteLink } from '../components/screen/DeleteLink'
 import { ScreenHeader, cardClassName } from '../components/screen/Screen'
 import { primaryButtonClassName, secondaryButtonClassName } from '../components/buttons'
 import { FormAlert } from '../components/FormAlert'
+import { Money } from '../components/Money'
 import { TextField } from '../components/TextField'
 import { formatDay } from '../lib/dates'
 import { useFieldErrors } from '../lib/useFieldErrors'
-import { formatMoney } from '../lib/money'
 import type { ScreenNotice } from '../lib/notice'
 import { useSubmission } from '../lib/useSubmission'
 
@@ -100,11 +100,11 @@ function EditForm({ account }: { account: Account }) {
             <dl className="mt-2.5 space-y-1.5 text-[0.95rem]">
               <div className="flex items-baseline justify-between gap-4">
                 <dt className="text-ink-2">Saldo</dt>
-                <dd className="font-semibold tabular-nums">{formatMoney(account.balance)}</dd>
+                <dd className="font-semibold tabular-nums"><Money amount={account.balance} /></dd>
               </div>
               <div className="flex items-baseline justify-between gap-4">
                 <dt className="text-ink-2">Saldo inicial</dt>
-                <dd className="tabular-nums">{formatMoney(account.openingBalance)}</dd>
+                <dd className="tabular-nums"><Money amount={account.openingBalance} /></dd>
               </div>
               <div className="flex items-baseline justify-between gap-4">
                 <dt className="text-ink-2">Fecha de inicio del registro</dt>

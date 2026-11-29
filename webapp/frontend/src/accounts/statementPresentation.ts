@@ -26,9 +26,6 @@ export function lineLink(line: MovementLine): { to: string; action: string } {
   }
 }
 
-/** "Saldo $1,379.90": the Balance right after the line, the figure to compare with the bank. */
-export const balanceAfter = (line: StatementLine) => `Saldo ${formatMoney(line.balance)}`
-
 /** The line that starts the Statement: its date; its Balance is shown after it, like on every line. */
 export const describeOpening = (line: StatementLine) => ({
   title: 'Saldo inicial',

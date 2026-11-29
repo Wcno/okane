@@ -4,12 +4,13 @@ import type { Account } from '../accounts/api'
 import { accountTypeLabels, accountTypes, formatRate } from '../accounts/presentation'
 import { useAccounts } from '../accounts/useAccounts'
 import { AccountIcon } from '../components/accounts/AccountIcon'
+import { BigFigure } from '../components/dashboard/BigFigure'
+import { Money } from '../components/Money'
 import { RecordRow } from '../components/screen/RecordRow'
 import { EmptyState, NoticeBanner, Pending, ScreenHeader, cardClassName } from '../components/screen/Screen'
 import { smallSecondaryButtonClassName } from '../components/buttons'
 import { formatDay } from '../lib/dates'
 import { sumAmounts } from '../lib/decimal'
-import { formatMoney, moneyParts } from '../lib/money'
 import { noticeFrom } from '../lib/notice'
 
 function Row({ account }: { account: Account }) {
@@ -25,6 +26,7 @@ function Row({ account }: { account: Account }) {
       title={account.name}
       details={details.join(' · ')}
       amount={account.balance}
+      colorAmount
     />
   )
 }
@@ -36,9 +38,9 @@ function Group({ id, title, note, accounts }: { id: string; title: string; note?
         <h2 id={`${id}-title`} className="text-[1rem] font-medium text-ink-2">
           {title}
         </h2>
-        <span className="shrink-0 text-[0.95rem] font-semibold tabular-nums text-ink-2">
-          {formatMoney(sumAmounts(accounts.map((account) => account.balance)))}
-        </span>
+        <div className="shrink-0 text-[0.95rem] font-semibold tabular-nums text-ink-2">
+          <Money amount={sumAmounts(accounts.map((account) => account.balance))} />
+        </div>
       </div>
       {note && <p className="mt-1 max-w-[60ch] text-[0.87rem] text-ink-3">{note}</p>}
       <ul className="mt-3 divide-y divide-line">
@@ -52,7 +54,6 @@ function Group({ id, title, note, accounts }: { id: string; title: string; note?
 
 function Total({ accounts }: { accounts: Account[] }) {
   const total = sumAmounts(accounts.map((account) => account.balance))
-  const { sign, integer, cents } = moneyParts(total)
   const archived = accounts.filter((account) => account.archivedAt !== null).length
 
   return (
@@ -60,15 +61,7 @@ function Total({ accounts }: { accounts: Account[] }) {
       <h2 id="accounts-total-title" className="text-[1rem] font-medium text-ink-2">
         Saldo total
       </h2>
-      <p className="mt-2 text-[3.2rem] font-semibold leading-none tracking-[-0.035em] lg:text-[4.25rem]">
-        <span aria-hidden="true">
-          {sign}
-          <span className="mr-0.5 text-[0.62em] font-medium text-ink-3">$</span>
-          {integer}
-          <span className="text-[0.5em] font-medium tracking-[-0.01em] text-ink-2">.{cents}</span>
-        </span>
-        <span className="sr-only">{formatMoney(total)}</span>
-      </p>
+      <BigFigure amount={total} />
       <p className="mt-3.5 max-w-[52ch] text-ink-2">
         {accounts.length === 1 ? 'Es el Saldo de tu única Cuenta.' : `Es la suma de tus ${accounts.length} Cuentas.`}{' '}
         {archived > 0 && 'Incluye las archivadas. '}

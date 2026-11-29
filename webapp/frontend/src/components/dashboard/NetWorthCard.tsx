@@ -4,6 +4,7 @@ import { formatMoney } from '../../lib/money'
 import type { NetWorthPeriod } from '../../netWorth/api'
 import { useNetWorthHistory } from '../../netWorth/useNetWorthHistory'
 import { smallSecondaryButtonClassName } from '../buttons'
+import { Money } from '../Money'
 import { BigFigure } from './BigFigure'
 import { Card } from './Card'
 import { NetWorthChart } from './NetWorthChart'
@@ -24,11 +25,11 @@ function Breakdown({ period }: { period: NetWorthPeriod }) {
       <dl className="mt-5 space-y-2 border-t border-line pt-4 text-[0.95rem]">
         <div className="flex items-baseline justify-between gap-4">
           <dt className="text-ink-2">Ahorro neto</dt>
-          <dd className="font-semibold tabular-nums">{formatMoney(period.netSavings)}</dd>
+          <dd className="font-semibold tabular-nums"><Money amount={period.netSavings} /></dd>
         </div>
         <div className="flex items-baseline justify-between gap-4">
           <dt className="text-ink-2">Rendimiento del período</dt>
-          <dd className="font-semibold tabular-nums">{formatMoney(period.periodReturn, { sign: true })}</dd>
+          <dd className="font-semibold tabular-nums"><Money amount={period.periodReturn} signed /></dd>
         </div>
         {added && (
           <div className="flex items-baseline justify-between gap-4 border-t border-line pt-2">

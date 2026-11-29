@@ -18,6 +18,7 @@ export function AccountsCard({ accounts }: Pick<Dashboard, 'accounts'>) {
             title={account.name}
             details={account.archived ? `${accountTypeLabels[account.type]} · Archivada` : accountTypeLabels[account.type]}
             amount={account.balance}
+            colorAmount
           />
         ))}
       </ul>

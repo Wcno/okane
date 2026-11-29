@@ -178,6 +178,7 @@ El vocabulario es el de `GLOSSARY.md`. Los 58 casos de uso, con sus rutas y endp
 **Frontend**
 
 - React con TypeScript y Tailwind CSS, siguiendo `DESIGN.md`. Cada pantalla se verifica en teléfono y en PC, en tema claro y oscuro.
+- Los Saldos, Disponible, Restante, Ahorro neto y resultados se muestran en verde si son positivos, en rojo si son negativos y en tinta neutra si son cero. Los movimientos con dirección de efectivo muestran el signo correspondiente. Una Transferencia en la vista general tiene un importe neutro y en el Estado de cuenta muestra su efecto sobre esa Cuenta.
 - El Panel y la navegación ya existen con datos de ejemplo. Al conectar la API, las reglas de cálculo que hoy viven en el frontend se eliminan: el frontend muestra lo que `api-service` calcula.
 
 **Vista de Movimientos y Configuración**

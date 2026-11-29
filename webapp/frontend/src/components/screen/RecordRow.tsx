@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { formatMoney } from '../../lib/money'
+import { formatMoney, moneyColor } from '../../lib/money'
 
 /**
  * One record of a list: the whole row is a link to the screen that edits it,
@@ -20,6 +20,7 @@ export function RecordRow({
   amount,
   trailing,
   signed = false,
+  colorAmount = signed,
 }: {
   to?: string
   /** The DOM id of the link, so a screen can move the keyboard to a row. */
@@ -34,6 +35,8 @@ export function RecordRow({
   trailing?: ReactNode
   /** Also prefix a positive amount with "+", for a list that mixes what came in and what went out. */
   signed?: boolean
+  /** Color a balance or result whose positive sign is implicit in its label. */
+  colorAmount?: boolean
 }) {
   const content = (
     <>
@@ -46,7 +49,9 @@ export function RecordRow({
       </span>
       {amount !== undefined && (
         <span className="shrink-0 text-right">
-          <span className="block text-[1rem] font-semibold tabular-nums">{formatMoney(amount, { sign: signed })}</span>
+          <span className={`block text-[1rem] font-semibold tabular-nums ${colorAmount ? moneyColor(amount) : ''}`}>
+            {formatMoney(amount, { sign: signed })}
+          </span>
           {trailing}
         </span>
       )}

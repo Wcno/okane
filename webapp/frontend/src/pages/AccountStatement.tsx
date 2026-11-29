@@ -3,7 +3,6 @@ import { useCallback } from 'react'
 import type { Account } from '../accounts/api'
 import { listStatement, type StatementLine } from '../accounts/statement'
 import {
-  balanceAfter,
   describeMovement,
   describeOpening,
   isMovement,
@@ -15,11 +14,11 @@ import { OneAccountScreen } from '../components/accounts/OneAccountScreen'
 import { CategoryChip } from '../components/expenses/CategoryChip'
 import { IncomeChip } from '../components/incomes/IncomeChip'
 import { TradeChip } from '../components/investments/TradeChip'
+import { Money } from '../components/Money'
 import { DayFeed } from '../components/record/DayFeed'
 import { RecordRow } from '../components/screen/RecordRow'
 import { Pending, ScreenHeader } from '../components/screen/Screen'
 import { TransferChip } from '../components/transfers/TransferChip'
-import { formatMoney } from '../lib/money'
 import { useRecordFeed } from '../lib/useRecordFeed'
 
 const rowId = (line: StatementLine) => `statement-line-${line.id}`
@@ -48,7 +47,11 @@ function Chip({ line }: { line: StatementLine }) {
 
 /** The Balance after a line, as a secondary figure under the amount. */
 function BalanceFigure({ line }: { line: StatementLine }) {
-  return <span className="block text-[0.82rem] tabular-nums text-ink-3">{balanceAfter(line)}</span>
+  return (
+    <span className="block text-[0.82rem] tabular-nums text-ink-3">
+      Saldo <Money amount={line.balance} />
+    </span>
+  )
 }
 
 /** The line that starts the Statement: nothing to edit, because the opening Balance never changes. */
@@ -63,7 +66,7 @@ function OpeningRow({ line }: { line: StatementLine }) {
         <span className="mt-0.5 block break-words text-[0.87rem] leading-snug text-ink-3">{details}</span>
       </span>
       <span className="shrink-0 text-right">
-        <span className="block text-[1rem] font-semibold tabular-nums">{formatMoney(line.amount)}</span>
+        <Money amount={line.amount} className="block text-[1rem] font-semibold tabular-nums" />
         <BalanceFigure line={line} />
       </span>
     </li>
@@ -105,7 +108,7 @@ function Statement({ account }: { account: Account }) {
         back={accountsBack}
         intro={
           <>
-            {account.name} · Saldo <span className="font-medium tabular-nums">{formatMoney(account.balance)}</span>. Cada
+            {account.name} · Saldo <Money amount={account.balance} className="font-medium tabular-nums" />. Cada
             línea muestra el Saldo después de ella, del movimiento más antiguo al más reciente.
           </>
         }

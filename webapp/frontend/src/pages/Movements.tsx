@@ -58,6 +58,7 @@ function Row({ movement, accounts }: { movement: Movement; accounts: Map<number,
       title={title}
       details={details}
       amount={amount}
+      signed={movement.type !== 'transfer'}
     />
   )
 }

@@ -1,7 +1,9 @@
 import { ChartLine } from 'lucide-react'
+import { BigFigure } from '../components/dashboard/BigFigure'
 import { Card } from '../components/dashboard/Card'
 import { DistributionCard } from '../components/investments/DistributionCard'
-import { Figure, HeroMoney, ReturnLine } from '../components/investments/Figures'
+import { Figure, ReturnLine } from '../components/investments/Figures'
+import { Money } from '../components/Money'
 import { EmptyState, Pending, ScreenHeader } from '../components/screen/Screen'
 import { getDashboard, type InvestmentsDashboard as Dashboard } from '../investments/portfolio'
 import { performancePath } from '../investments/presentation'
@@ -25,7 +27,7 @@ function AccountRows({ dashboard }: { dashboard: Dashboard }) {
             </p>
           </div>
           <div className="shrink-0 text-right">
-            <p className="font-semibold tabular-nums">{formatMoney(account.value)}</p>
+            <p className="font-semibold tabular-nums"><Money amount={account.value} /></p>
             <ReturnLine value={account.return} />
           </div>
         </li>
@@ -73,7 +75,7 @@ export function InvestmentsDashboard() {
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-start lg:gap-5">
         <div className="min-w-0 space-y-4 lg:col-span-7 lg:space-y-5">
           <Card id="portfolio-value" title="Valor del portafolio" link={{ to: performancePath, text: 'Rendimiento' }}>
-            <HeroMoney amount={dashboard.value} />
+            <BigFigure amount={dashboard.value} />
             <div className="mt-3.5">
               <ReturnLine value={dashboard.return} suffix="de Rendimiento sobre tu Aporte neto" />
             </div>
@@ -87,7 +89,7 @@ export function InvestmentsDashboard() {
                 {formatMoney(dashboard.netContribution)}
               </Figure>
               <Figure label="Efectivo" hint="Sin invertir en las Cuentas">
-                {formatMoney(dashboard.cash)}
+                <Money amount={dashboard.cash} />
               </Figure>
               <Figure label="Posiciones" hint="Valor de lo que tienes comprado">
                 {formatMoney(dashboard.positionsValue)}

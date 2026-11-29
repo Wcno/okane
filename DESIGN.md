@@ -131,7 +131,7 @@ Neutros cálidos de muy baja saturación para la interfaz, y un conjunto de siet
 ### Tertiary
 
 - **Tonos de Categoría** (`cat-1` a `cat-7`, más `cat-0` neutro para "Otros"): la ficha con icono, el medidor y el punto junto al nombre de cada Categoría. En tema oscuro cada tono tiene su propio paso (#3987e5, #d95926, #199e70, #c98500, #d55181, #0ca30c, #9085e9).
-- **Verde de variación positiva** (`good`) y **rojo crítico** (`critical`): solo para una variación del Patrimonio y para una Categoría excedida, siempre con icono y texto.
+- **Verde positivo** (`good`) y **rojo crítico** (`critical`): distinguen los signos de Saldos, Disponible, Restante, resultados y movimientos con dirección de efectivo. El rojo también señala una Categoría excedida.
 
 ### Neutral
 
@@ -147,7 +147,7 @@ Neutros cálidos de muy baja saturación para la interfaz, y un conjunto de siet
 
 **The Entity Keeps Its Hue Rule.** El tono sigue a la Categoría, no a su posición en una lista. El orden de `cat-1` a `cat-7` es el del conjunto validado y no se reordena ni se amplía; una Categoría adicional usa `cat-0`.
 
-**The Text Stays Ink Rule.** Los montos, nombres y etiquetas van siempre en tinta. Un tono identifica mediante una marca al lado (ficha, punto, barra), nunca tiñendo el texto. La única excepción es un estado con icono: variación del Patrimonio y "Excedida".
+**The Text Stays Ink Rule.** Los nombres, etiquetas, ceros e importes sin dirección, como precios y reservas, van en tinta. El tono de las cifras con dirección refuerza su signo o la información de su etiqueta. El tono de una Categoría se mantiene en su ficha, punto o barra.
 
 ## Typography
 
@@ -257,7 +257,7 @@ Hoja inferior a todo el ancho en teléfono y cuadro centrado de 30rem desde 640p
 
 - **Do** dar a cada pantalla una sola cifra dominante en tamaño Display y abrirla en las partes que la producen.
 - **Do** mantener botones, enlaces, navegación y bordes en neutros; el tono es para Categorías, la serie y los estados.
-- **Do** acompañar todo color de estado con icono y texto ("Excedida", una flecha de tendencia).
+- **Do** acompañar el color de una cifra con su signo o su etiqueta y el de un estado con texto (por ejemplo, "Excedida").
 - **Do** verificar cada pantalla a 390px y a 1440px, en tema claro y oscuro, y comprobar que no haya desplazamiento horizontal.
 - **Do** usar `tabular-nums` en montos alineados en columna y cifras proporcionales en la cifra dominante.
 - **Do** ofrecer la vista de tabla de cada gráfico.

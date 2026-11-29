@@ -67,6 +67,34 @@ async function seed(page: Page) {
 }
 
 for (const colorScheme of ['light', 'dark'] as const) {
+  test(`financial amounts reflect their sign in ${colorScheme}`, async ({ page }, testInfo) => {
+    await page.emulateMedia({ colorScheme })
+    await signUp(page.request)
+    await savePreferences(page.request, { period: 'all' })
+    await seed(page)
+    await createAccount(page.request, { name: 'Tarjeta', opening_balance: '-2500.00' })
+    await createAccount(page.request, { name: 'Efectivo', opening_balance: '0.00' })
+
+    const positive = colorScheme === 'light' ? 'rgb(0, 99, 0)' : 'rgb(47, 189, 47)'
+    const negative = colorScheme === 'light' ? 'rgb(194, 47, 47)' : 'rgb(230, 103, 103)'
+    const neutral = colorScheme === 'light' ? 'rgb(19, 19, 22)' : 'rgb(241, 240, 236)'
+
+    await page.goto('/movements')
+    await expect(row(page, 'Supermercado', 'Editar gasto').getByText('−$12.50')).toHaveCSS('color', negative)
+    await expect(row(page, 'AAPL', 'Editar compra').getByText('−$200.00')).toHaveCSS('color', negative)
+    await expect(row(page, 'Salario', 'Editar ingreso').getByText('+$500.00')).toHaveCSS('color', positive)
+    await expect(row(page, 'AAPL', 'Editar venta').getByText('+$110.00')).toHaveCSS('color', positive)
+    await expect(row(page, 'AAPL', 'Editar dividendo').getByText('+$3.25')).toHaveCSS('color', positive)
+    await expect(row(page, 'Ahorro de noviembre', 'Editar transferencia').getByText('$100.00')).toHaveCSS('color', neutral)
+    await page.screenshot({ path: testInfo.outputPath('movement-colors.png'), fullPage: true })
+
+    await page.goto('/accounts')
+    await expect(row(page, 'Tarjeta', 'Editar cuenta').getByText('−$2,500.00')).toHaveCSS('color', negative)
+    await expect(row(page, 'Corriente', 'Editar cuenta').getByText('$1,387.50')).toHaveCSS('color', positive)
+    await expect(row(page, 'Efectivo', 'Editar cuenta').getByText('$0.00')).toHaveCSS('color', neutral)
+    await page.screenshot({ path: testInfo.outputPath('balance-colors.png'), fullPage: true })
+  })
+
   test(`movements view in ${colorScheme}`, async ({ page }) => {
     forbidBrowserDialogs(page)
     await page.emulateMedia({ colorScheme })

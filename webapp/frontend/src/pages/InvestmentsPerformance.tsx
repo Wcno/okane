@@ -1,11 +1,13 @@
 import { ChartLine } from 'lucide-react'
+import { BigFigure } from '../components/dashboard/BigFigure'
 import { Card } from '../components/dashboard/Card'
-import { Figure, HeroMoney, ReturnLine } from '../components/investments/Figures'
+import { Figure, ReturnLine } from '../components/investments/Figures'
 import { PeriodCard } from '../components/investments/PeriodCard'
+import { Money } from '../components/Money'
 import { EmptyState, Pending, ScreenHeader } from '../components/screen/Screen'
 import { getPerformance } from '../investments/portfolio'
 import { dashboardBack, describeAsset, formatPercent, priceOrigin } from '../investments/presentation'
-import { formatMoney } from '../lib/money'
+import { formatMoney, moneyColor } from '../lib/money'
 import { useLoaded } from '../lib/useLoaded'
 
 const intro = 'Lo que tu portafolio ha ganado o perdido desde que empezaste, sobre lo que has puesto en él.'
@@ -47,7 +49,7 @@ export function InvestmentsPerformance() {
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-start lg:gap-5">
         <div className="min-w-0 space-y-4 lg:col-span-7 lg:space-y-5">
           <Card id="return" title="Rendimiento acumulado">
-            <HeroMoney amount={performance.return.amount} />
+            <BigFigure amount={performance.return.amount} />
             <div className="mt-3.5">
               <ReturnLine value={performance.return} />
             </div>
@@ -58,7 +60,7 @@ export function InvestmentsPerformance() {
             )}
             <dl className="mt-5 grid grid-cols-1 gap-3 min-[420px]:grid-cols-2">
               <Figure label="Valor actual" hint="Efectivo más Posiciones">
-                {formatMoney(performance.value)}
+                <Money amount={performance.value} />
               </Figure>
               <Figure label="Aporte neto" hint="Incluye el Saldo inicial como primer Aporte">
                 {formatMoney(performance.netContribution)}
@@ -85,7 +87,7 @@ export function InvestmentsPerformance() {
                     <ReturnLine value={account.return} />
                   </div>
                   <p className="mt-0.5 text-[0.87rem] leading-snug text-ink-3">
-                    Valor {formatMoney(account.value)} · Aporte neto {formatMoney(account.netContribution)}
+                    Valor <Money amount={account.value} /> · Aporte neto {formatMoney(account.netContribution)}
                   </p>
                 </li>
               ))}
@@ -105,7 +107,7 @@ export function InvestmentsPerformance() {
                       <p className="min-w-0 flex-1 break-words font-medium">{describeAsset(position.asset)}</p>
                       <div className="shrink-0 text-right">
                         <p className="font-semibold tabular-nums">{formatMoney(position.value)}</p>
-                        <p className="text-[0.87rem] tabular-nums text-ink-3">
+                        <p className={`text-[0.87rem] tabular-nums ${moneyColor(position.gain, 'text-ink-3')}`}>
                           {formatMoney(position.gain, { sign: true })} ({formatPercent(position.gainPercent)})
                         </p>
                       </div>

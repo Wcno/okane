@@ -5,12 +5,18 @@ const formatter = new Intl.NumberFormat('en-US', {
 
 const MINUS = '−'
 
+/** Semantic text color for a balance, result or directed cash movement. */
+export function moneyColor(amount: number | string, neutral = ''): string {
+  const value = Number(amount)
+  return value > 0 ? 'text-good' : value < 0 ? 'text-critical' : neutral
+}
+
 /** Split an amount into sign, integer part and cents for large number layouts. */
 export const moneyParts = (amount: number | string) => {
   if (typeof amount === 'string') {
     const [whole, fraction = '00'] = amount.replace(/^-/, '').split('.')
     const integer = new Intl.NumberFormat('en-US').format(BigInt(whole))
-    return { sign: amount.startsWith('-') ? MINUS : '', integer, cents: fraction.padEnd(2, '0') }
+    return { sign: Number(amount) < 0 ? MINUS : '', integer, cents: fraction.padEnd(2, '0') }
   }
   const [integer, cents] = formatter.format(Math.abs(amount)).split('.')
   return { sign: amount < 0 ? MINUS : '', integer, cents }

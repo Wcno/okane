@@ -34,6 +34,7 @@ export function BudgetRemainingCard({ budgets }: Pick<Dashboard, 'budgets'>) {
                   title={title}
                   details={details}
                   amount={budget.remaining}
+                  colorAmount
                 />
               )
             })}

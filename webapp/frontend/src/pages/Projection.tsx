@@ -9,6 +9,7 @@ import { FormAlert } from '../components/FormAlert'
 import { primaryButtonClassName, smallSecondaryButtonClassName } from '../components/buttons'
 import { Figure } from '../components/investments/Figures'
 import { ProjectionChart } from '../components/investments/ProjectionChart'
+import { Money } from '../components/Money'
 import { fieldClassName, borderClassName } from '../components/record/fieldStyles'
 import { EmptyState, Pending, ScreenHeader } from '../components/screen/Screen'
 import { TextField } from '../components/TextField'
@@ -158,7 +159,7 @@ function ResultCard({ position, scenario }: { position: number; scenario: Projec
           {formatMoney(scenario.finalCapital)}
         </Figure>
         <Figure label="Resultado" hint={trendWord[trend]}>
-          {formatMoney(scenario.result, { sign: true })}
+          <Money amount={scenario.result} signed />
         </Figure>
       </dl>
     </Card>

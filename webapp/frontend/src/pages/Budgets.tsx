@@ -5,6 +5,7 @@ import { describeBudget, unbudgetedWithSpending } from '../budgets/presentation'
 import { useBudgetMonth } from '../budgets/useBudgetMonth'
 import { MonthSwitcher } from '../components/budgets/MonthSwitcher'
 import { CategoryChip } from '../components/expenses/CategoryChip'
+import { Money } from '../components/Money'
 import { RecordRow } from '../components/screen/RecordRow'
 import { EmptyState, NoticeBanner, Pending, ScreenHeader, cardClassName } from '../components/screen/Screen'
 import { categoryById } from '../categories/catalog'
@@ -24,6 +25,7 @@ function BudgetRow({ budget }: { budget: Budget }) {
       title={title}
       details={details}
       amount={budget.remaining}
+      colorAmount
     />
   )
 }
@@ -44,9 +46,9 @@ function UnbudgetedRow({ line }: { line: BudgetLine }) {
 
 function Totals({ budgets }: { budgets: Budget[] }) {
   const figures = [
-    { label: 'Presupuestado', value: sumAmounts(budgets.map((budget) => budget.amount)) },
-    { label: 'Gastado', value: sumAmounts(budgets.map((budget) => budget.spent)) },
-    { label: 'Restante', value: sumAmounts(budgets.map((budget) => budget.remaining)) },
+    { label: 'Presupuestado', value: formatMoney(sumAmounts(budgets.map((budget) => budget.amount))) },
+    { label: 'Gastado', value: formatMoney(sumAmounts(budgets.map((budget) => budget.spent))) },
+    { label: 'Restante', value: <Money amount={sumAmounts(budgets.map((budget) => budget.remaining))} /> },
   ]
   return (
     <section aria-label="Resumen del mes" className={`${cardClassName} mb-4 max-w-[44rem] lg:mb-5`}>
@@ -54,7 +56,7 @@ function Totals({ budgets }: { budgets: Budget[] }) {
         {figures.map((figure) => (
           <div key={figure.label} className="min-w-0">
             <dt className="text-[0.87rem] text-ink-3">{figure.label}</dt>
-            <dd className="mt-0.5 break-words text-[1.1rem] font-semibold tabular-nums">{formatMoney(figure.value)}</dd>
+            <dd className="mt-0.5 break-words text-[1.1rem] font-semibold tabular-nums">{figure.value}</dd>
           </div>
         ))}
       </dl>
