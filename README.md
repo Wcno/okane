@@ -32,7 +32,7 @@ figures from `GET /api/dashboard`; no screen uses sample data.
 The next ticket is [#5](https://github.com/Wcno/okane/issues/5), sign-up and
 sessions. Three decisions remain open in the
 [team review guide](docs/team-review.md): ticket owners, branch protection on
-`main`, and whether to publish the demo.
+`main` and `develop`, and whether to publish the demo.
 
 ## Scope
 
@@ -223,21 +223,41 @@ signed-in User in `X-Okane-User-Id`; a call without a session gets `401`.
 `api-service` rejects any financial request without both, and stays with both
 databases on internal networks.
 
+## Branches
+
+The repository keeps two permanent branches:
+
+| Branch | Holds |
+|---|---|
+| `develop` | Integration: every finished ticket lands here first |
+| `main` | The delivered version; it changes only through a release from `develop` or a hotfix |
+
+Every other branch is short-lived: one per ticket or fix, deleted once its
+pull request merges.
+
 ## Contributing
 
 1. Pick a ticket labeled `ready-for-agent` whose blockers are closed, and
-   branch from current `main` with an English name such as
+   branch from current `develop` with an English name such as
    `feat/accounts-derived-balance`.
 2. Write small [Conventional Commits](https://www.conventionalcommits.org/):
    `feat(accounts): create spending accounts`.
-3. Open a pull request with the template. Its title also follows Conventional
-   Commits, because it becomes the squashed commit on `main`.
+3. Open a pull request against `develop` with the template; GitHub proposes
+   `main`, so change the base. Its title also follows Conventional Commits,
+   because it becomes the squashed commit on `develop`.
 4. Merge after CI passes, then delete the branch.
 5. A change of scope goes to the spec first, then to tickets and dependencies.
 
+To release, open a pull request from `develop` to `main` and merge it with
+"Create a merge commit". Squashing it would leave `main` with commits that
+`develop` lacks, and the next release would conflict.
+
+An urgent fix to the delivered version branches from `main` as `fix/<slug>`
+and merges into `main`; then merge `main` into `develop` so the fix is kept.
+
 ## CI and delivery
 
-Every pull request and every commit on `main` runs:
+Every pull request and every commit on `main` or `develop` runs:
 
 - **frontend:** exact install from the lockfile, types, lint, tests and build.
 - **api-service** and **webapp:** Django checks, migration check and HTTP tests
@@ -248,12 +268,13 @@ Every pull request and every commit on `main` runs:
   Conventional Commits.
 
 Actions are pinned by commit and the workflow has read-only permissions.
-Dependabot proposes npm, pip, Docker image and action updates weekly.
+Dependabot proposes npm, pip, Docker image and action updates weekly, as pull
+requests against `develop`.
 
 Commits on `main` also package the demo. Publishing it to GitHub Pages is off
 until the team enables it: set Pages to use GitHub Actions as its source and
 define the repository variable `PAGES_ENABLED=true`. Branch protection on
-`main` is not enabled yet.
+`main` and `develop` is not enabled yet.
 
 ## Working with assistants
 

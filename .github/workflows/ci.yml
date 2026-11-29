@@ -1,12 +1,12 @@
 # Validate the frontend, both Django services and the four-container stack on
-# pull requests and main pushes. Pages deployment remains opt-in through
+# pull requests and pushes to main and develop. Pages deployment remains opt-in through
 # PAGES_ENABLED.
 name: CI
 
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, develop]
   workflow_dispatch:
 
 permissions:

@@ -12,6 +12,7 @@
 
 ## Review
 
+- [ ] The base is `develop`, or `main` for a release from `develop` or a hotfix.
 - [ ] The PR title and new commits use Conventional Commits in English.
 - [ ] CI passes: types, lint, tests and build.
 - [ ] Source names use English; public copy and accessibility text use Spanish.

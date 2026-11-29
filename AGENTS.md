@@ -8,6 +8,13 @@ the plan is not an instruction to start: implement a ticket only when the user
 asks for that ticket, and only when its blockers are closed. Retain unrelated
 work and branches.
 
+## Branches
+
+Start ticket and fix branches from `origin/develop` and open their pull
+requests against `develop`. `main` receives only release pull requests from
+`develop`, merged with a merge commit, and hotfixes; merge `main` back into
+`develop` after a hotfix. Never commit directly to `main` or `develop`.
+
 ## Language
 
 Write source code, identifiers, source filenames, comments, test descriptions

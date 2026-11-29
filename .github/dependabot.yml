@@ -1,6 +1,7 @@
 version: 2
 updates:
   - package-ecosystem: npm
+    target-branch: develop
     directories:
       - /webapp/frontend
       - /e2e
@@ -20,6 +21,7 @@ updates:
         update-types: [minor, patch]
 
   - package-ecosystem: pip
+    target-branch: develop
     directories:
       - /api-service
       - /webapp/backend
@@ -39,6 +41,7 @@ updates:
         update-types: [minor, patch]
 
   - package-ecosystem: docker
+    target-branch: develop
     directories:
       - /api-service
       - /webapp
@@ -54,6 +57,7 @@ updates:
       include: scope
 
   - package-ecosystem: docker-compose
+    target-branch: develop
     directory: /
     schedule:
       interval: weekly
@@ -63,6 +67,7 @@ updates:
       include: scope
 
   - package-ecosystem: github-actions
+    target-branch: develop
     directory: /
     schedule:
       interval: weekly

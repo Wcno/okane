@@ -24,8 +24,8 @@ The approval covers the specification, contracts, ADRs 0004 and 0005, the
 need an answer:
 
 - Assign an owner to each ticket and record the owners in issue #3.
-- Choose whether to require branch protection and reviewer approvals for future
-  changes. The existing CI checks are `frontend` and `conventions`.
+- Choose whether to require branch protection and reviewer approvals on `main`
+  and `develop`. The existing CI checks are `frontend` and `conventions`.
 - Decide whether to enable the public demo deployment in GitHub Pages. The
   workflow remains opt-in through `PAGES_ENABLED=true`.
 
@@ -47,6 +47,13 @@ costly later: the team should confirm or correct them before #5 starts.
   described in [contratos.md](contratos.md). A signature per request was the
   alternative; it adds key handling without a benefit while both services
   share one private network.
+
+## Branching model, adopted on 2026-11-29
+
+Two permanent branches. Ticket and fix branches start from `develop` and merge
+into it; `main` receives only releases from `develop`, merged with a merge
+commit, and hotfixes, which then merge back into `develop`. The
+[README](../README.md#branches) describes the flow.
 
 ## Decisions resolved by the approval
 

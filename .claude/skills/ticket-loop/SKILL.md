@@ -20,17 +20,16 @@ For a task no skill covers, such as a restack or a checkpoint, use your own judg
 Work continues without waiting for merges: each ticket's PR is based on the branch of its blockers' open PRs.
 
 - A **cleared** PR has passed every gate below. Only cleared PRs carry stacks.
-- A ticket's **base** is `main` when all its blockers are closed.
+- A ticket's **base** is `develop` when all its blockers are closed.
   Otherwise it is the cleared PR branch that already contains every unmerged blocker (`git merge-base --is-ancestor`).
   When no single branch contains them all, the ticket waits for the user to merge.
-- The groundwork branch `chore/autonomous-groundwork` counts as a cleared PR until it merges; tickets start from it.
 - **Pipeline.** The next ticket may start building on a PR that is still in gates, with that PR's branch as its base.
   When the PR then changes, restack the child onto it with a Haiku worker; the child stays out of the stack of cleared PRs until it clears.
 
 ## Each round
 
-1. **Sync.** `git fetch`, fast-forward `main`, read `HANDOFF.md`.
-2. **Restack.** For each open PR whose base branch has merged, `gh pr edit <pr> --base <new base>` (usually `main`).
+1. **Sync.** `git fetch`, fast-forward `develop`, read `HANDOFF.md`.
+2. **Restack.** For each open PR whose base branch has merged, `gh pr edit <pr> --base <new base>` (usually `develop`).
    Merge the new base into its branch, push, and send it back through gate a.
 3. **Pick ready tickets.** Open issues labeled `ready-for-agent` without a PR, limited to `$ARGUMENTS` when given, that have a base.
    Read blockers with `gh api graphql -f query='{repository(owner:"Wcno",name:"okane"){issue(number:N){blockedBy(first:20){nodes{number state}}}}}'`.
@@ -49,7 +48,7 @@ Work continues without waiting for merges: each ticket's PR is based on the bran
    - d. **Your read**: the diff stays inside the ticket, every acceptance criterion is ticked with a test, and the PR body is accurate.
 6. **Clear.** Comment on the PR with the gate results and its place in the stack (`Stacked on #<base pr>`, merge that first), then mark it ready with `gh pr ready <pr>`.
    Keep its worktree stack running while a child PR or the final Chrome pass needs it; then `docker compose down --volumes` and remove the worktree.
-7. **Checkpoint.** Update `HANDOFF.md` on the groundwork branch until it merges, then on a `docs/handoff-<date>` branch with its own PR.
+7. **Checkpoint.** Update `HANDOFF.md` on a `docs/handoff-<date>` branch from `develop`, with its own PR against `develop`.
    Record the stack as a tree of PRs in merge order, tickets in flight, and the next ready set.
 
 ## Chrome polish
