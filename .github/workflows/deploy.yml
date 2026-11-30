@@ -1,7 +1,8 @@
 # Deploy main to the production VM after CI passes on a push to main
 # (docs/deployment.md). Opt-in: the repository variable DEPLOY_ENABLED=true,
 # the variable DEPLOY_HOST and the production environment secrets
-# DEPLOY_SSH_KEY and DEPLOY_KNOWN_HOSTS must exist.
+# DEPLOY_SSH_KEY and DEPLOY_KNOWN_HOSTS must exist. DEPLOY_PUBLIC_HOST, when
+# set, is the name people open; SSH keeps using DEPLOY_HOST.
 name: Deploy
 
 on:
@@ -82,7 +83,7 @@ jobs:
       packages: read
     environment:
       name: production
-      url: https://${{ vars.DEPLOY_HOST }}
+      url: https://${{ vars.DEPLOY_PUBLIC_HOST || vars.DEPLOY_HOST }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -113,7 +114,7 @@ jobs:
 
       - name: Check the public address
         env:
-          HOST: ${{ vars.DEPLOY_HOST }}
+          HOST: ${{ vars.DEPLOY_PUBLIC_HOST || vars.DEPLOY_HOST }}
         run: |
           curl -fsS --retry 5 --retry-delay 5 --retry-all-errors "https://$HOST/health"
           curl -fsS "https://$HOST/api/health"
