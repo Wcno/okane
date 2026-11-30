@@ -1,104 +1,115 @@
 # Okane
 
 [![CI](https://github.com/Wcno/okane/actions/workflows/ci.yml/badge.svg)](https://github.com/Wcno/okane/actions/workflows/ci.yml)
+[![Deploy](https://github.com/Wcno/okane/actions/workflows/deploy.yml/badge.svg)](https://github.com/Wcno/okane/actions/workflows/deploy.yml)
 
-Okane is a personal finance web application for a Spanish-speaking public.
-It brings monthly budgeting and an investment portfolio together to answer:
+Okane es una aplicación web de finanzas personales para público hispanohablante.
+Une el presupuesto mensual y una cartera de inversiones para responder:
 
-1. How much can I spend through the end of the month?
-2. What explains the change in my net worth?
+1. ¿Cuánto puedo gastar hasta fin de mes?
+2. ¿Qué explica el cambio de mi Patrimonio?
 
-Final project for Metodología para el Desarrollo de Sistemas, Universidad
-Tecnológica de Panamá, group 1M321.
+Proyecto final de Metodología para el Desarrollo de Sistemas, Universidad
+Tecnológica de Panamá, grupo 1M321.
 
-## Current status
+**En producción:** <https://okane-utp.northcentralus.cloudapp.azure.com>
 
-**The team approved the plan on 2026-11-15. The first ticket, the container
-skeleton ([#4](https://github.com/Wcno/okane/issues/4)), is implemented.**
-One command starts the four containers: `webapp` serves the frontend
-demonstration and forwards `/api/*` to `api-service`. The Panel reads its
-figures from `GET /api/dashboard`; no screen uses sample data.
+## Estado actual
 
-| Area | Status |
+El equipo aprobó el plan el 2026-11-15. Los 25 tickets de implementación
+(#4–#25, #30–#32) y los posteriores (#72, #75) están implementados y cerrados;
+el [issue #3](https://github.com/Wcno/okane/issues/3) sigue abierto como índice
+de la especificación.
+
+| Área | Estado |
 |---|---|
-| Product, domain glossary, use-case matrices and design system | Documented |
-| Specification, contracts and ADRs 0001 to 0005 | Approved |
-| 25 implementation tickets (#4–#25, #30–#32) | Approved, labeled `ready-for-agent`; #4 implemented |
-| Frontend | The Panel reads the API; no screen uses sample data |
-| Four containers with Docker Compose | Available: health checks and `/api/*` forwarding |
-| Authentication, accounts and the other features | Not implemented |
-| Tests | Frontend units, HTTP tests of both services, smoke test of the stack |
+| Producto, glosario, matrices de casos de uso y sistema de diseño | Documentados |
+| Especificación, contratos y ADR 0001 a 0006 | Aprobados |
+| Tickets de implementación | Todos cerrados |
+| Pruebas | Unitarias del frontend, HTTP de ambos servicios, smoke test del stack y Playwright en escritorio y móvil |
+| Producción | VM en Azure con despliegue automático desde `main` ([docs/deployment.md](docs/deployment.md)) |
 
-The next ticket is [#5](https://github.com/Wcno/okane/issues/5), sign-up and
-sessions. Three decisions remain open in the
-[team review guide](docs/team-review.md): ticket owners, branch protection on
-`main`, and whether to publish the demo.
+Quedan abiertas dos decisiones de la [guía de revisión del equipo](docs/team-review.md):
+los responsables de cada ticket y la protección de la rama `main`. En
+producción faltan el servidor SMTP para los correos de recuperación de
+contraseña y la clave de Twelve Data para precios reales.
 
-## Scope
+## Alcance
 
-The approved [specification](docs/spec.md) covers 76 user stories and 58 use
-cases, including the 28 original course cases. Beyond those, it plans:
+La [especificación](docs/spec.md) aprobada cubre 76 historias de usuario y 58
+casos de uso, entre ellos los 28 casos originales del curso. Además de esos,
+incluye:
 
-- Income, transfers and recurring-payment reservations that stay committed
-  until the user confirms or cancels them.
-- One Movements view with filters for all six record types.
-- Savings and investment projections with up to three scenarios.
-- Visual preferences per user.
-- An authenticated public API for personal scripts, with OpenAPI and a Google
-  Apps Script example.
+- Ingresos, Transferencias y reservas de Pagos recurrentes que quedan
+  comprometidas hasta que el Usuario las confirma o las cancela.
+- Una Vista de Movimientos con filtros para los seis tipos de registro.
+- Proyecciones de ahorro e inversión con hasta tres escenarios.
+- Preferencias visuales por Usuario.
+- Una API pública autenticada para scripts personales, con OpenAPI y un ejemplo
+  en Google Apps Script.
 
-The 28 course cases need 13 of the 25 tickets; see the
-[minimum path](docs/plan-de-trabajo.md#ruta-mínima-para-los-28-casos-del-curso).
+Los 28 casos del curso necesitan 13 de los 25 tickets; ver la
+[ruta mínima](docs/plan-de-trabajo.md#ruta-mínima-para-los-28-casos-del-curso).
 
-## Run the full system
+## Ejecutar el sistema completo
 
-Requirements: Git and Docker with Compose.
+Requisitos: Git y Docker con Compose.
 
 ```shell
 cp .env.example .env
 docker compose up --build --wait
 ```
 
-Open <http://localhost:8000>. [.env.example](.env.example) documents every
-variable Compose reads. Its values are placeholders for local use and the
-system listens only on this computer; replace the secrets before setting
-`WEBAPP_BIND=0.0.0.0` to reach it from other devices.
+Abre <http://localhost:8000>. [.env.example](.env.example) documenta cada
+variable que lee Compose. Sus valores son de ejemplo para uso local y el
+sistema solo escucha en esta computadora; reemplaza los secretos antes de
+definir `WEBAPP_BIND=0.0.0.0` para entrar desde otros dispositivos.
 
-| Address | Answer |
+| Dirección | Respuesta |
 |---|---|
-| `/register`, `/login`, `/logout` | Sign up, sign in and sign out; every other screen needs a session |
-| `/forgot-password`, `/reset-password/:token` | Ask for a password reset link by email and choose a new password with it |
-| `/profile/change-password` | Change the password with the current one; the other sessions end |
-| `/dashboard` and the other screens | The frontend, served by `webapp` |
-| `/api/health` | The readiness of `api-service` and `api-db`, forwarded by `webapp` |
-| `/health` | The readiness of `webapp` and `webapp-db` |
+| `/register`, `/login`, `/logout` | Crear usuario, iniciar y cerrar sesión; las demás pantallas exigen sesión |
+| `/forgot-password`, `/reset-password/:token` | Pedir por correo un enlace de recuperación y elegir con él una contraseña nueva |
+| `/profile/change-password` | Cambiar la contraseña con la actual; las otras sesiones terminan |
+| `/dashboard` y las demás pantallas | El frontend, servido por `webapp` |
+| `/api/health` | Disponibilidad de `api-service` y `api-db`, reenviada por `webapp` |
+| `/health` | Disponibilidad de `webapp` y `webapp-db` |
 
-A session ends after `SESSION_IDLE_DAYS` days without use, 14 by default;
-`docker compose exec webapp python manage.py clearsessions` deletes the expired ones.
-Set `WEBAPP_HTTPS=true` when `webapp` is served over HTTPS.
-The flag assumes a reverse proxy that terminates TLS, forwards `Host` and sets
-`X-Forwarded-Proto`, stripping any value the client sent.
-`webapp` then trusts that header for CSRF origin checks and sends its cookies
-only over HTTPS.
-After five failed sign-ins in a row for one email or from one address within
-15 minutes, `/auth/login` answers `429` with `Retry-After` until the window ends.
-`/auth/forgot-password` counts every request the same way, apart from sign-ins.
+Una sesión termina tras `SESSION_IDLE_DAYS` días sin uso, 14 por defecto;
+`docker compose exec webapp python manage.py clearsessions` borra las vencidas.
+Define `WEBAPP_HTTPS=true` cuando `webapp` se sirva por HTTPS. Esa opción supone
+un proxy inverso que termina TLS, reenvía `Host` y define `X-Forwarded-Proto`,
+descartando cualquier valor que haya enviado el cliente. `webapp` confía
+entonces en ese encabezado para comprobar el origen en CSRF y envía sus cookies
+solo por HTTPS. Tras cinco inicios de sesión fallidos seguidos para un correo,
+o desde una misma dirección, en 15 minutos, `/auth/login` responde `429` con
+`Retry-After` hasta que termina la ventana. `/auth/forgot-password` cuenta cada
+solicitud de la misma forma, aparte de los inicios de sesión.
 
-A password reset link works once, for `PASSWORD_RESET_MINUTES` minutes, 60 by
-default. It is built on `WEBAPP_PUBLIC_ORIGIN`, which defaults to
-`http://localhost:WEBAPP_PORT`; set it when Okane is reached under another name.
-Until `EMAIL_HOST` names an SMTP server, messages are printed instead of sent:
-`docker compose logs webapp` shows each one with its link.
+Un enlace de recuperación de contraseña sirve una sola vez, durante
+`PASSWORD_RESET_MINUTES` minutos, 60 por defecto. Se arma sobre
+`WEBAPP_PUBLIC_ORIGIN`, que por defecto es `http://localhost:WEBAPP_PORT`;
+defínelo cuando se entre a Okane con otro nombre. Mientras `EMAIL_HOST` no
+indique un servidor SMTP, los mensajes se imprimen en vez de enviarse:
+`docker compose logs webapp` muestra cada uno con su enlace.
 
-Only `webapp` publishes a port. `docker compose ps` shows which container is
-not healthy, and `bash scripts/smoke-test.sh` checks the running system. Stop
-it with `docker compose down`; add `--volumes` to delete the databases too.
+El envío de recuperaciones corre en una cola acotada en segundo plano (dos
+workers y hasta 32 solicitudes pendientes por proceso web), para que la
+latencia del SMTP no revele qué correos están registrados. El envío es de mejor
+esfuerzo: un reinicio del proceso o una cola llena pueden descartar mensajes
+pendientes, y el Usuario puede pedir otro enlace. Los correos desconocidos
+siguen el mismo camino.
 
-## Run only the frontend
+Solo `webapp` publica un puerto. `docker compose ps` muestra qué contenedor no
+está sano y `bash scripts/smoke-test.sh` comprueba el sistema en marcha.
+Detenlo con `docker compose down`; agrega `--volumes` para borrar también las
+bases de datos.
 
-Requirements: Git, **Node.js 26** and **npm 11**. The frontend `.nvmrc` declares
-the Node major version. Sign-in needs `webapp`, so start the full system first;
-the dev server forwards `/auth`, `/api` and `/health` to it.
+## Ejecutar solo el frontend
+
+Requisitos: Git, **Node.js 26** y **npm 11**. El `.nvmrc` del frontend declara
+la versión mayor de Node. Iniciar sesión necesita `webapp`, así que primero
+levanta el sistema completo; el servidor de desarrollo le reenvía `/auth`,
+`/api` y `/health`.
 
 ```shell
 cd webapp/frontend
@@ -106,30 +117,27 @@ npm ci
 npm run dev
 ```
 
-Open the local URL printed by Vite. Set `OKANE_BACKEND_URL` when the stack is
-not on <http://localhost:8000>. Routes other than `/dashboard` show a
-placeholder until their tickets are implemented.
+Abre la URL local que imprime Vite. Define `OKANE_BACKEND_URL` cuando el stack
+no esté en <http://localhost:8000>.
 
-## Development checks
+## Comprobaciones de desarrollo
 
-Run these commands from `webapp/frontend`:
+Ejecuta estos comandos desde `webapp/frontend`:
 
-| Command | Purpose |
+| Comando | Para qué sirve |
 |---|---|
-| `npm run dev` | Start the frontend development server |
-| `npm run typecheck` | Check TypeScript types |
-| `npm run lint` | Check source with oxlint |
-| `npm test` | Run the Vitest tests |
-| `npm run build` | Produce the frontend build in `dist/` |
-| `npm run preview` | Serve the production build locally |
-| `npm run check` | Run types, lint, tests and build together |
+| `npm run dev` | Iniciar el servidor de desarrollo del frontend |
+| `npm run typecheck` | Comprobar los tipos de TypeScript |
+| `npm run lint` | Revisar el código con oxlint |
+| `npm test` | Correr las pruebas de Vitest |
+| `npm run build` | Generar el build del frontend en `dist/` |
+| `npm run preview` | Servir localmente el build de producción |
+| `npm run check` | Correr tipos, lint, pruebas y build juntos |
 
-The frontend tests cover the demonstration calculations and money formatting.
-
-Each Django service has HTTP tests. They need **Python 3.14** and a reachable
-PostgreSQL; set `DATABASE_HOST`, `DATABASE_USER` and `DATABASE_PASSWORD` if it
-does not match the defaults in `config/settings.py`. Run them from `api-service`
-or from `webapp/backend`:
+Cada servicio Django tiene pruebas HTTP. Necesitan **Python 3.14** y un
+PostgreSQL accesible; define `DATABASE_HOST`, `DATABASE_USER` y
+`DATABASE_PASSWORD` si no coinciden con los valores por defecto de
+`config/settings.py`. Córrelas desde `api-service` o desde `webapp/backend`:
 
 ```shell
 pip install -r requirements.txt
@@ -137,20 +145,21 @@ export DJANGO_SECRET_KEY=local-only INTERNAL_SERVICE_KEY=local-only
 python manage.py test
 ```
 
-Without PostgreSQL, `python manage.py test --exclude-tag database` runs the
-tests that do not touch the database.
+Sin PostgreSQL, `python manage.py test --exclude-tag database` corre las
+pruebas que no tocan la base de datos.
 
-Browser tests use Playwright against a running stack, on desktop and mobile
-widths. `e2e/tests/journey.spec.ts` walks the whole product as one User (sign
-up, Accounts, Income and Expense, Budget, recurring payment, investment,
-Panel, statement, preferences, token, user deletion) and checks that a second
-User sees none of it; the other specs go deep on each area. The stack runs
-with `QUOTES_PROVIDER=sample` (the Compose default), so quotes never depend on
-the network; production sets `QUOTES_PROVIDER=twelvedata` and its key
-explicitly. The
-dates come from the stack's own clock in Panama. CI runs them on every pull
-request after the smoke test, on a fresh database, and keeps the screenshots
-and the report when one fails.
+Las pruebas de navegador usan Playwright contra un stack en marcha, en anchos
+de escritorio y de teléfono. `e2e/tests/journey.spec.ts` recorre todo el
+producto como un Usuario (registro, Cuentas, Ingreso y Gasto, Presupuesto, Pago
+recurrente, inversión, Panel, Estado de cuenta, preferencias, token y
+eliminación del Usuario) y comprueba que un segundo Usuario no ve nada de eso;
+las demás specs profundizan en cada área. El stack corre con
+`QUOTES_PROVIDER=sample` (el valor por defecto de Compose), así que las
+cotizaciones nunca dependen de la red; producción define
+`QUOTES_PROVIDER=twelvedata` y su clave de forma explícita. Las fechas salen
+del reloj del propio stack, en hora de Panamá. El CI las corre en cada pull
+request después del smoke test, sobre una base de datos nueva, y guarda las
+capturas y el reporte cuando una falla.
 
 ```shell
 docker compose up --build --detach --wait --scale price-refresher=0
@@ -160,123 +169,132 @@ npx playwright install chromium
 npm test
 ```
 
-Set `E2E_BASE_URL` to test a stack on another port.
-The journeys price Positions from the last transaction, so run them on a stack
-whose `price-refresher` is off (`--scale price-refresher=0`, as CI does) and
-that never stored a quoted price; the buy and sell lifecycle alone reads the
-Reference Price from the API and passes either way.
+Define `E2E_BASE_URL` para probar un stack en otro puerto. Los recorridos
+valoran las Posiciones con la última Transacción de inversión, así que córrelos
+en un stack con `price-refresher` apagado (`--scale price-refresher=0`, como
+hace el CI) y que nunca haya guardado un precio cotizado; solo el ciclo de
+compra y venta lee el Precio de referencia de la API, y pasa en ambos casos.
 
-### Parallel stacks in worktrees
+### Stacks en paralelo con worktrees
 
-The main checkout runs the stack with the container names the course requires.
-A git worktree can run its own stack beside it:
+El checkout principal corre el stack con los nombres de contenedor que exige el
+curso. Un git worktree puede correr su propio stack al lado:
 
 ```shell
 bash scripts/worktree-stack.sh
 docker compose up --build --detach --wait
 ```
 
-The script writes an ignored `.env` with a unique project name and free port,
-and an ignored `compose.override.yaml` that drops the fixed container names.
+El script escribe un `.env` ignorado por git, con un nombre de proyecto único y
+un puerto libre, y un `compose.override.yaml` ignorado que quita los nombres
+fijos de los contenedores.
 
-## Documentation
+## Documentación
 
-| Document | Purpose |
+| Documento | Para qué sirve |
 |---|---|
-| [PRODUCT.md](PRODUCT.md) | Audience, product goals and constraints |
-| [GLOSSARY.md](GLOSSARY.md) | Canonical Spanish domain vocabulary |
-| [docs/spec.md](docs/spec.md) | Versioned specification with 76 user stories |
-| [docs/matrices.md](docs/matrices.md) | 58 use cases with routes, endpoints, tables and containers |
-| [docs/contratos.md](docs/contratos.md) | Testable contracts and numerical examples |
-| [docs/adr/](docs/adr/) | Architecture decisions, ADRs 0001 to 0005 |
-| [docs/plan-de-trabajo.md](docs/plan-de-trabajo.md) | 25 tickets in a valid dependency order |
-| [docs/team-review.md](docs/team-review.md) | Approved decisions and those still open |
-| [docs/deployment.md](docs/deployment.md) | Production VM on Azure, its configuration and continuous deployment |
-| [docs/code-language.md](docs/code-language.md) | English code names for the Spanish vocabulary |
-| [DESIGN.md](DESIGN.md) | Visual system for the public interface |
+| [PRODUCT.md](PRODUCT.md) | Público, objetivos del producto y restricciones |
+| [GLOSSARY.md](GLOSSARY.md) | Vocabulario canónico del dominio en español |
+| [docs/spec.md](docs/spec.md) | Especificación versionada con 76 historias de usuario |
+| [docs/matrices.md](docs/matrices.md) | 58 casos de uso con rutas, endpoints, tablas y contenedores |
+| [docs/contratos.md](docs/contratos.md) | Contratos verificables y ejemplos numéricos |
+| [docs/adr/](docs/adr/) | Decisiones de arquitectura, ADR 0001 a 0006 |
+| [docs/plan-de-trabajo.md](docs/plan-de-trabajo.md) | Los 25 tickets en un orden de dependencias válido |
+| [docs/team-review.md](docs/team-review.md) | Decisiones aprobadas y las que siguen abiertas |
+| [docs/deployment.md](docs/deployment.md) | VM de producción en Azure, su configuración y el despliegue continuo |
+| [docs/code-language.md](docs/code-language.md) | Nombres en inglés del código para el vocabulario en español |
+| [DESIGN.md](DESIGN.md) | Sistema visual de la interfaz pública |
 
-[Issue #3](https://github.com/Wcno/okane/issues/3) is the index of the spec and
-records the team's decision. Each ticket has acceptance criteria and native
-GitHub dependencies.
+El [issue #3](https://github.com/Wcno/okane/issues/3) es el índice de la
+especificación y registra la decisión del equipo. Cada ticket tiene criterios
+de aceptación y dependencias nativas de GitHub.
 
-## Language
+## Idioma
 
-- Public UI copy, accessible labels and localized presentation data: **Spanish**.
-- Source code, identifiers, filenames, comments, test descriptions and commit
-  messages: **English**.
+- Textos de la interfaz, etiquetas accesibles y datos de presentación
+  localizados: **español**.
+- Código fuente, identificadores, nombres de archivo, comentarios, descripciones
+  de pruebas y mensajes de commit: **inglés**.
 
-## Architecture
+## Arquitectura
 
-The course fixes four containers. All four run today; the responsibilities
-below arrive with their tickets.
+El curso fija cuatro contenedores; en producción y en Compose corre además
+`price-refresher`, que actualiza una vez al día los Precios de referencia
+cotizados con la imagen de `api-service` y no atiende solicitudes.
 
-| Container | Technology | Responsibility |
+| Contenedor | Tecnología | Responsabilidad |
 |---|---|---|
-| `webapp` | React + Django 5.2 | Public interface, authentication and `/api/*` forwarding |
-| `webapp-db` | PostgreSQL 17 | Users, credentials and sessions |
-| `api-service` | Django REST | Accounts, movements, budgets and investments |
-| `api-db` | PostgreSQL 17 | Financial records |
+| `webapp` | React + Django 5.2 | Interfaz pública, autenticación y reenvío de `/api/*` |
+| `webapp-db` | PostgreSQL 17 | Usuarios, credenciales y sesiones |
+| `api-service` | Django REST | Cuentas, Movimientos, Presupuestos e inversiones |
+| `api-db` | PostgreSQL 17 | Registros financieros |
 
-The browser communicates only with `webapp`
+El navegador solo se comunica con `webapp`
 ([ADR 0001](docs/adr/0001-webapp-como-unico-punto-de-entrada.md)). `webapp`
-rebuilds each `/api/*` request and adds a shared service credential and the
-signed-in User in `X-Okane-User-Id`; a call without a session gets `401`.
-`api-service` rejects any financial request without both, and stays with both
-databases on internal networks.
+reconstruye cada solicitud a `/api/*` y le agrega una credencial compartida
+entre servicios y el Usuario con sesión en `X-Okane-User-Id`; una llamada sin
+sesión recibe `401`. `api-service` rechaza cualquier solicitud financiera que
+no traiga ambos, y se mantiene junto con las dos bases de datos en redes
+internas.
 
-## Contributing
+## Cómo contribuir
 
-1. Pick a ticket labeled `ready-for-agent` whose blockers are closed, and
-   branch from current `main` with an English name such as
-   `feat/accounts-derived-balance`.
-2. Write small [Conventional Commits](https://www.conventionalcommits.org/):
+1. Toma un ticket con la etiqueta `ready-for-agent` cuyos bloqueos estén
+   cerrados, y crea una rama desde el `main` actual con un nombre en inglés,
+   por ejemplo `feat/accounts-derived-balance`.
+2. Escribe commits pequeños con
+   [Conventional Commits](https://www.conventionalcommits.org/):
    `feat(accounts): create spending accounts`.
-3. Open a pull request with the template. Its title also follows Conventional
-   Commits, because it becomes the squashed commit on `main`.
-4. Merge after CI passes, then delete the branch.
-5. A change of scope goes to the spec first, then to tickets and dependencies.
+3. Abre un pull request con la plantilla. Su título también sigue Conventional
+   Commits, porque se convierte en el commit combinado (squash) en `main`.
+4. Haz el merge cuando el CI pase y luego borra la rama. Cada merge a `main`
+   que pase el CI se despliega a producción.
+5. Un cambio de alcance va primero a la especificación y después a los tickets
+   y sus dependencias.
 
-## CI and delivery
+## CI y entrega
 
-Every pull request and every commit on `main` runs:
+Cada pull request y cada commit en `main` corre:
 
-- **frontend:** exact install from the lockfile, types, lint, tests and build.
-- **api-service** and **webapp:** Django checks, migration check and HTTP tests
-  against PostgreSQL.
-- **compose:** builds and starts the four containers from `.env.example`, then
-  runs `scripts/smoke-test.sh` against the running system.
-- **conventions:** the pull request title and each commit message follow
+- **frontend:** instalación exacta desde el lockfile, tipos, lint, pruebas y build.
+- **api-service** y **webapp:** comprobaciones de Django, verificación de
+  migraciones y pruebas HTTP contra PostgreSQL.
+- **compose:** construye y levanta los contenedores desde `.env.example`, corre
+  `scripts/smoke-test.sh` contra el sistema en marcha y luego las pruebas de
+  Playwright en escritorio y móvil.
+- **conventions:** el título del pull request y cada mensaje de commit siguen
   Conventional Commits.
 
-Actions are pinned by commit and the workflow has read-only permissions.
-Dependabot proposes npm, pip, Docker image and action updates weekly.
+Las actions están fijadas por commit y el workflow tiene permisos de solo
+lectura. Dependabot propone cada semana actualizaciones de npm, pip, imágenes
+de Docker y actions.
 
-Commits on `main` also package the demo. Publishing it to GitHub Pages is off
-until the team enables it: set Pages to use GitHub Actions as its source and
-define the repository variable `PAGES_ENABLED=true`. Branch protection on
-`main` is not enabled yet.
+El sistema completo corre en una VM de Azure
+([docs/deployment.md](docs/deployment.md)). Cuando el CI pasa en `main`, el
+workflow Deploy construye las imágenes, las publica en GitHub Container
+Registry y reinicia el stack en la VM. Se activa con la variable
+`DEPLOY_ENABLED=true`, `DEPLOY_HOST` y los secretos del environment
+`production`.
 
-The full system runs on an Azure VM
-([docs/deployment.md](docs/deployment.md)). After CI passes on `main`, the
-Deploy workflow builds the images, pushes them to GitHub Container Registry
-and restarts the stack on the VM. It stays off until a repository admin sets
-`DEPLOY_ENABLED=true`, `DEPLOY_HOST` and the `production` environment secrets.
+Los commits en `main` también empaquetan una demo estática del frontend.
+Publicarla en GitHub Pages sigue apagado hasta que el equipo lo active: Pages
+con GitHub Actions como origen y la variable `PAGES_ENABLED=true`. La
+protección de la rama `main` todavía no está activa.
 
-## Working with assistants
+## Trabajo con asistentes
 
-Codex reads [AGENTS.md](AGENTS.md); Claude Code imports it through
-[CLAUDE.md](CLAUDE.md). Both read [HANDOFF.md](HANDOFF.md) for the latest
-checkpoint and verify it against the repository. An assistant starts a ticket
-only when asked. Commits stay under the contributor's own Git identity, with no
-AI co-author trailers.
+Codex lee [AGENTS.md](AGENTS.md); Claude Code lo importa a través de
+[CLAUDE.md](CLAUDE.md). Ambos leen [HANDOFF.md](HANDOFF.md) para conocer el
+último punto de control y lo verifican contra el repositorio. Un asistente
+empieza un ticket solo cuando se le pide. Los commits quedan con la identidad
+de Git de quien contribuye, sin trailers de coautoría de IA.
 
-In Claude Code, `/ticket-loop [issues]` runs ready tickets autonomously: a
-`ticket-worker` builds each one in its own worktree, then CI, a `ui-qa` browser
-pass in Chrome and a code review gate it before its PR is marked ready. PRs are
-stacked on the PRs of their blockers, so work continues while reviews wait.
-Merge a stack from the bottom with "Create a merge commit"; squashing rewrites
-the commits the PRs above it share. The agents live in
-[.claude/agents](.claude/agents) and the runbook in
+En Claude Code, `/ticket-loop [issues]` trabaja de forma autónoma los tickets
+listos: un `ticket-worker` construye cada uno en su propio worktree y luego el
+CI, una revisión `ui-qa` en Chrome y una revisión de código lo validan antes de
+marcar su PR como listo. Los PR se apilan sobre los PR de sus bloqueos, para
+que el trabajo siga mientras esperan revisión. Un stack se integra desde abajo
+con "Create a merge commit"; el squash reescribe los commits que comparten los
+PR de arriba. Los agentes están en [.claude/agents](.claude/agents) y el
+procedimiento en
 [.claude/skills/ticket-loop](.claude/skills/ticket-loop/SKILL.md).
-
-Password recovery delivery runs in a bounded background queue (two workers, up to 32 outstanding requests per web process), so SMTP latency does not reveal registered addresses. Delivery is best effort: process restarts or a full queue can discard pending messages; users can request another link. Unknown addresses follow the same enqueue path.
