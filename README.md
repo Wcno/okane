@@ -16,10 +16,10 @@ Tecnológica de Panamá, grupo 1M321.
 
 ## Estado actual
 
-El equipo aprobó el plan el 2026-11-15. Los 25 tickets de implementación
-(#4–#25, #30–#32) y los posteriores (#72, #75) están implementados y cerrados;
-el [issue #3](https://github.com/Wcno/okane/issues/3) sigue abierto como índice
-de la especificación.
+El equipo completó los 25 tickets del plan original (#4–#25 y #30–#32).
+GitHub también registra como cerrados los tickets posteriores #72 y #75.
+El [issue #3](https://github.com/Wcno/okane/issues/3), ya cerrado, conserva
+la revisión y la aprobación de la especificación.
 
 | Área | Estado |
 |---|---|
@@ -29,10 +29,9 @@ de la especificación.
 | Pruebas | Unitarias del frontend, HTTP de ambos servicios, smoke test del stack y Playwright en escritorio y móvil |
 | Producción | VM en Azure con despliegue automático desde `main` ([docs/deployment.md](docs/deployment.md)) |
 
-Quedan abiertas dos decisiones de la [guía de revisión del equipo](docs/team-review.md):
-los responsables de cada ticket y la protección de la rama `main`. En
-producción faltan el servidor SMTP para los correos de recuperación de
-contraseña y la clave de Twelve Data para precios reales.
+La [guía de despliegue](docs/deployment.md) detalla la configuración de SMTP
+para recuperar contraseñas por correo y de Twelve Data para obtener
+cotizaciones del proveedor.
 
 ## Alcance
 
@@ -56,7 +55,7 @@ Los 28 casos del curso necesitan 13 de los 25 tickets; ver la
 Requisitos: Git y Docker con Compose.
 
 ```shell
-cp .env.example .env
+test -f .env || cp .env.example .env
 docker compose up --build --wait
 ```
 
@@ -155,8 +154,8 @@ recurrente, inversión, Panel, Estado de cuenta, preferencias, token y
 eliminación del Usuario) y comprueba que un segundo Usuario no ve nada de eso;
 las demás specs profundizan en cada área. El stack corre con
 `QUOTES_PROVIDER=sample` (el valor por defecto de Compose), así que las
-cotizaciones nunca dependen de la red; producción define
-`QUOTES_PROVIDER=twelvedata` y su clave de forma explícita. Las fechas salen
+cotizaciones de prueba se obtienen localmente. Para usar Twelve Data, configura
+`QUOTES_PROVIDER=twelvedata` y `TWELVE_DATA_API_KEY`. Las fechas salen
 del reloj del propio stack, en hora de Panamá. El CI las corre en cada pull
 request después del smoke test, sobre una base de datos nueva, y guarda las
 capturas y el reporte cuando una falla.
@@ -229,13 +228,13 @@ cotizados con la imagen de `api-service` y no atiende solicitudes.
 | `api-service` | Django REST | Cuentas, Movimientos, Presupuestos e inversiones |
 | `api-db` | PostgreSQL 17 | Registros financieros |
 
-El navegador solo se comunica con `webapp`
-([ADR 0001](docs/adr/0001-webapp-como-unico-punto-de-entrada.md)). `webapp`
-reconstruye cada solicitud a `/api/*` y le agrega una credencial compartida
-entre servicios y el Usuario con sesión en `X-Okane-User-Id`; una llamada sin
-sesión recibe `401`. `api-service` rechaza cualquier solicitud financiera que
-no traiga ambos, y se mantiene junto con las dos bases de datos en redes
-internas.
+El navegador se comunica con `webapp`, que valida la sesión y reenvía las
+solicitudes financieras a `api-service` con una credencial interna y la
+identidad del usuario. Los scripts acceden a la API pública en `/api/v1`
+con un token personal en `Authorization: Bearer <token>`. El contrato se
+puede consultar en `/api/v1/openapi.json`.
+Véanse los [contratos de la API](docs/contratos.md) y el
+[ADR sobre el punto de entrada](docs/adr/0001-webapp-como-unico-punto-de-entrada.md).
 
 ## Cómo contribuir
 
@@ -262,8 +261,8 @@ Cada pull request y cada commit en `main` corre:
 - **compose:** construye y levanta los contenedores desde `.env.example`, corre
   `scripts/smoke-test.sh` contra el sistema en marcha y luego las pruebas de
   Playwright en escritorio y móvil.
-- **conventions:** el título del pull request y cada mensaje de commit siguen
-  Conventional Commits.
+- En los pull requests, **conventions** comprueba que el título y los mensajes
+  de commit sigan Conventional Commits.
 
 Las actions están fijadas por commit y el workflow tiene permisos de solo
 lectura. Dependabot propone cada semana actualizaciones de npm, pip, imágenes
