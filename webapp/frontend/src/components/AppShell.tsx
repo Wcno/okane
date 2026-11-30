@@ -23,9 +23,11 @@ const isCurrent = (destination: Destination, pathname: string) =>
     (path) => pathname === path || pathname.startsWith(`${path}/`),
   )
 
-function SidebarLink({ destination }: { destination: Destination }) {
+/** A sidebar link; `exact` marks it only on its own path, as profile links nest (/settings, /settings/integrations). */
+function SidebarLink({ destination, exact = false }: { destination: Destination; exact?: boolean }) {
   const Icon = destination.icon
-  const current = isCurrent(destination, useLocation().pathname)
+  const { pathname } = useLocation()
+  const current = exact ? pathname === destination.path : isCurrent(destination, pathname)
   return (
     <Link
       to={destination.path}
@@ -41,6 +43,9 @@ function SidebarLink({ destination }: { destination: Destination }) {
     </Link>
   )
 }
+
+/** The id that ties a section's toggle to the list it opens. */
+const sectionId = (title: string) => `sidebar-section-${title.normalize('NFD').replace(/[^A-Za-z]/g, '').toLowerCase()}`
 
 function sectionContainingPath(groups: NavigationGroup[], pathname: string): string | null {
   for (const group of groups) {
@@ -64,6 +69,16 @@ function Sidebar() {
     setProfileOpen(false)
   }, [pathname])
 
+  // Escape closes the profile popover, as a click outside it does.
+  useEffect(() => {
+    if (!profileOpen) return
+    const close = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setProfileOpen(false)
+    }
+    document.addEventListener('keydown', close)
+    return () => document.removeEventListener('keydown', close)
+  }, [profileOpen])
+
   return (
     <aside className="sticky top-0 z-30 hidden h-dvh flex-col overflow-y-auto border-r border-line px-4 pb-4 pt-5 lg:flex">
       <div className="px-2">
@@ -86,6 +101,7 @@ function Sidebar() {
                 type="button"
                 onClick={() => setOpenSection(isOpen ? null : title)}
                 aria-expanded={isOpen}
+                aria-controls={sectionId(title)}
                 className="flex h-10 w-full items-center justify-between rounded-xl px-3 text-[0.95rem] font-medium text-ink-2 transition-colors duration-150 hover:bg-[color-mix(in_oklab,var(--ink)_6%,transparent)] hover:text-ink"
               >
                 <span>{title}</span>
@@ -101,7 +117,9 @@ function Sidebar() {
                   isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
                 }`}
               >
-                <ul className="space-y-0 overflow-hidden" aria-hidden={!isOpen}>
+                {/* A closed section stays mounted for its animation; inert keeps its links out of the
+                    tab order and the accessibility tree, which aria-hidden alone does not. */}
+                <ul id={sectionId(title)} className="space-y-0 overflow-hidden" inert={!isOpen}>
                   {group.destinations.map((destination) => (
                     <li key={destination.path}>
                       <SidebarLink destination={destination} />
@@ -118,7 +136,7 @@ function Sidebar() {
           type="button"
           onClick={() => setProfileOpen((open) => !open)}
           aria-expanded={profileOpen}
-          aria-haspopup="menu"
+          aria-controls="sidebar-profile"
           className="flex h-10 w-full items-center gap-2 rounded-xl px-2 text-left text-[0.87rem] text-ink-2 transition-colors duration-150 hover:bg-[color-mix(in_oklab,var(--ink)_6%,transparent)] hover:text-ink"
           title={user.email}
         >
@@ -141,13 +159,13 @@ function Sidebar() {
               onClick={() => setProfileOpen(false)}
             />
             <div
-              role="menu"
+              id="sidebar-profile"
               className="absolute bottom-full left-1 right-1 z-20 mb-2 rounded-xl border border-line bg-surface p-2 shadow-float"
             >
               <ul className="space-y-0">
                 {profileDestinations.map((destination) => (
                   <li key={destination.path}>
-                    <SidebarLink destination={destination} />
+                    <SidebarLink destination={destination} exact />
                   </li>
                 ))}
               </ul>

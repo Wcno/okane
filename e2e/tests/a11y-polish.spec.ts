@@ -6,6 +6,7 @@ import {
 } from './support/ledger.js'
 import { expect, test } from './support/qa.js'
 import { signUp } from './support/session.js'
+import { openProfileLinks } from './support/navigation.js'
 
 const onDesktop = (testInfo: { project: { name: string } }) => testInfo.project.name === 'desktop'
 
@@ -92,10 +93,14 @@ test('the sidebar marks only Integraciones on its screen, and its back link leav
   test.skip(!onDesktop(testInfo), 'The sidebar and the back link to Preferencias belong to the wide layout.')
   await signUp(page.request)
   await page.goto('/settings/integrations')
+  await openProfileLinks(page)
 
   const sidebar = page.getByRole('complementary')
   await expect(sidebar.getByRole('link', { name: 'Integraciones' })).toHaveAttribute('aria-current', 'page')
   await expect(sidebar.getByRole('link', { name: 'Preferencias' })).not.toHaveAttribute('aria-current', 'page')
+  // Close the profile popover; while open it takes the next click outside it.
+  await page.keyboard.press('Escape')
+  await expect(sidebar.getByRole('button', { name: /^Sesión iniciada como/ })).toHaveAttribute('aria-expanded', 'false')
 
   await page.getByRole('main').getByRole('link', { name: 'Preferencias' }).click()
   await expect(page).toHaveURL(/\/settings$/)
