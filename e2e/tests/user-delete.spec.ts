@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { createAccount, createExpense } from './support/ledger.js'
 import { PASSWORD, signUp } from './support/session.js'
+import { openProfileLinks } from './support/navigation.js'
 
 const WIDTHS = [
   { width: 390, height: 844 },
@@ -9,6 +10,7 @@ const WIDTHS = [
 
 async function openDeleteScreen(page: Page, width: number) {
   await page.goto(width < 1024 ? '/menu' : '/dashboard')
+  await openProfileLinks(page)
   await page.getByRole('link', { name: 'Eliminar usuario' }).click()
   await expect(page.getByRole('heading', { name: 'Eliminar usuario' })).toBeVisible()
 }

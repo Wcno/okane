@@ -2,6 +2,7 @@ import type { Locator, Page } from '@playwright/test'
 import { expect, expectScreenQuality, test } from './support/qa.js'
 import { resetLinkPathFor } from './support/mail.js'
 import { PASSWORD, signUp, uniqueEmail } from './support/session.js'
+import { openProfileLinks } from './support/navigation.js'
 
 const NEW_PASSWORD = 'staple-battery-horse'
 
@@ -93,6 +94,7 @@ test('changing the password asks for the current one and keeps this session', as
   await expect(otherPage).toHaveURL(/\/dashboard$/)
 
   await page.goto(isMobile ? '/menu' : '/dashboard')
+  await openProfileLinks(page)
   await page.getByRole('link', { name: 'Cambiar contraseña' }).click()
   await expect(page.getByRole('heading', { name: 'Cambiar contraseña' })).toBeVisible()
 

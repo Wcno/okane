@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test'
 import { createAccount, createBudget, createRecurringPayment, createTransfer, findAsset, recordTrade, setReferencePrice } from './support/ledger.js'
 import { expect, expectScreenQuality, test } from './support/qa.js'
 import { PASSWORD, signUp, uniqueEmail } from './support/session.js'
+import { openProfileLinks } from './support/navigation.js'
 
 /**
  * The product from the first visit to the last: one User, every area of the app.
@@ -125,12 +126,14 @@ test('a User walks the whole product and stays alone in it', async ({ page, brow
 
   // Preferences are saved, kept after the session is closed and opened again, and theirs alone.
   await page.goto(isMobile ? '/menu' : '/dashboard')
+  await openProfileLinks(page)
   await page.getByRole('link', { name: 'Preferencias' }).click()
   await page.getByLabel('Agrupar por').selectOption('type')
   await page.getByRole('button', { name: 'Guardar preferencias' }).click()
   await expect(page.getByText('Preferencias guardadas.')).toBeVisible()
   await expectScreenQuality(page, 'journey-preferences')
   await page.goto(isMobile ? '/menu' : '/dashboard')
+  await openProfileLinks(page)
   // Signing out ends the session the screen was still reading: a read already in flight is answered with a 401 or a 400.
   await expectProblemsDuring(/status of 40[01]\b.*\/(auth\/session|api\/)/, async () => {
     await page.getByRole('button', { name: 'Cerrar sesión' }).click()
@@ -175,6 +178,7 @@ test('a User walks the whole product and stays alone in it', async ({ page, brow
 
   // Deleting the User erases it all.
   await page.goto(isMobile ? '/menu' : '/dashboard')
+  await openProfileLinks(page)
   await page.getByRole('link', { name: 'Eliminar usuario' }).click()
   await page.getByLabel('Tu contraseña').fill(PASSWORD)
   // Deleting the User erases its data while a read may still land: that read is answered with a 401 or a 400.
