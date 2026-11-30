@@ -57,15 +57,61 @@ for every secret and is readable only by `deploy`. It differs from
   `EMAIL_FROM=Okane <no-reply@okane.page>`.
 - `WEBAPP_HTTPS=true`.
 - New random values for both Django secret keys, `INTERNAL_SERVICE_KEY` and both database passwords.
+- The SMTP settings in [Email](#email).
 
-Still pending:
-
-- `EMAIL_HOST` and its credentials. Until they are set, password reset
-  messages are printed in `docker compose logs webapp`. Azure blocks
-  outbound port 25; use a provider on port 587.
-- `QUOTES_PROVIDER=twelvedata` and `TWELVE_DATA_API_KEY` for real prices.
+Still pending: `QUOTES_PROVIDER=twelvedata` and `TWELVE_DATA_API_KEY` for
+real prices.
 
 Change a value with `nano ~/okane/.env`, then run the `up` command below.
+
+## Email
+
+`webapp` sends password reset messages through [Resend](https://resend.com)
+over SMTP. The free plan allows 3,000 messages a month and 100 a day. Azure
+blocks outbound port 25, so the connection uses port 587 with STARTTLS:
+
+```dotenv
+EMAIL_HOST=smtp.resend.com
+EMAIL_PORT=587
+EMAIL_HOST_USER=resend
+EMAIL_HOST_PASSWORD=<Resend API key>
+EMAIL_USE_TLS=true
+EMAIL_FROM=Okane <no-reply@okane.page>
+```
+
+The API key lives only in `/home/deploy/okane/.env`. `config/mail.py` gives
+each connection a 10-second timeout. `users/recovery.py` logs a failed send
+as `Could not send a password reset message.` with its traceback, and the
+forgot-password page still gives its usual answer, so it does not reveal
+which addresses have accounts. Search for that line with the `logs` command
+below when a message never reaches Resend.
+
+Resend verified `okane.page` through these records at Name.com:
+
+| Type | Host | Answer | Purpose |
+|---|---|---|---|
+| `TXT` | `resend._domainkey` | `p=MIGfMA0…` (public key) | DKIM signature |
+| `CNAME` | `send` | `send.forge.rmta.net` | return path; carries SPF and bounces |
+| `CNAME` | `rsend` | `rsend.forge.rmta.net` | required by Resend's domain check |
+| `TXT` | `_dmarc` | `v=DMARC1; p=none;` | DMARC, report only |
+
+The full DKIM key is on the domain's page in the Resend dashboard; copy it
+from there if the record is ever recreated. Once the domain has sent for a
+few weeks without failures, `p=quarantine` makes spoofed mail less likely to
+reach inboxes.
+
+Check a delivery in Resend under **Emails**: each message shows its status
+(Delivered, Bounced, Complained) and the recipient's server response. To
+test end to end, request a link at `https://okane.page/forgot-password`;
+the link expires in one hour and works once. The first messages from a new
+domain may land in Spam until the domain builds a reputation.
+
+Give the key sending access only, limited to `okane.page`. Rotate it by
+creating a new one in Resend, replacing `EMAIL_HOST_PASSWORD` in `.env`,
+running the `up` command below, sending a test message and then deleting
+the old key. Without SSH access, read the key
+with `read -s` in Cloud Shell and pass it through `az vm run-command`, so it
+never appears in the shell history.
 
 ## Continuous deployment
 

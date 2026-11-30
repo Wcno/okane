@@ -1,8 +1,8 @@
 # Okane handoff
 
-Updated: 2026-11-29, America/Panama. Assistant: Claude (Opus 5.5).
+Updated: 2026-11-30, America/Panama. Assistant: Claude (Opus 5.5).
 
-## Deployment (2026-11-29)
+## Deployment (2026-11-29, email 2026-11-30)
 
 - Objective: run the full system on Azure for Students and deploy `main` from GitHub Actions.
 - Branch `ci/deploy-azure-vm`: `.github/workflows/deploy.yml`, `compose.prod.yaml`,
@@ -12,7 +12,10 @@ Updated: 2026-11-29, America/Panama. Assistant: Claude (Opus 5.5).
 - The Deploy workflow stays off until a repository admin sets `DEPLOY_ENABLED`,
   `DEPLOY_HOST` and the `production` environment secrets `DEPLOY_SSH_KEY` and
   `DEPLOY_KNOWN_HOSTS`. Credential values live only in GitHub and on the VM.
-- Pending: SMTP settings, a Twelve Data key and branch protection on `main`.
+- Password reset mail goes out through Resend SMTP from `no-reply@okane.page`;
+  the domain is verified with DKIM, SPF and DMARC. The user tested the full
+  reset flow in production on 2026-11-30. See "Email" in `docs/deployment.md`.
+- Pending: a Twelve Data key and branch protection on `main`.
 
 The sections below record the 2026-11-16 ticket run, now complete.
 
