@@ -12,7 +12,7 @@ Une el presupuesto mensual y una cartera de inversiones para responder:
 Proyecto final de Metodología para el Desarrollo de Sistemas, Universidad
 Tecnológica de Panamá, grupo 1M321.
 
-**En producción:** <https://okane-utp.northcentralus.cloudapp.azure.com>
+**En producción:** <https://okane.page>
 
 ## Estado actual
 
