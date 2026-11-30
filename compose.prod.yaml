@@ -1,0 +1,14 @@
+# Production override for the Azure VM (docs/deployment.md).
+# The Deploy workflow builds webapp and api-service on GitHub Actions, pushes
+# them to GitHub Container Registry tagged with the commit, and the VM pulls
+# them instead of building. price-refresher runs the api-service image.
+#   OKANE_TAG=<commit sha> docker compose -f compose.yaml -f compose.prod.yaml up -d --no-build --wait
+services:
+  webapp:
+    image: ${OKANE_REGISTRY:-ghcr.io/wcno}/okane-webapp:${OKANE_TAG:-latest}
+
+  api-service:
+    image: ${OKANE_REGISTRY:-ghcr.io/wcno}/okane-api-service:${OKANE_TAG:-latest}
+
+  price-refresher:
+    image: ${OKANE_REGISTRY:-ghcr.io/wcno}/okane-api-service:${OKANE_TAG:-latest}

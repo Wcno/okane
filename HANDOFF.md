@@ -1,6 +1,20 @@
 # Okane handoff
 
-Updated: 2026-11-16, America/Panama. Assistant: Claude Code (Opus 5.5, orchestrator).
+Updated: 2026-11-29, America/Panama. Assistant: Claude (Opus 5.5).
+
+## Deployment (2026-11-29)
+
+- Objective: run the full system on Azure for Students and deploy `main` from GitHub Actions.
+- Branch `ci/deploy-azure-vm`: `.github/workflows/deploy.yml`, `compose.prod.yaml`,
+  `scripts/deploy-remote.sh`, `docs/deployment.md` and a README link.
+- VM `okane-vm` (resource group `okane-rg`, North Central US) serves
+  `https://okane-utp.northcentralus.cloudapp.azure.com`; see `docs/deployment.md`.
+- The Deploy workflow stays off until a repository admin sets `DEPLOY_ENABLED`,
+  `DEPLOY_HOST` and the `production` environment secrets `DEPLOY_SSH_KEY` and
+  `DEPLOY_KNOWN_HOSTS`. Credential values live only in GitHub and on the VM.
+- Pending: SMTP settings, a Twelve Data key and branch protection on `main`.
+
+The sections below record the 2026-11-16 ticket run, now complete.
 
 ## Objective
 

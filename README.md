@@ -191,6 +191,7 @@ and an ignored `compose.override.yaml` that drops the fixed container names.
 | [docs/adr/](docs/adr/) | Architecture decisions, ADRs 0001 to 0005 |
 | [docs/plan-de-trabajo.md](docs/plan-de-trabajo.md) | 25 tickets in a valid dependency order |
 | [docs/team-review.md](docs/team-review.md) | Approved decisions and those still open |
+| [docs/deployment.md](docs/deployment.md) | Production VM on Azure, its configuration and continuous deployment |
 | [docs/code-language.md](docs/code-language.md) | English code names for the Spanish vocabulary |
 | [DESIGN.md](DESIGN.md) | Visual system for the public interface |
 
@@ -254,6 +255,12 @@ Commits on `main` also package the demo. Publishing it to GitHub Pages is off
 until the team enables it: set Pages to use GitHub Actions as its source and
 define the repository variable `PAGES_ENABLED=true`. Branch protection on
 `main` is not enabled yet.
+
+The full system runs on an Azure VM
+([docs/deployment.md](docs/deployment.md)). After CI passes on `main`, the
+Deploy workflow builds the images, pushes them to GitHub Container Registry
+and restarts the stack on the VM. It stays off until a repository admin sets
+`DEPLOY_ENABLED=true`, `DEPLOY_HOST` and the `production` environment secrets.
 
 ## Working with assistants
 
