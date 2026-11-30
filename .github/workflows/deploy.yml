@@ -1,0 +1,123 @@
+# Deploy main to the production VM after CI passes on a push to main
+# (docs/deployment.md). Opt-in: the repository variable DEPLOY_ENABLED=true,
+# the variable DEPLOY_HOST and the production environment secrets
+# DEPLOY_SSH_KEY and DEPLOY_KNOWN_HOSTS must exist.
+name: Deploy
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  images:
+    name: images
+    if: >-
+      vars.DEPLOY_ENABLED == 'true' &&
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.event == 'push'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+    env:
+      OKANE_REGISTRY: ghcr.io/${{ github.repository_owner }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          persist-credentials: false
+
+      - id: tag
+        name: Tag the images with the commit
+        run: |
+          echo "tag=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "OKANE_REGISTRY=${OKANE_REGISTRY,,}" >> "$GITHUB_ENV"
+
+      - name: Sign in to GitHub Container Registry
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: printf '%s' "$TOKEN" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+
+      - name: Build webapp and api-service
+        # Compose needs the variables of .env to read compose.yaml; the images
+        # contain none of them.
+        env:
+          OKANE_TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          cp .env.example .env
+          docker compose -f compose.yaml -f compose.prod.yaml build webapp api-service
+
+      - name: Push the commit and latest tags
+        env:
+          OKANE_TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          for name in okane-webapp okane-api-service; do
+            image="$OKANE_REGISTRY/$name"
+            docker push "$image:$OKANE_TAG"
+            docker tag "$image:$OKANE_TAG" "$image:latest"
+            docker push "$image:latest"
+          done
+
+  deploy:
+    name: deploy
+    needs: images
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: read
+    environment:
+      name: production
+      url: https://${{ vars.DEPLOY_HOST }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.images.outputs.tag }}
+          persist-credentials: false
+
+      - name: Configure SSH
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+      - name: Pull the images and restart the stack on the VM
+        env:
+          HOST: ${{ vars.DEPLOY_HOST }}
+          OKANE_TAG: ${{ needs.images.outputs.tag }}
+          GHCR_USER: ${{ github.actor }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          {
+            printf 'export OKANE_TAG=%q GHCR_USER=%q GHCR_TOKEN=%q\n' "$OKANE_TAG" "$GHCR_USER" "$GHCR_TOKEN"
+            cat scripts/deploy-remote.sh
+          } | ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes "deploy@$HOST" 'bash -s'
+
+      - name: Check the public address
+        env:
+          HOST: ${{ vars.DEPLOY_HOST }}
+        run: |
+          curl -fsS --retry 5 --retry-delay 5 --retry-all-errors "https://$HOST/health"
+          curl -fsS "https://$HOST/api/health"
+
+      - name: Remove the SSH key
+        if: always()
+        run: rm -f ~/.ssh/deploy_key

@@ -1,0 +1,118 @@
+# Deployment
+
+Okane runs in production on one Azure virtual machine with the same four
+containers as `compose.yaml`, plus `price-refresher`. The course fixes the
+containers, so the production system keeps the Compose topology instead of
+splitting it across managed services: only `webapp` publishes a port, on
+`127.0.0.1`, and `api-service` and both databases stay on internal networks
+(ADR 0001).
+
+## Infrastructure
+
+| Item | Value |
+|---|---|
+| Subscription | Azure for Students |
+| Resource group | `okane-rg` |
+| Region | North Central US (`northcentralus`) |
+| VM | `okane-vm`, `Standard_B2ats_v2` (2 vCPU, 1 GiB, x86-64), Ubuntu 24.04 LTS |
+| Disk | 64 GB Premium SSD (P6) |
+| Swap | 4 GB, `vm.swappiness=20` |
+| Address | static public IP, `okane-utp.northcentralus.cloudapp.azure.com` |
+| Open ports | 22 (SSH, keys only), 80 and 443 |
+| TLS | Caddy on the host, certificates from Let's Encrypt |
+| App directory | `/home/deploy/okane`, owned by the `deploy` user |
+
+`Standard_B2ats_v2` is one of the sizes with 750 free hours a month in Azure
+for Students; East US and Central US do not offer it to this subscription.
+The VM is x86-64, so images built on GitHub-hosted runners run unchanged.
+
+Caddy terminates TLS and forwards to `127.0.0.1:8000`. It passes `Host`,
+sets `X-Forwarded-Proto` and replaces any value the client sent, which is
+what `WEBAPP_HTTPS=true` requires.
+
+```caddyfile
+okane-utp.northcentralus.cloudapp.azure.com {
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:8000
+}
+```
+
+## Production configuration
+
+`/home/deploy/okane/.env` was generated on the VM with `openssl rand -hex 32`
+for every secret and is readable only by `deploy`. It differs from
+`.env.example` in:
+
+- `WEBAPP_ALLOWED_HOSTS`, `WEBAPP_PUBLIC_ORIGIN` and `EMAIL_FROM`: the public name.
+- `WEBAPP_HTTPS=true`.
+- New random values for both Django secret keys, `INTERNAL_SERVICE_KEY` and both database passwords.
+
+Still pending:
+
+- `EMAIL_HOST` and its credentials. Until they are set, password reset
+  messages are printed in `docker compose logs webapp`. Azure blocks
+  outbound port 25; use a provider on port 587.
+- `QUOTES_PROVIDER=twelvedata` and `TWELVE_DATA_API_KEY` for real prices.
+
+Change a value with `nano ~/okane/.env`, then run the `up` command below.
+
+## Continuous deployment
+
+`.github/workflows/deploy.yml` runs after CI succeeds on a push to `main`,
+or by hand from the Actions tab:
+
+1. `images` builds `webapp` and `api-service`, tags them with the commit and
+   `latest`, and pushes them to `ghcr.io/wcno/okane-webapp` and
+   `ghcr.io/wcno/okane-api-service`.
+2. `deploy` connects to the VM as `deploy` and runs
+   `scripts/deploy-remote.sh`: it checks out the same commit, pulls the
+   images with the job's short-lived `GITHUB_TOKEN`, restarts the stack with
+   `compose.prod.yaml`, runs `scripts/smoke-test.sh` and removes images older
+   than a week.
+3. The job checks `https://<host>/health` and `/api/health`.
+
+It does nothing until a repository admin sets:
+
+| Kind | Name | Value |
+|---|---|---|
+| Variable | `DEPLOY_ENABLED` | `true` |
+| Variable | `DEPLOY_HOST` | `okane-utp.northcentralus.cloudapp.azure.com` |
+| Environment `production` secret | `DEPLOY_SSH_KEY` | private key whose public half is in `/home/deploy/.ssh/authorized_keys` |
+| Environment `production` secret | `DEPLOY_KNOWN_HOSTS` | output of `ssh-keyscan -t ed25519 <host>` |
+
+Add required reviewers to the `production` environment to approve each
+deployment by hand. Enable branch protection on `main` before enabling
+deployment, so only reviewed changes reach production.
+
+## Operating the VM
+
+```bash
+ssh deploy@okane-utp.northcentralus.cloudapp.azure.com
+cd ~/okane
+docker compose -f compose.yaml -f compose.prod.yaml ps
+docker compose -f compose.yaml -f compose.prod.yaml logs --tail 100 webapp
+OKANE_TAG=<sha> docker compose -f compose.yaml -f compose.prod.yaml up -d --no-build --wait
+docker stats --no-stream
+```
+
+Without SSH access, `az vm run-command invoke -g okane-rg -n okane-vm
+--command-id RunShellScript --scripts '...'` runs a command as root from
+Azure Cloud Shell.
+
+Roll back by reverting the commit on `main`, or by running the `up` command
+above with an earlier commit as `OKANE_TAG`.
+
+Back up both databases before risky changes:
+
+```bash
+docker compose exec -T webapp-db pg_dump -U okane_webapp okane_webapp | gzip > webapp-$(date +%F).sql.gz
+docker compose exec -T api-db pg_dump -U okane_api okane_api | gzip > api-$(date +%F).sql.gz
+```
+
+## Cost
+
+The free amounts of Azure for Students cover the VM (750 hours a month of
+`B2ats_v2`) and the P6 disk for 12 months; the static IP and traffic draw on
+the $100 credit. The subscription has a spending limit: when the credit or
+the 12 months run out, Azure disables the resources instead of charging.
+Check Cost Management monthly.
