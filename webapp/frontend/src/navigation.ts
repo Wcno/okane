@@ -95,6 +95,9 @@ export const allDestinations =navigationGroups.flatMap((group) => group.destinat
 /** Destinations that fit in the mobile bottom bar; the rest appear under the Spanish More label. */
 export const bottomBarDestinations = { left: [dashboard, movements], right: [budgets] }
 
-/** The routes that render the quick-register button of the AppShell. */
+/**
+ * The routes that render the quick-register button of the AppShell: Panel and Movimientos,
+ * including Gastos, the Movimientos view filtered to Expenses, which has no other way to register one.
+ */
 export const canQuickRegister = (pathname: string) =>
-  pathname === dashboard.path || pathname === movements.path
+  pathname === dashboard.path || pathname === movements.path || pathname === '/expenses'

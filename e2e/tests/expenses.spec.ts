@@ -496,12 +496,15 @@ test('a comma works as the decimal separator', async ({ page }) => {
   await expect(page.getByRole('status').filter({ hasText: 'Registraste' })).toContainText('$12.50')
 })
 
-test('the quick sheet over a full-page form does not repeat its ids', async ({ page }) => {
+test('the full-page form offers no quick sheet, so its ids are never repeated', async ({ page }) => {
   await signUp(page.request)
   await createAccount(page.request)
   await page.goto('/expenses/create')
-  await openQuickForm(page)
-  await expect(page.getByRole('dialog').getByLabel('Monto')).toBeVisible()
+  // The quick-register button lives only on Panel, Movimientos and Gastos (#75).
+  await expect(page.getByRole('main').getByLabel('Monto')).toBeVisible()
+  // Only the form's own submit button carries the name; the shell adds none here.
+  await expect(page.getByRole('button', { name: 'Registrar gasto' })).toHaveCount(1)
+  await expect(page.getByRole('main').getByRole('button', { name: 'Registrar gasto' })).toHaveCount(1)
 
   const repeated = await page.evaluate(() => {
     const ids = [...document.querySelectorAll('[id]')].map((element) => element.id)

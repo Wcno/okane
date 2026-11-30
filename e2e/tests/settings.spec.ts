@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test'
 import { createAccount, createExpense, createIncome, savePreferences } from './support/ledger.js'
 import { expect, expectScreenQuality, test } from './support/qa.js'
 import { signUp } from './support/session.js'
+import { openProfileLinks } from './support/navigation.js'
 
 const VIEWPORTS = [
   { name: 'phone', width: 390, height: 844 },
@@ -35,6 +36,7 @@ async function seedRecords(page: Page) {
 
 async function openSettings(page: Page, width: number) {
   await page.goto(width < 1024 ? '/menu' : '/dashboard')
+  await openProfileLinks(page)
   await page.getByRole('link', { name: 'Preferencias' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Preferencias' })).toBeVisible()
 }

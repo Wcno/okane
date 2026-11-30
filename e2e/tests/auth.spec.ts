@@ -1,6 +1,7 @@
 import type { Locator, Page } from '@playwright/test'
 import { expect, expectScreenQuality, test } from './support/qa.js'
 import { PASSWORD, signUp, uniqueEmail } from './support/session.js'
+import { openProfileLinks } from './support/navigation.js'
 
 async function fillCredentials(page: Page, email: string, password: string) {
   await page.getByLabel('Correo').fill(email)
@@ -8,11 +9,12 @@ async function fillCredentials(page: Page, email: string, password: string) {
 }
 
 /**
- * Opens the screen that holds the in-app sign-out control: the sidebar of any
- * screen on a PC, the Menú screen on a phone. Only one control is visible.
+ * Opens the screen that holds the in-app sign-out control: the profile popover of the
+ * sidebar on a PC, the Menú screen on a phone. Only one control is visible.
  */
 async function openSignOutControl(page: Page, isMobile: boolean) {
   await page.goto(isMobile ? '/menu' : '/dashboard')
+  await openProfileLinks(page)
   const control = page.getByRole('button', { name: 'Cerrar sesión' })
   await expect(control).toBeVisible()
   return control
