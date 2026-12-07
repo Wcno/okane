@@ -1,6 +1,15 @@
 # Okane handoff
 
-Updated: 2026-11-30, America/Panama. Assistant: Claude (Opus 5.5).
+Updated: 2026-12-06, America/Panama. Assistant: Claude (Opus 5.5).
+
+## License (2026-12-06)
+
+- Objective: publish Okane as open source under AGPL-3.0 (user's choice), a
+  prerequisite for applying to Anthropic's Claude for Open Source program.
+- Branch `chore/add-agpl-license`: root `LICENSE` (GitHub's canonical AGPL-3.0
+  text) and a "Licencia" section in the README. Needs team approval before merge.
+- Next step: after merge, add a "Código fuente" link to the webapp footer
+  pointing to the repository (AGPL section 13).
 
 ## Deployment (2026-11-29, email 2026-11-30)
 

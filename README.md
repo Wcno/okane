@@ -297,3 +297,10 @@ con "Create a merge commit"; el squash reescribe los commits que comparten los
 PR de arriba. Los agentes están en [.claude/agents](.claude/agents) y el
 procedimiento en
 [.claude/skills/ticket-loop](.claude/skills/ticket-loop/SKILL.md).
+
+## Licencia
+
+Okane se distribuye bajo la
+[GNU Affero General Public License v3.0](LICENSE). Puedes usarlo, modificarlo
+y redistribuirlo. Si ofreces una versión modificada como servicio en red, debes
+publicar su código fuente bajo la misma licencia.
