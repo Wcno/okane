@@ -53,7 +53,7 @@ export function DistributionCard({ dashboard }: { dashboard: InvestmentsDashboar
                   <p className="break-words text-[0.87rem] leading-snug text-ink-3">{priceOrigin(item.price)}</p>
                   <Link
                     to={`/investments/assets/${item.asset.id}/price`}
-                    className="inline-flex min-h-[44px] items-center text-[0.87rem] font-medium text-ink-2 underline underline-offset-2 hover:text-ink"
+                    className="inline-flex min-h-[44px] items-center text-[0.87rem] font-semibold text-primary underline underline-offset-2 hover:text-ink"
                   >
                     Corregir precio de {item.asset.symbol}
                   </Link>

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import type { FieldErrors, Outcome } from '../../lib/http'
 import { useSubmission } from '../../lib/useSubmission'
 import { formatMoney } from '../../lib/money'
-import { primaryButtonClassName, secondaryButtonClassName } from '../buttons'
+import { destructiveButtonClassName, secondaryButtonClassName } from '../buttons'
 import { FormAlert } from '../FormAlert'
 import { cardClassName } from './Screen'
 
@@ -99,7 +99,7 @@ export function ConfirmCard<Value, Field extends string>({
             {cancel.label}
           </Link>
           {confirm && (
-            <button type="submit" disabled={isSubmitting} className={`${primaryButtonClassName} sm:flex-[1.6]`}>
+            <button type="submit" disabled={isSubmitting} className={`${destructiveButtonClassName} sm:flex-[1.6]`}>
               {isSubmitting ? confirm.busyLabel : confirm.label}
             </button>
           )}

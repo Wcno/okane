@@ -76,16 +76,16 @@ export function NetWorthCard({ dashboard }: { dashboard: Dashboard }) {
         <>
           <Breakdown period={current} />
           <div className="mt-5 border-t border-line pt-4">
-            <div className="flex items-center justify-between gap-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-[0.95rem] font-medium text-ink-2">Evolución mensual</h3>
-              <div className="flex gap-1.5" role="group" aria-label="Vista de la evolución">
+              <div className="inline-flex rounded-full bg-surface-2 p-1" role="group" aria-label="Vista de la evolución">
                 {VIEWS.map(({ id, label }) => (
                   <button
                     key={id}
                     type="button"
                     aria-pressed={view === id}
                     onClick={() => setView(id)}
-                    className={`${smallSecondaryButtonClassName} aria-pressed:border-ink aria-pressed:text-ink`}
+                    className="min-h-10 rounded-full px-3.5 text-[0.9rem] font-semibold text-ink-2 transition-colors hover:text-primary aria-pressed:bg-primary aria-pressed:text-on-primary lg:min-h-8"
                   >
                     {label}
                   </button>

@@ -34,8 +34,8 @@ export function CategoryField({
           return (
             <label
               key={option.id}
-              className={`flex min-w-0 cursor-pointer flex-col items-start gap-1.5 rounded-2xl border p-2 transition-colors sm:flex-row sm:items-center sm:gap-2 sm:p-1.5 sm:pr-2 duration-150 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink ${
-                selected ? 'border-ink bg-surface-2' : 'border-line hover:bg-surface-2'
+              className={`flex min-h-[44px] min-w-0 cursor-pointer items-center gap-1.5 rounded-xl border p-1.5 transition-colors duration-150 max-[370px]:flex-col max-[370px]:items-start sm:gap-2 sm:pr-2 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary ${
+                selected ? 'border-primary bg-selected' : 'border-line hover:bg-surface-2'
               }`}
             >
               <input
@@ -49,7 +49,7 @@ export function CategoryField({
               />
               <CategoryChip categoryId={option.id} size={36} />
               <span
-                className={`min-w-0 text-[0.9rem] leading-tight ${selected ? 'font-semibold text-ink' : 'font-medium text-ink-2'}`}
+                className={`min-w-0 wrap-anywhere text-[0.86rem] sm:text-[0.9rem] leading-tight ${selected ? 'font-semibold text-ink' : 'font-medium text-ink-2'}`}
               >
                 {option.name}
               </span>

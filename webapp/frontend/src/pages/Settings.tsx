@@ -49,7 +49,7 @@ function SectionsField({
         {DASHBOARD_SECTIONS.map((section) => {
           const id = `settings-section-${section}`
           return (
-            <label key={section} htmlFor={id} className="flex min-h-[44px] items-center gap-3 text-[1rem]">
+            <label key={section} htmlFor={id} className="flex min-h-[44px] cursor-pointer items-center gap-3 rounded-xl px-3 text-[1rem] transition-colors hover:bg-surface-2 has-checked:bg-selected has-checked:font-medium">
               <input
                 id={id}
                 type="checkbox"

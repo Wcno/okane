@@ -5,7 +5,7 @@ import type { TradeKind } from '../../investments/api'
 export function TradeChip({ kind }: { kind: TradeKind }) {
   const Icon = { buy: TrendingUp, sell: TrendingDown, dividend: Coins }[kind]
   return (
-    <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-surface-2 text-ink-2">
+    <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-series/12 text-series">
       <Icon size={19} aria-hidden="true" />
     </span>
   )

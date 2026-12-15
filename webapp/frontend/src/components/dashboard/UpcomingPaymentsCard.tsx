@@ -7,11 +7,11 @@ import { CategoryChip } from '../expenses/CategoryChip'
 import { RecordRow } from '../screen/RecordRow'
 import { Card } from './Card'
 
-function Group({ title, occurrences }: { title: string; occurrences: RecurringPaymentOccurrence[] }) {
+function Group({ title, occurrences, overdue }: { title: string; overdue?: boolean; occurrences: RecurringPaymentOccurrence[] }) {
   if (occurrences.length === 0) return null
   return (
     <div className="mt-4 first:mt-3">
-      <h3 className="flex items-baseline justify-between gap-3 text-[0.9rem] font-medium text-ink-2">
+      <h3 className={`flex items-baseline justify-between gap-3 text-[0.9rem] font-semibold ${overdue ? 'text-critical' : 'text-ink-2'}`}>
         <span>{title}</span>
         <span className="tabular-nums">{formatMoney(sumAmounts(occurrences.map((item) => item.amount)))}</span>
       </h3>
@@ -40,7 +40,7 @@ export function UpcomingPaymentsCard({ overdue, upcoming }: Pick<Dashboard, 'ove
         <p className="mt-2 max-w-[52ch] text-ink-2">No tienes pagos pendientes de confirmar.</p>
       ) : (
         <>
-          <Group title="Vencidos" occurrences={overdue} />
+          <Group overdue title="Vencidos" occurrences={overdue} />
           <Group title="Del mes" occurrences={upcoming} />
         </>
       )}

@@ -294,7 +294,7 @@ function Comparator({ accounts, initialSelection }: { accounts: Account[]; initi
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-start lg:gap-5">
       <form onSubmit={submit} noValidate className="min-w-0 space-y-4 lg:col-span-7 lg:space-y-5">
-        <Card id="start" title="Punto de partida">
+        <Card summary id="start" title="Punto de partida">
           <div className="mt-3">
             <label htmlFor="projection-selection" className="text-[0.9rem] font-medium text-ink-2">
               Qué proyectar
@@ -346,7 +346,7 @@ function Comparator({ accounts, initialSelection }: { accounts: Account[]; initi
             <button
               type="button"
               onClick={() => setDrafts((current) => [...current, defaultDraft()])}
-              className={`${smallSecondaryButtonClassName} h-12 shrink-0 lg:h-10`}
+              className={`${smallSecondaryButtonClassName} h-12 shrink-0 max-[370px]:gap-1 max-[370px]:px-2 max-[370px]:text-[0.86rem] lg:h-10`}
             >
               <Plus size={17} aria-hidden="true" />
               Agregar escenario

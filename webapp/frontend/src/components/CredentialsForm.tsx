@@ -90,7 +90,7 @@ export function CredentialsForm({ mode }: { mode: CredentialsMode }) {
             <Link
               to="/forgot-password"
               state={location.state}
-              className="inline-block py-1 text-[0.95rem] font-medium text-ink underline decoration-line-strong hover:decoration-ink"
+              className="inline-block py-1 text-[0.95rem] font-medium text-primary underline decoration-primary/40 hover:decoration-primary"
             >
               ¿Olvidaste tu contraseña?
             </Link>

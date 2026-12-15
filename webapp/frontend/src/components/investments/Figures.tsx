@@ -28,9 +28,9 @@ export function ReturnLine({ value, suffix }: { value: Return; suffix?: string }
 /** One labelled figure on the sunken surface inside a card. */
 export function Figure({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
   return (
-    <div className="rounded-2xl bg-surface-2 px-4 py-3">
+    <div className="rounded-2xl bg-surface/70 px-4 py-3">
       <dt className="text-[0.9rem] text-ink-2">{label}</dt>
-      <dd className="mt-0.5 text-[1.15rem] font-semibold tabular-nums">{children}</dd>
+      <dd className="mt-0.5 wrap-anywhere text-[1.15rem] font-semibold tabular-nums">{children}</dd>
       {hint && <dd className="mt-0.5 text-[0.82rem] leading-snug text-ink-3">{hint}</dd>}
     </div>
   )

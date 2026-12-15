@@ -35,7 +35,7 @@ function Group({ id, title, note, accounts }: { id: string; title: string; note?
   return (
     <section aria-labelledby={`${id}-title`} className={cardClassName}>
       <div className="flex items-baseline justify-between gap-4">
-        <h2 id={`${id}-title`} className="text-[1rem] font-medium text-ink-2">
+        <h2 id={`${id}-title`} className="text-[1.08rem] font-semibold tracking-[-0.01em]">
           {title}
         </h2>
         <div className="shrink-0 text-[0.95rem] font-semibold tabular-nums text-ink-2">
@@ -57,8 +57,8 @@ function Total({ accounts }: { accounts: Account[] }) {
   const archived = accounts.filter((account) => account.archivedAt !== null).length
 
   return (
-    <section aria-labelledby="accounts-total-title" className={cardClassName}>
-      <h2 id="accounts-total-title" className="text-[1rem] font-medium text-ink-2">
+    <section aria-labelledby="accounts-total-title" className="rounded-card border border-primary/15 bg-summary p-5 shadow-card lg:p-6">
+      <h2 id="accounts-total-title" className="text-[1.08rem] font-semibold tracking-[-0.01em]">
         Saldo total
       </h2>
       <BigFigure amount={total} />

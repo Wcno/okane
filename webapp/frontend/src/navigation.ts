@@ -30,7 +30,12 @@ export interface NavigationGroup {
 }
 
 export const dashboard: Destination = { path: '/dashboard', name: 'Panel', icon: House }
-const movements: Destination = { path: '/movements', name: 'Movimientos', icon: List }
+const movements: Destination = {
+  path: '/movements',
+  name: 'Movimientos',
+  icon: List,
+  alsoActiveOn: ['/expenses', '/incomes', '/transfers', '/investments/transactions'],
+}
 const budgets: Destination = { path: '/budgets', name: 'Presupuestos', icon: PiggyBank }
 
 // Routes follow docs/matrices.md.
@@ -49,7 +54,12 @@ export const navigationGroups: NavigationGroup[] = [
     title: 'Patrimonio',
     destinations: [
       { path: '/accounts', name: 'Cuentas', icon: Wallet },
-      { path: '/investments/dashboard', name: 'Inversiones', icon: ChartLine },
+      {
+        path: '/investments/dashboard',
+        name: 'Inversiones',
+        icon: ChartLine,
+        alsoActiveOn: ['/investments/performance', '/investments/assets'],
+      },
       { path: '/investments/positions', name: 'Posiciones', icon: ChartPie },
       { path: '/investments/crypto', name: 'Criptomonedas', icon: Coins },
     ],
@@ -69,31 +79,11 @@ export const preferences: Destination = { path: '/settings', name: 'Preferencias
 export const profileDestinations: Destination[] = [preferences, integrations, changePassword, userDeletion]
 
 /** Destinations rendered as top-level sidebar links, above the collapsible sections. */
-export const standaloneDestinations: Destination[] = [dashboard, movements]
+export const standaloneDestinations = navigationGroups[0].destinations
 
-/** Collapsible sections of the desktop sidebar, in display order. */
-export const sectionGroups: NavigationGroup[] = [
-  {
-    title: 'Planificación',
-    destinations: [
-      budgets,
-      { path: '/categories', name: 'Categorías', icon: Tags },
-      { path: '/recurring-payments', name: 'Pagos recurrentes', icon: Repeat },
-      { path: '/savings/projection', name: 'Proyección', icon: Calculator, alsoActiveOn: ['/investments/projection'] },
-    ],
-  },
-  {
-    title: 'Patrimonio',
-    destinations: [
-      { path: '/accounts', name: 'Cuentas', icon: Wallet },
-      { path: '/investments/dashboard', name: 'Inversiones', icon: ChartLine },
-      { path: '/investments/positions', name: 'Posiciones', icon: ChartPie },
-      { path: '/investments/crypto', name: 'Criptomonedas', icon: Coins },
-    ],
-  },
-]
-
-export const allDestinations =navigationGroups.flatMap((group) => group.destinations)
+/** Collapsible groups use the same routes and icons as the mobile menu. */
+export const sectionGroups = navigationGroups.slice(1)
+export const allDestinations = navigationGroups.flatMap((group) => group.destinations)
 
 /** Destinations that fit in the mobile bottom bar; the rest appear under the Spanish More label. */
 export const bottomBarDestinations = { left: [dashboard, movements], right: [budgets] }

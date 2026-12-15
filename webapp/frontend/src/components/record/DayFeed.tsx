@@ -72,7 +72,7 @@ export function DayFeed<Entry extends { id: number; date: string }>({
     <div className="max-w-[44rem] space-y-4 lg:space-y-5">
       {groups.map((group) => (
         <section key={group.key} aria-labelledby={group.key} className={cardClassName}>
-          <h2 id={group.key} className="text-[1rem] font-medium text-ink-2">
+          <h2 id={group.key} className="text-[1rem] font-bold text-primary">
             {group.heading}
           </h2>
           <ul className="mt-3 divide-y divide-line">{group.records.map(row)}</ul>

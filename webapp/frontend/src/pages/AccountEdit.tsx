@@ -121,7 +121,7 @@ function EditForm({ account }: { account: Account }) {
             </p>
             <Link
               to={`/accounts/${account.id}/statement`}
-              className="mt-3 inline-flex min-h-[44px] items-center text-[0.95rem] font-semibold text-ink underline decoration-line-strong hover:decoration-ink"
+              className="mt-3 inline-flex min-h-[44px] items-center text-[0.95rem] font-semibold text-primary underline decoration-primary/40 hover:decoration-primary"
             >
               Ver estado de cuenta
             </Link>

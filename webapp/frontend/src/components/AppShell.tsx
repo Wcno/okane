@@ -1,6 +1,6 @@
 import { ChevronDown, Ellipsis, Plus, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
+import { Link, Outlet, useLocation } from 'react-router-dom'
 import { useSignedInUser } from '../auth/context'
 import {
   bottomBarDestinations,
@@ -9,7 +9,6 @@ import {
   sectionGroups,
   standaloneDestinations,
   type Destination,
-  type NavigationGroup,
 } from '../navigation'
 import { useData } from '../state/context'
 import { CatalogGate } from './CatalogGate'
@@ -32,10 +31,10 @@ function SidebarLink({ destination, exact = false }: { destination: Destination;
     <Link
       to={destination.path}
       aria-current={current ? 'page' : undefined}
-      className={`flex h-10 items-center gap-3 rounded-xl px-3 text-[0.95rem] transition-colors duration-150 ${
+      className={`flex h-10 items-center gap-3 rounded-xl focus-visible:-outline-offset-2 px-3 text-[0.95rem] transition-colors duration-150 ${
         current
-          ? 'bg-surface font-semibold text-ink shadow-card'
-          : 'font-medium text-ink-2 hover:bg-[color-mix(in_oklab,var(--ink)_6%,transparent)] hover:text-ink'
+          ? 'bg-selected font-bold text-on-primary'
+          : 'font-medium text-ink-2 hover:bg-white/10 hover:text-ink'
       }`}
     >
       <Icon size={18} strokeWidth={2} aria-hidden="true" />
@@ -47,27 +46,9 @@ function SidebarLink({ destination, exact = false }: { destination: Destination;
 /** The id that ties a section's toggle to the list it opens. */
 const sectionId = (title: string) => `sidebar-section-${title.normalize('NFD').replace(/[^A-Za-z]/g, '').toLowerCase()}`
 
-function sectionContainingPath(groups: NavigationGroup[], pathname: string): string | null {
-  for (const group of groups) {
-    if (group.title && group.destinations.some((destination) => isCurrent(destination, pathname))) {
-      return group.title
-    }
-  }
-  return null
-}
-
-function Sidebar() {
+function ProfileMenu() {
   const { user } = useSignedInUser()
-  const { pathname } = useLocation()
-  const [openSection, setOpenSection] = useState<string | null>(() =>
-    sectionContainingPath(sectionGroups, pathname),
-  )
   const [profileOpen, setProfileOpen] = useState(false)
-
-  useEffect(() => {
-    setOpenSection(sectionContainingPath(sectionGroups, pathname))
-    setProfileOpen(false)
-  }, [pathname])
 
   // Escape closes the profile popover, as a click outside it does.
   useEffect(() => {
@@ -80,12 +61,70 @@ function Sidebar() {
   }, [profileOpen])
 
   return (
-    <aside className="sticky top-0 z-30 hidden h-dvh flex-col overflow-y-auto border-r border-line px-4 pb-4 pt-5 lg:flex">
-      <div className="px-2">
+    <div className="relative border-t border-line px-1 pt-3">
+      <button
+        type="button"
+        onClick={() => setProfileOpen(!profileOpen)}
+        aria-expanded={profileOpen}
+        aria-controls="sidebar-profile"
+        className="flex h-10 w-full items-center gap-2 rounded-xl px-2 text-left text-[0.87rem] text-ink-2 transition-colors duration-150 hover:bg-white/10 hover:text-ink"
+        title={user.email}
+      >
+        <span aria-hidden="true" className="grid size-8 shrink-0 place-items-center rounded-full bg-white/15 text-base font-bold text-primary uppercase">
+          {user.email[0]}
+        </span>
+        <span className="min-w-0 flex-1 truncate">
+          <span className="sr-only">Sesión iniciada como </span>
+          {user.email}
+        </span>
+        <ChevronDown
+          size={16}
+          strokeWidth={2}
+          aria-hidden="true"
+          className={`shrink-0 transition-transform duration-200 ${profileOpen ? 'rotate-180' : ''}`}
+        />
+      </button>
+      {profileOpen && (
+        <>
+          <div
+            className="fixed inset-0 z-10"
+            aria-hidden="true"
+            onClick={() => setProfileOpen(false)}
+          />
+          <div
+            id="sidebar-profile"
+            className="absolute bottom-full left-1 right-1 z-20 mb-2 rounded-xl border border-line bg-surface p-2 shadow-float"
+          >
+            <ul className="space-y-1">
+              {profileDestinations.map((destination) => (
+                <li key={destination.path}>
+                  <SidebarLink destination={destination} exact />
+                </li>
+              ))}
+            </ul>
+            <div className="my-1 border-t border-line" />
+            <SignOutButton
+              iconSize={18}
+              className="flex h-10 w-full items-center gap-3 rounded-xl px-3 text-left text-[0.95rem] font-medium text-ink-2 transition-colors duration-150 hover:bg-white/10 hover:text-ink disabled:opacity-70"
+            />
+          </div>
+        </>
+      )}
+    </div>
+  )
+}
+
+function Sidebar() {
+  const { pathname } = useLocation()
+  const [collapsed, setCollapsed] = useState<string[]>([])
+
+  return (
+    <aside className="sidebar sticky top-0 z-30 hidden h-dvh flex-col overflow-y-auto border-r border-line px-4 pb-4 pt-5 lg:flex">
+      <div className="px-3 pt-1">
         <Logo />
       </div>
-      <nav aria-label="Secciones" className="mt-6 flex-1 space-y-1">
-        <ul className="space-y-0">
+      <nav aria-label="Secciones" className="mt-8 flex-1 space-y-5 pb-6">
+        <ul className="space-y-1">
           {standaloneDestinations.map((destination) => (
             <li key={destination.path}>
               <SidebarLink destination={destination} />
@@ -94,15 +133,15 @@ function Sidebar() {
         </ul>
         {sectionGroups.map((group) => {
           const title = group.title as string
-          const isOpen = openSection === title
+          const isOpen = !collapsed.includes(title)
           return (
             <div key={title}>
               <button
                 type="button"
-                onClick={() => setOpenSection(isOpen ? null : title)}
+                onClick={() => setCollapsed(isOpen ? [...collapsed, title] : collapsed.filter((item) => item !== title))}
                 aria-expanded={isOpen}
                 aria-controls={sectionId(title)}
-                className="flex h-10 w-full items-center justify-between rounded-xl px-3 text-[0.95rem] font-medium text-ink-2 transition-colors duration-150 hover:bg-[color-mix(in_oklab,var(--ink)_6%,transparent)] hover:text-ink"
+                className="flex h-10 w-full items-center justify-between rounded-xl px-3 text-[0.82rem] font-bold tracking-[0.06em] text-primary uppercase transition-colors duration-150 hover:bg-white/10 hover:text-ink"
               >
                 <span>{title}</span>
                 <ChevronDown
@@ -119,7 +158,12 @@ function Sidebar() {
               >
                 {/* A closed section stays mounted for its animation; inert keeps its links out of the
                     tab order and the accessibility tree, which aria-hidden alone does not. */}
-                <ul id={sectionId(title)} className="space-y-0 overflow-hidden" inert={!isOpen}>
+                <ul
+                  id={sectionId(title)}
+                  className="-mx-1 space-y-1 overflow-hidden px-1"
+                  inert={!isOpen}
+                  aria-hidden={!isOpen}
+                >
                   {group.destinations.map((destination) => (
                     <li key={destination.path}>
                       <SidebarLink destination={destination} />
@@ -131,105 +175,62 @@ function Sidebar() {
           )
         })}
       </nav>
-      <div className="relative border-t border-line px-1 pt-3">
-        <button
-          type="button"
-          onClick={() => setProfileOpen((open) => !open)}
-          aria-expanded={profileOpen}
-          aria-controls="sidebar-profile"
-          className="flex h-10 w-full items-center gap-2 rounded-xl px-2 text-left text-[0.87rem] text-ink-2 transition-colors duration-150 hover:bg-[color-mix(in_oklab,var(--ink)_6%,transparent)] hover:text-ink"
-          title={user.email}
-        >
-          <span className="min-w-0 flex-1 truncate">
-            <span className="sr-only">Sesión iniciada como </span>
-            {user.email}
-          </span>
-          <ChevronDown
-            size={16}
-            strokeWidth={2}
-            aria-hidden="true"
-            className={`shrink-0 transition-transform duration-200 ${profileOpen ? 'rotate-180' : ''}`}
-          />
-        </button>
-        {profileOpen && (
-          <>
-            <div
-              className="fixed inset-0 z-10"
-              aria-hidden="true"
-              onClick={() => setProfileOpen(false)}
-            />
-            <div
-              id="sidebar-profile"
-              className="absolute bottom-full left-1 right-1 z-20 mb-2 rounded-xl border border-line bg-surface p-2 shadow-float"
-            >
-              <ul className="space-y-0">
-                {profileDestinations.map((destination) => (
-                  <li key={destination.path}>
-                    <SidebarLink destination={destination} exact />
-                  </li>
-                ))}
-              </ul>
-              <div className="my-1 border-t border-line" />
-              <SignOutButton
-                iconSize={18}
-                className="flex h-10 w-full items-center gap-3 rounded-xl px-3 text-left text-[0.95rem] font-medium text-ink-2 transition-colors duration-150 hover:bg-[color-mix(in_oklab,var(--ink)_6%,transparent)] hover:text-ink disabled:opacity-70"
-              />
-            </div>
-          </>
-        )}
-      </div>
+      <ProfileMenu key={pathname} />
     </aside>
   )
 }
 
-function BottomBarLink({ destination }: { destination: Destination }) {
+function BottomBarLink({ destination, current }: { destination: Destination; current: boolean }) {
   const Icon = destination.icon
   return (
-    <NavLink
+    <Link
       to={destination.path}
-      className={({ isActive }) =>
-        `flex h-full flex-col items-center justify-center gap-1 text-[0.72rem] ${
-          isActive ? 'font-semibold text-ink' : 'font-medium text-ink-3'
-        }`
-      }
+      aria-current={current ? 'page' : undefined}
+      className={`flex h-full flex-col items-center justify-center gap-0.5 text-[0.76rem] focus-visible:-outline-offset-2 ${
+        current ? 'font-bold text-primary' : 'font-medium text-ink-3'
+      }`}
     >
-      <Icon size={21} strokeWidth={2} aria-hidden="true" />
+      <span className={`grid h-7 w-12 place-items-center rounded-full ${current ? 'bg-selected' : ''}`}>
+        <Icon size={20} strokeWidth={current ? 2.5 : 2} aria-hidden="true" />
+      </span>
       {destination.name}
-    </NavLink>
+    </Link>
   )
 }
 
 function BottomBar() {
   const { openForm } = useData()
-  const showQuickRegister = canQuickRegister(useLocation().pathname)
+  const { pathname } = useLocation()
+  const showQuickRegister = canQuickRegister(pathname)
+  const moreActive = ![...bottomBarDestinations.left, ...bottomBarDestinations.right].some((item) =>
+    isCurrent(item, pathname),
+  )
   return (
     <nav
       data-bottom-bar=""
       aria-label="Secciones"
       className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden"
     >
-      <div className="mx-auto grid h-16 max-w-xl grid-cols-5 items-stretch group-has-data-first-account/shell:grid-cols-4">
+      <div className={`mx-auto grid h-16 max-w-xl items-stretch ${showQuickRegister ? 'grid-cols-5 group-has-data-first-account/shell:grid-cols-4' : 'grid-cols-4'}`}>
         {bottomBarDestinations.left.map((destination) => (
-          <BottomBarLink key={destination.path} destination={destination} />
+          <BottomBarLink key={destination.path} destination={destination} current={isCurrent(destination, pathname)} />
         ))}
-        {showQuickRegister ? (
+        {showQuickRegister && (
           <div className="flex items-center justify-center group-has-data-first-account/shell:hidden">
             <button
               type="button"
               onClick={openForm}
               aria-label="Registrar gasto"
-              className="grid size-13 -translate-y-3 place-items-center rounded-full bg-primary text-on-primary shadow-float transition-transform duration-150 active:scale-95"
+              className="grid size-13 -translate-y-3 place-items-center rounded-full border-4 border-surface bg-primary text-on-primary shadow-float transition-transform duration-150 active:scale-95"
             >
               <Plus size={26} strokeWidth={2.4} aria-hidden="true" />
             </button>
           </div>
-        ) : (
-          <div className="flex items-center justify-center" />
         )}
         {bottomBarDestinations.right.map((destination) => (
-          <BottomBarLink key={destination.path} destination={destination} />
+          <BottomBarLink key={destination.path} destination={destination} current={isCurrent(destination, pathname)} />
         ))}
-        <BottomBarLink destination={{ path: '/menu', name: 'Más', icon: Ellipsis }} />
+        <BottomBarLink current={moreActive} destination={{ path: '/menu', name: 'Más', icon: Ellipsis }} />
       </div>
     </nav>
   )

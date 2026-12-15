@@ -31,7 +31,7 @@ function BackLink({ to, label, className }: { to: string; label: string; classNa
   return (
     <Link
       to={to}
-      className={`-mt-2 mb-0.5 min-h-[44px] items-center gap-1.5 rounded-md text-[0.9rem] font-medium text-ink-2 transition-colors duration-150 hover:text-ink ${className}`}
+      className={`-mt-2 mb-0.5 min-h-[44px] items-center gap-1.5 rounded-md text-[0.9rem] font-semibold text-primary transition-colors duration-150 hover:text-ink ${className}`}
     >
       <ArrowLeft size={16} aria-hidden="true" />
       {label}
@@ -63,11 +63,8 @@ export function ScreenHeader({
           {back.desktop && <BackLink {...back.desktop} className="hidden lg:inline-flex" />}
         </>
       )}
-      <div className="flex items-start justify-between gap-4">
-        <div className="min-w-0">
-          <h1 className="text-[1.65rem] font-semibold leading-tight tracking-[-0.025em] lg:text-[1.95rem]">{title}</h1>
-          {intro && <p className="mt-1 max-w-[60ch] text-ink-2">{intro}</p>}
-        </div>
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+        <h1 className="text-[1.65rem] font-bold leading-tight tracking-[-0.025em] lg:text-[1.95rem]">{title}</h1>
         {action && (
           <Link to={action.to} aria-label={action.label} className={`${primaryActionClassName} lg:h-10${promoteAction ? ' lg:absolute lg:right-10 lg:top-9' : ''}`}>
             <Plus size={18} strokeWidth={2.4} aria-hidden="true" />
@@ -75,6 +72,7 @@ export function ScreenHeader({
           </Link>
         )}
       </div>
+      {intro && <p className="mt-1 max-w-[60ch] text-ink-2">{intro}</p>}
     </header>
   )
 }
@@ -127,8 +125,8 @@ export function NoticeBanner({ notice, className = '' }: { notice: string | null
   return (
     <div role="status" aria-live="polite">
       {notice && (
-        <p className={`mb-4 flex items-start gap-2.5 rounded-2xl bg-surface-2 p-3.5 text-[0.95rem] lg:mb-5 ${className}`}>
-          <CircleCheck size={18} className="mt-0.5 shrink-0 text-ink-2" aria-hidden="true" />
+        <p className={`mb-4 flex items-start gap-2.5 rounded-2xl bg-good/10 p-3.5 text-[0.95rem] lg:mb-5 ${className}`}>
+          <CircleCheck size={18} className="mt-0.5 shrink-0 text-good" aria-hidden="true" />
           {notice}
         </p>
       )}
@@ -150,7 +148,7 @@ export function EmptyState({
 }) {
   return (
     <section className={`${cardClassName} max-w-[44rem] lg:p-8`}>
-      <span className="grid size-11 place-items-center rounded-xl bg-surface-2 text-ink-2">
+      <span className="grid size-11 place-items-center rounded-xl bg-selected text-primary">
         <Icon size={20} aria-hidden="true" />
       </span>
       <h2 className="mt-4 text-[1.2rem] font-semibold tracking-[-0.01em]">{title}</h2>
