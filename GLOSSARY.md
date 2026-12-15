@@ -44,6 +44,10 @@ _Avoid_: Pestaña por tipo, libro único
 Dinero que entra a una Cuenta desde fuera del sistema, como un salario o el interés que paga un banco. No lleva Categoría ni cuenta contra un Presupuesto.
 _Avoid_: Depósito, abono, entrada
 
+**Fuente de ingreso**:
+De dónde viene un Ingreso, como el Salario, un trabajo independiente o los intereses de un banco. Cada Usuario tiene las suyas, a partir de un catálogo inicial que puede ampliar, renombrar y archivar. Es opcional en cada Ingreso y solo clasifica: no es una Cuenta ni cambia ningún Saldo.
+_Avoid_: Cuenta de ingresos, Categoría de ingreso, origen
+
 **Gasto**:
 Dinero que sale de una Cuenta, asignado a exactamente una Categoría. Se acepta siempre, aunque exceda su Presupuesto, no tenga uno o deje el Saldo en negativo.
 _Avoid_: Egreso, compra, transacción
