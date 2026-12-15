@@ -1,6 +1,5 @@
 import type { Budget } from '../../budgets/api'
 import { describeBudget } from '../../budgets/presentation'
-import { categoryById } from '../../categories/catalog'
 import { percentOf } from '../../dashboard/presentation'
 import { sumAmounts } from '../../lib/decimal'
 import { CategoryChip } from '../expenses/CategoryChip'
@@ -8,19 +7,14 @@ import { RecordRow } from '../screen/RecordRow'
 
 /** The amounts and any overrun are spelled out beside the meter. */
 function BudgetMeter({ budget }: { budget: Budget }) {
-  const tone = categoryById(budget.categoryId).tone
   const total = budget.exceeded ? sumAmounts([budget.spent, budget.committed]) : budget.amount
   const spent = percentOf(budget.spent, total)
   const committed = percentOf(budget.committed, total)
 
   return (
-    <span
-      aria-hidden="true"
-      className="relative mt-2 block h-2 overflow-hidden rounded-full"
-      style={{ backgroundColor: `color-mix(in oklab, ${tone} 17%, transparent)` }}
-    >
-      <span className="absolute inset-y-0 left-0 opacity-50 transition-[width] duration-300" style={{ width: `${spent + committed}%`, backgroundColor: tone }} />
-      <span className="absolute inset-y-0 left-0 transition-[width] duration-300" style={{ width: `${spent}%`, backgroundColor: tone }} />
+    <span aria-hidden="true" className="relative mt-2 block h-2 overflow-hidden rounded-full bg-ink/10">
+      <span className="absolute inset-y-0 left-0 bg-reserved transition-[width] duration-300" style={{ width: `${spent + committed}%` }} />
+      <span className="absolute inset-y-0 left-0 bg-primary transition-[width] duration-300" style={{ width: `${spent}%` }} />
       {budget.exceeded && (
         <span
           className="absolute inset-y-0 right-0 border-l-2 border-surface bg-critical"

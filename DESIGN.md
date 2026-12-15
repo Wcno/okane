@@ -1,23 +1,23 @@
 ---
 name: Okane
-description: Finanzas personales con navegación verde petróleo, resúmenes en menta y cifras con signo.
+description: Finanzas personales con superficies neutras, iconos de color y cifras con signo.
 colors:
-  page: "#f1f6f5"
+  page: "#f5f5f3"
   surface: "#ffffff"
-  surface-2: "#edf4f3"
-  ink: "#102f35"
-  ink-2: "#39565d"
-  ink-3: "#526970"
-  line: "#dbe7e5"
-  line-strong: "#758d8d"
-  primary: "#006f69"
+  surface-2: "#f1f1ef"
+  ink: "#171719"
+  ink-2: "#515156"
+  ink-3: "#626267"
+  line: "#e3e3e0"
+  line-strong: "#86868b"
+  primary: "#171719"
   on-primary: "#ffffff"
-  selected: "#d4f5ec"
-  summary: "#d9f5ec"
-  reserved: "#b96808"
-  series: "#524ac7"
-  good: "#067143"
-  critical: "#b02a45"
+  selected: "#e7e7e4"
+  summary: "#ededeb"
+  reserved: "#858589"
+  series: "#453f86"
+  good: "#276844"
+  critical: "#ab3546"
   cat-0: "#898781"
   cat-1: "#2a78d6"
   cat-2: "#eb6834"
@@ -26,8 +26,8 @@ colors:
   cat-5: "#e87ba4"
   cat-6: "#008300"
   cat-7: "#6250d6"
-  rail: "#0b393d"
-  rail-active: "#8cebd3"
+  rail: "#101012"
+  rail-active: "#f1f0ec"
 typography:
   display:
     fontFamily: "Figtree Variable, system-ui, -apple-system, Segoe UI, sans-serif"
@@ -106,7 +106,7 @@ components:
 
 **Creative North Star: "El color orienta y las cifras explican"**
 
-El verde petróleo identifica la navegación y las acciones principales. Los resúmenes en menta separan las cifras clave del detalle. La ilustración de la bahía de Panamá acompaña el acceso, la primera Cuenta y el Disponible. El mismo grabado, creado para Okane con ImageGen el 14 de diciembre de 2026, se adapta a ambos temas mediante CSS.
+El carbón y el blanco cálido definen las pantallas interiores. Los iconos de Presupuestos, Cuentas, Inversiones y Criptomonedas llevan pequeños acentos de color. La ilustración de la bahía de Panamá acompaña el acceso, la primera Cuenta y el Disponible. El mismo grabado, creado para Okane con ImageGen el 14 de diciembre de 2026, se adapta a ambos temas mediante CSS.
 
 La jerarquía sale del tamaño de las cifras, no de adornos. Cada pantalla tiene una sola cifra dominante y lo demás la explica o la acompaña. La densidad es la de una herramienta que se consulta a diario: filas compactas, mucha información por tarjeta, y aire entre tarjetas.
 
@@ -114,30 +114,30 @@ El sistema rechaza cuatro parecidos, confirmados por el equipo: un banco (frío,
 
 **Key Characteristics:**
 
-- Navegación en verde petróleo, selección en menta y estados con texto.
+- Navegación en carbón, selección en marfil y estados con texto.
 - Una cifra dominante por pantalla, en la misma tipografía que todo lo demás.
-- Tarjetas blancas sobre un fondo verde grisáceo claro.
-- Acciones primarias en verde petróleo o turquesa según el tema.
+- Tarjetas blancas sobre gris claro o tarjetas de carbón sobre un fondo casi negro.
+- Acciones primarias en tinta o marfil según el tema.
 - Tema claro y oscuro, según el sistema del Usuario, con tonos elegidos para cada uno.
 - El teléfono y la computadora son de primera clase: mismas tarjetas, distinta estructura.
 
 ## Colors
 
-Los colores se definen en `webapp/frontend/src/index.css`. El tema oscuro usa fondos azul verdoso y eleva las superficies mediante contraste.
+Los colores se definen en `webapp/frontend/src/index.css`. El tema oscuro usa fondos de carbón y eleva las superficies mediante contraste. El acceso en tema claro conserva el verde de la bahía y de sus botones.
 
 ### Primary
 
-- **Verde petróleo** (`primary`, #006f69) para acciones, enlaces y foco. En tema oscuro pasa a turquesa (#67e4cf) con texto oscuro.
-- **Menta** (`selected` y `summary`) para opciones marcadas y cifras principales. La barra lateral mantiene un fondo oscuro propio y una selección clara en ambos temas.
+- **Tinta** (`primary`, #171719) para acciones, enlaces y foco. En tema oscuro pasa a marfil (#f1f0ec) con texto oscuro.
+- **Grises neutros** (`selected` y `summary`) para opciones marcadas y cifras principales. La barra lateral mantiene un fondo oscuro propio y una selección clara en ambos temas.
 
 ### Secondary
 
-- **Índigo** (`series`) para la evolución del Patrimonio y los iconos de inversión.
-- **Ámbar** (`reserved`) para la parte comprometida del Saldo. La leyenda siempre imprime la cantidad y su significado.
+- **Índigo** (`series`) para los detalles de inversión. La evolución del Patrimonio se dibuja en tinta.
+- **Gris medio** (`reserved`) para la parte comprometida del Saldo. La leyenda siempre imprime la cantidad y su significado.
 
 ### Tertiary
 
-- **Tonos de Categoría** (`cat-1` a `cat-7`, más `cat-0` neutro para "Otros"): la ficha con icono, el medidor y el punto junto al nombre de cada Categoría. En tema oscuro cada tono tiene su propio paso (#3987e5, #d95926, #199e70, #c98500, #d55181, #0ca30c, #9085e9).
+- **Tonos de Categoría** (`cat-1` a `cat-7`, más `cat-0` neutro para "Otros"): la ficha con icono y el punto junto al nombre de cada Categoría. En tema oscuro cada tono tiene su propio paso (#3987e5, #d95926, #199e70, #c98500, #d55181, #0ca30c, #9085e9).
 - **Verde positivo** (`good`) y **rojo crítico** (`critical`): distinguen los signos de Saldos, Disponible, Restante, resultados y movimientos con dirección de efectivo. El rojo también señala una Categoría excedida.
 
 ### Neutral
@@ -154,7 +154,7 @@ Los colores se definen en `webapp/frontend/src/index.css`. El tema oscuro usa fo
 
 **The Entity Keeps Its Hue Rule.** El tono sigue a la Categoría, no a su posición en una lista. El orden de `cat-1` a `cat-7` es el del conjunto validado y no se reordena ni se amplía; una Categoría adicional usa `cat-0`.
 
-**The Text Stays Ink Rule.** Los nombres, etiquetas, ceros e importes sin dirección, como precios y reservas, van en tinta. El tono de las cifras con dirección refuerza su signo o la información de su etiqueta. El tono de una Categoría se mantiene en su ficha, punto o barra.
+**The Text Stays Ink Rule.** Los nombres, etiquetas, ceros e importes sin dirección, como precios y reservas, van en tinta. El tono de las cifras con dirección refuerza su signo o la información de su etiqueta. El tono de una Categoría se mantiene en su ficha y su punto.
 
 ## Typography
 
@@ -167,176 +167,7 @@ La raíz es de 15px; todos los tamaños están en rem sobre esa base.
 
 ### Hierarchy
 
-- **Display** (600, 4.25rem en pantallas anchas y 3.2rem en teléfono, interlineado 1, tracking -0.035em): la cifra dominante de la pantalla. Una por pantalla. El símbolo `---
-name: Okane
-description: Finanzas personales con navegación verde petróleo, resúmenes en menta y cifras con signo.
-colors:
-  page: "#f1f6f5"
-  surface: "#ffffff"
-  surface-2: "#edf4f3"
-  ink: "#102f35"
-  ink-2: "#39565d"
-  ink-3: "#526970"
-  line: "#dbe7e5"
-  line-strong: "#758d8d"
-  primary: "#006f69"
-  on-primary: "#ffffff"
-  selected: "#d4f5ec"
-  summary: "#d9f5ec"
-  reserved: "#b96808"
-  series: "#524ac7"
-  good: "#067143"
-  critical: "#b02a45"
-  cat-0: "#898781"
-  cat-1: "#2a78d6"
-  cat-2: "#eb6834"
-  cat-3: "#1baf7a"
-  cat-4: "#eda100"
-  cat-5: "#e87ba4"
-  cat-6: "#008300"
-  cat-7: "#6250d6"
-  rail: "#0b393d"
-  rail-active: "#8cebd3"
-typography:
-  display:
-    fontFamily: "Figtree Variable, system-ui, -apple-system, Segoe UI, sans-serif"
-    fontSize: "4.25rem"
-    fontWeight: 600
-    lineHeight: 1
-    letterSpacing: "-0.035em"
-  headline:
-    fontFamily: "Figtree Variable, system-ui, -apple-system, Segoe UI, sans-serif"
-    fontSize: "1.95rem"
-    fontWeight: 700
-    lineHeight: 1.25
-    letterSpacing: "-0.025em"
-  title:
-    fontFamily: "Figtree Variable, system-ui, -apple-system, Segoe UI, sans-serif"
-    fontSize: "1.08rem"
-    fontWeight: 600
-    lineHeight: 1.45
-  body:
-    fontFamily: "Figtree Variable, system-ui, -apple-system, Segoe UI, sans-serif"
-    fontSize: "1rem"
-    fontWeight: 400
-    lineHeight: 1.45
-  label:
-    fontFamily: "Figtree Variable, system-ui, -apple-system, Segoe UI, sans-serif"
-    fontSize: "0.87rem"
-    fontWeight: 400
-    lineHeight: 1.45
-rounded:
-  control: "0.75rem"
-  field: "1rem"
-  card: "1.25rem"
-  sheet: "1.75rem"
-  full: "9999px"
-spacing:
-  row: "0.75rem"
-  card-gap: "1rem"
-  card-padding: "1.25rem"
-  card-padding-wide: "1.5rem"
-components:
-  button-primary:
-    backgroundColor: "{colors.primary}"
-    textColor: "{colors.on-primary}"
-    rounded: "{rounded.full}"
-    height: "2.5rem"
-    padding: "0 1.125rem 0 0.875rem"
-  button-secondary:
-    backgroundColor: "{colors.surface}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.full}"
-    height: "3rem"
-  card:
-    backgroundColor: "{colors.surface}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.card}"
-    padding: "{spacing.card-padding}"
-  input:
-    backgroundColor: "{colors.surface}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.control}"
-    height: "2.75rem"
-    padding: "0 0.875rem"
-  nav-item-active:
-    backgroundColor: "{colors.rail-active}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.control}"
-    height: "2.5rem"
-  category-chip:
-    rounded: "{rounded.control}"
-    size: "2.5rem"
----
-
-# Design System: Okane
-
-## Overview
-
-**Creative North Star: "El color orienta y las cifras explican"**
-
-El verde petróleo identifica la navegación y las acciones principales. Los resúmenes en menta separan las cifras clave del detalle. La ilustración de la bahía de Panamá acompaña el acceso, la primera Cuenta y el Disponible. El mismo grabado, creado para Okane con ImageGen el 14 de diciembre de 2026, se adapta a ambos temas mediante CSS.
-
-La jerarquía sale del tamaño de las cifras, no de adornos. Cada pantalla tiene una sola cifra dominante y lo demás la explica o la acompaña. La densidad es la de una herramienta que se consulta a diario: filas compactas, mucha información por tarjeta, y aire entre tarjetas.
-
-El sistema rechaza cuatro parecidos, confirmados por el equipo: un banco (frío, corporativo, azul institucional), una aplicación de cripto (fondo negro, neón), un juego (medallas, rachas, confeti) y una hoja de cálculo (tablas densas sin jerarquía).
-
-**Key Characteristics:**
-
-- Navegación en verde petróleo, selección en menta y estados con texto.
-- Una cifra dominante por pantalla, en la misma tipografía que todo lo demás.
-- Tarjetas blancas sobre un fondo verde grisáceo claro.
-- Acciones primarias en verde petróleo o turquesa según el tema.
-- Tema claro y oscuro, según el sistema del Usuario, con tonos elegidos para cada uno.
-- El teléfono y la computadora son de primera clase: mismas tarjetas, distinta estructura.
-
-## Colors
-
-Los colores se definen en `webapp/frontend/src/index.css`. El tema oscuro usa fondos azul verdoso y eleva las superficies mediante contraste.
-
-### Primary
-
-- **Verde petróleo** (`primary`, #006f69) para acciones, enlaces y foco. En tema oscuro pasa a turquesa (#67e4cf) con texto oscuro.
-- **Menta** (`selected` y `summary`) para opciones marcadas y cifras principales. La barra lateral mantiene un fondo oscuro propio y una selección clara en ambos temas.
-
-### Secondary
-
-- **Índigo** (`series`) para la evolución del Patrimonio y los iconos de inversión.
-- **Ámbar** (`reserved`) para la parte comprometida del Saldo. La leyenda siempre imprime la cantidad y su significado.
-
-### Tertiary
-
-- **Tonos de Categoría** (`cat-1` a `cat-7`, más `cat-0` neutro para "Otros"): la ficha con icono, el medidor y el punto junto al nombre de cada Categoría. En tema oscuro cada tono tiene su propio paso (#3987e5, #d95926, #199e70, #c98500, #d55181, #0ca30c, #9085e9).
-- **Verde positivo** (`good`) y **rojo crítico** (`critical`): distinguen los signos de Saldos, Disponible, Restante, resultados y movimientos con dirección de efectivo. El rojo también señala una Categoría excedida.
-
-### Neutral
-
-- **Página** (`page`): fondo de la aplicación.
-- **Superficie** (`surface`): tarjetas, campos, barra inferior y hoja de registro.
-- **Superficie hundida** (`surface-2`): bloques dentro de una tarjeta, fichas de icono neutras y estados hover.
-- **Tinta** (`ink`), **tinta secundaria** (`ink-2`) y **tinta terciaria** (`ink-3`): texto principal, texto de apoyo y metadatos. Las tres superan 4.5:1 sobre superficie y página.
-- **Línea** (`line`) y **línea fuerte** (`line-strong`): bordes de tarjeta y divisores; bordes de campos y botones secundarios.
-
-### Named Rules
-
-**The Action Color Rule.** Usar el color primario para acciones, enlaces y foco. Distinguir la selección mediante fondo, forma y peso.
-
-**The Entity Keeps Its Hue Rule.** El tono sigue a la Categoría, no a su posición en una lista. El orden de `cat-1` a `cat-7` es el del conjunto validado y no se reordena ni se amplía; una Categoría adicional usa `cat-0`.
-
-**The Text Stays Ink Rule.** Los nombres, etiquetas, ceros e importes sin dirección, como precios y reservas, van en tinta. El tono de las cifras con dirección refuerza su signo o la información de su etiqueta. El tono de una Categoría se mantiene en su ficha, punto o barra.
-
-## Typography
-
-**Display Font:** Figtree Variable (con system-ui, -apple-system, Segoe UI)
-**Body Font:** Figtree Variable (la misma familia)
-
-**Character:** Una sola familia, geométrica y amable, lleva títulos, cifras, botones y datos. La cifra dominante es grande y pesada, no una fuente distinta.
-
-La raíz es de 15px; todos los tamaños están en rem sobre esa base.
-
-### Hierarchy
-
-- **Display** (600, 4.25rem en pantallas anchas y 3.2rem en teléfono, interlineado 1, tracking -0.035em): la cifra dominante de la pantalla. Una por pantalla.  va al 62% y los centavos al 50%. Los importes con signo conservan su color completo.
+- **Display** (600, 4.25rem en pantallas anchas y 3.2rem en teléfono, interlineado 1, tracking -0.035em): la cifra dominante de la pantalla. Una por pantalla. El símbolo `$` va al 62% y los centavos al 50%. Los importes con signo conservan su color completo.
 - **Headline** (700, 1.95rem y 1.65rem en teléfono, tracking -0.025em): el título de la página.
 - **Cifra secundaria** (600, 2.3rem, tracking -0.03em): el valor principal de una tarjeta que no es la dominante.
 - **Title** (600): títulos de tarjeta a 1.08rem y nombres de fila a 1rem.
@@ -363,8 +194,8 @@ Híbrido contenido. En tema claro, las tarjetas se apoyan en un borde fino más 
 
 ### Shadow Vocabulary
 
-- **Tarjeta** (`0 1px 2px rgb(14 64 66 / 0.04), 0 10px 28px -16px rgb(14 64 66 / 0.12)`): tarjetas. Nula en tema oscuro.
-- **Flotante** (`0 2px 6px rgb(14 64 66 / 0.08), 0 18px 40px -14px rgb(14 64 66 / 0.28)`): botón flotante, hoja de registro, etiqueta del gráfico y confirmación emergente.
+- **Tarjeta** (`0 1px 2px rgb(23 23 25 / 0.04), 0 10px 28px -16px rgb(23 23 25 / 0.12)`): tarjetas. Nula en tema oscuro.
+- **Flotante** (`0 2px 6px rgb(23 23 25 / 0.08), 0 18px 40px -14px rgb(23 23 25 / 0.28)`): botón flotante, hoja de registro, etiqueta del gráfico y confirmación emergente.
 
 ### Named Rules
 
@@ -389,7 +220,7 @@ Los bordes son siempre de 1px. No hay bordes laterales gruesos ni franjas de col
 
 - **Ficha de Categoría:** cuadrado de 40px (36px en el formulario) con esquinas de 12px; fondo del tono de la Categoría al 15% y el icono mezclado con tinta para mejorar su contraste. Siempre junto al nombre.
 - **Opción de Categoría (formulario):** ficha más nombre en fila, en rejilla de dos columnas. Sin elegir: borde de línea. Elegida: borde primario y fondo de selección, nombre en peso 600.
-- **Selector de icono (formulario de Categoría)** con casillas de al menos 44px, foco visible y selección en menta. La ficha junto al nombre muestra el icono elegido con el tono de la Categoría.
+- **Selector de icono (formulario de Categoría)** con casillas de al menos 44px, foco visible y selección en gris. La ficha junto al nombre muestra el icono elegido con el tono de la Categoría.
 - **Control segmentado:** píldora de superficie hundida con 2px de relleno; la opción activa es una píldora de color primario.
 
 ### Cards / Containers
@@ -409,16 +240,16 @@ Los bordes son siempre de 1px. No hay bordes laterales gruesos ni franjas de col
 
 ### Navigation
 
-- **Barra lateral** en verde petróleo. Planificación y Patrimonio se abren de forma independiente y empiezan visibles. La opción actual usa un fondo menta y texto oscuro en negrita.
-- **Barra inferior** con cuatro destinos. El botón central de registro aparece únicamente donde se puede registrar un Gasto. La sección activa lleva fondo de selección bajo el icono y texto en negrita.
+- **Barra lateral** en carbón. Planificación y Patrimonio se abren de forma independiente y empiezan visibles. La opción actual usa un fondo marfil y texto oscuro en negrita.
+- **Barra inferior** con cuatro destinos. El botón central de registro aparece únicamente donde se puede registrar un Gasto. La sección activa lleva fondo primario bajo el icono y texto en negrita.
 
 ### Medidor de Presupuesto
 
-Barra de 8px, píldora. La pista es el tono de la Categoría al 17% sobre superficie; lo gastado va en el tono pleno y lo Comprometido en el tono al 50%. Si la Categoría está excedida, la barra pasa a representar todo lo usado y la parte que sobrepasa el Presupuesto va en crítico, acompañada de la etiqueta "Excedida" y el monto del exceso.
+Barra de 8px, píldora. Sobre una pista de tinta al 10%, lo gastado usa el color primario y lo Comprometido usa gris medio. Si la Categoría está excedida, la barra pasa a representar todo lo usado y la parte que sobrepasa el Presupuesto va en crítico, acompañada de la etiqueta "Excedida" y el monto del exceso.
 
 ### Barra segmentada
 
-Barra de 8px que parte un total en sus componentes, con 2px de separación y una leyenda debajo que nombra cada parte con su monto. En el Panel: Saldo en Cuentas de gastos = Disponible (primario) + Comprometido (ámbar).
+Barra de 8px que parte un total en sus componentes, con 2px de separación y una leyenda debajo que nombra cada parte con su monto. En el Panel: Saldo en Cuentas de gastos = Disponible (primario) + Comprometido (gris medio).
 
 ### Gráfico de línea
 

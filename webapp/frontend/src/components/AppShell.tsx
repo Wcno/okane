@@ -33,11 +33,11 @@ function SidebarLink({ destination, exact = false }: { destination: Destination;
       aria-current={current ? 'page' : undefined}
       className={`flex h-10 items-center gap-3 rounded-xl focus-visible:-outline-offset-2 px-3 text-[0.95rem] transition-colors duration-150 ${
         current
-          ? 'bg-selected font-bold text-on-primary'
+          ? 'bg-primary font-bold text-on-primary focus-visible:outline-on-primary'
           : 'font-medium text-ink-2 hover:bg-white/10 hover:text-ink'
       }`}
     >
-      <Icon size={18} strokeWidth={2} aria-hidden="true" />
+      <Icon size={18} className={current ? undefined : destination.iconClassName} strokeWidth={2} aria-hidden="true" />
       {destination.name}
     </Link>
   )
@@ -190,8 +190,8 @@ function BottomBarLink({ destination, current }: { destination: Destination; cur
         current ? 'font-bold text-primary' : 'font-medium text-ink-3'
       }`}
     >
-      <span className={`grid h-7 w-12 place-items-center rounded-full ${current ? 'bg-selected' : ''}`}>
-        <Icon size={20} strokeWidth={current ? 2.5 : 2} aria-hidden="true" />
+      <span className={`grid h-7 w-12 place-items-center rounded-full ${current ? 'bg-primary text-on-primary' : ''}`}>
+        <Icon size={20} className={current ? undefined : destination.iconClassName} strokeWidth={current ? 2.5 : 2} aria-hidden="true" />
       </span>
       {destination.name}
     </Link>

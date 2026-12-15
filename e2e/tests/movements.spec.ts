@@ -75,9 +75,9 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await createAccount(page.request, { name: 'Tarjeta', opening_balance: '-2500.00' })
     await createAccount(page.request, { name: 'Efectivo', opening_balance: '0.00' })
 
-    const positive = colorScheme === 'light' ? 'rgb(6, 113, 67)' : 'rgb(105, 228, 165)'
-    const negative = colorScheme === 'light' ? 'rgb(176, 42, 69)' : 'rgb(255, 147, 164)'
-    const neutral = colorScheme === 'light' ? 'rgb(16, 47, 53)' : 'rgb(238, 250, 247)'
+    const positive = colorScheme === 'light' ? 'rgb(39, 104, 68)' : 'rgb(164, 216, 180)'
+    const negative = colorScheme === 'light' ? 'rgb(171, 53, 70)' : 'rgb(255, 161, 165)'
+    const neutral = colorScheme === 'light' ? 'rgb(23, 23, 25)' : 'rgb(241, 240, 236)'
 
     await page.goto('/movements')
     await expect(row(page, 'Supermercado', 'Editar gasto').getByText('−$12.50')).toHaveCSS('color', negative)
@@ -139,6 +139,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
 
     // A Transfer shows once, whichever of its two Accounts is chosen.
     await page.getByLabel('Tipo').selectOption('')
+    await expect(rows(page)).toHaveCount(6)
     await page.getByLabel('Cuenta').selectOption({ label: 'Ahorro' })
     await expect(rows(page)).toHaveCount(1)
     await page.getByLabel('Cuenta').selectOption({ label: 'Corriente' })
@@ -146,7 +147,9 @@ for (const colorScheme of ['light', 'dark'] as const) {
 
     // The period includes both of its days.
     await page.getByLabel('Cuenta').selectOption('')
+    await expect(rows(page)).toHaveCount(6)
     await page.getByLabel('Desde').fill('2026-11-04')
+    await expect(rows(page)).toHaveCount(4)
     await page.getByLabel('Hasta').fill('2026-11-08')
     await expect(rows(page)).toHaveCount(3)
     await expect(row(page, 'AAPL', 'Editar dividendo')).toBeVisible()

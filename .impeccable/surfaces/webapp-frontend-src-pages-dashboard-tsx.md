@@ -17,7 +17,7 @@ El tema claro u oscuro sigue al sistema. Las secciones visibles se eligen en Pre
 
 THESIS: El Panel responde las dos preguntas del producto, cada una como una cifra abierta en sus partes. Rechaza la fila de cuatro indicadores iguales: hay una sola cifra dominante, el Disponible, y todo lo demás la explica o la acompaña.
 
-OWN-WORLD: El verde petróleo identifica la navegación y las acciones principales. Los resúmenes en menta separan las cifras clave del detalle. La ilustración de la bahía de Panamá acompaña el acceso, la primera Cuenta y el Disponible. El mismo grabado, creado para Okane con ImageGen el 14 de diciembre de 2026, se adapta a ambos temas mediante CSS. Figtree para textos y cifras. Los importes con dirección conservan su signo y su color.
+OWN-WORLD: El carbón y el blanco cálido definen las pantallas interiores. Los iconos de Presupuestos, Cuentas, Inversiones y Criptomonedas llevan pequeños acentos de color. La ilustración de la bahía de Panamá acompaña el acceso, la primera Cuenta y el Disponible. El mismo grabado, creado para Okane con ImageGen el 14 de diciembre de 2026, se adapta a ambos temas mediante CSS. Figtree para textos y cifras. Los importes con dirección conservan su signo y su color.
 
 STORY: El Usuario ve cuánto puede gastar, de qué sale esa cifra, cuánto le queda en cada Categoría y por qué se movió su Patrimonio. Luego registra un Gasto.
 
