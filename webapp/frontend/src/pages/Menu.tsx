@@ -30,7 +30,7 @@ export function Menu() {
                       to={destination.path}
                       className="flex h-14 items-center gap-3.5 px-4 text-[1rem] font-medium transition-colors duration-150 hover:bg-surface-2 focus-visible:-outline-offset-2"
                     >
-                      <Icon size={20} className="text-primary" aria-hidden="true" />
+                      <Icon size={20} className={destination.iconClassName} aria-hidden="true" />
                       <span className="flex-1">{destination.name}</span>
                       <ChevronRight size={18} className="text-ink-3" aria-hidden="true" />
                     </Link>

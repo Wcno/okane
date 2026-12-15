@@ -20,6 +20,7 @@ export interface Destination {
   path: string
   name: string
   icon: LucideIcon
+  iconClassName?: string
   /** Other routes of the same screen, which keep this destination highlighted. */
   alsoActiveOn?: string[]
 }
@@ -36,7 +37,12 @@ const movements: Destination = {
   icon: List,
   alsoActiveOn: ['/expenses', '/incomes', '/transfers', '/investments/transactions'],
 }
-const budgets: Destination = { path: '/budgets', name: 'Presupuestos', icon: PiggyBank }
+const budgets: Destination = {
+  path: '/budgets',
+  name: 'Presupuestos',
+  icon: PiggyBank,
+  iconClassName: 'text-budget-icon',
+}
 
 // Routes follow docs/matrices.md.
 export const navigationGroups: NavigationGroup[] = [
@@ -53,15 +59,16 @@ export const navigationGroups: NavigationGroup[] = [
   {
     title: 'Patrimonio',
     destinations: [
-      { path: '/accounts', name: 'Cuentas', icon: Wallet },
+      { path: '/accounts', name: 'Cuentas', icon: Wallet, iconClassName: 'text-wallet-icon' },
       {
         path: '/investments/dashboard',
         name: 'Inversiones',
         icon: ChartLine,
+        iconClassName: 'text-investment-icon',
         alsoActiveOn: ['/investments/performance', '/investments/assets'],
       },
       { path: '/investments/positions', name: 'Posiciones', icon: ChartPie },
-      { path: '/investments/crypto', name: 'Criptomonedas', icon: Coins },
+      { path: '/investments/crypto', name: 'Criptomonedas', icon: Coins, iconClassName: 'text-crypto-icon' },
     ],
   },
 ]

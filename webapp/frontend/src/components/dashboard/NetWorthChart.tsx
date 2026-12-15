@@ -71,8 +71,8 @@ export function NetWorthChart({ periods }: { periods: NetWorthPeriod[] }) {
         >
           <defs>
             <linearGradient id={gradientId} x1="0" x2="0" y1="0" y2="1">
-              <stop offset="0" stopColor="var(--series)" stopOpacity={0.16} />
-              <stop offset="1" stopColor="var(--series)" stopOpacity={0} />
+              <stop offset="0" stopColor="var(--ink)" stopOpacity={0.16} />
+              <stop offset="1" stopColor="var(--ink)" stopOpacity={0} />
             </linearGradient>
           </defs>
           {guides.map(({ value, y }) => (
@@ -88,7 +88,7 @@ export function NetWorthChart({ periods }: { periods: NetWorthPeriod[] }) {
             <polyline
               points={line}
               fill="none"
-              className="stroke-series"
+              className="stroke-ink"
               strokeWidth={2}
               strokeLinejoin="round"
               strokeLinecap="round"
@@ -120,7 +120,7 @@ export function NetWorthChart({ periods }: { periods: NetWorthPeriod[] }) {
                 </text>
               )}
               {periods[index].estimated && index !== lastIndex && index !== active && (
-                <circle cx={point.x} cy={point.y} r={3.5} strokeWidth={2} className="fill-surface stroke-series" />
+                <circle cx={point.x} cy={point.y} r={3.5} strokeWidth={2} className="fill-surface stroke-ink" />
               )}
               <rect
                 x={point.x - step / 2}
@@ -186,7 +186,7 @@ function EndPoint({
         cy={point.y}
         r={radius}
         strokeWidth={2}
-        className={estimated ? 'fill-surface stroke-series' : 'fill-series stroke-series'}
+        className={estimated ? 'fill-surface stroke-ink' : 'fill-ink stroke-ink'}
       />
     </g>
   )

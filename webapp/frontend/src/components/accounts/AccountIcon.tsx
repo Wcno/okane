@@ -2,7 +2,7 @@ import { ChartLine, CreditCard, PiggyBank, Wallet } from 'lucide-react'
 import type { Account } from '../../accounts/api'
 
 const tones = {
-  spending: 'bg-selected text-primary',
+  spending: 'bg-wallet-icon/10 text-wallet-icon',
   savings: 'bg-good/10 text-good',
   investment: 'bg-series/12 text-series',
 }

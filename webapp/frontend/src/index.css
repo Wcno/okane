@@ -5,22 +5,22 @@
 :root {
   color-scheme: light;
 
-  --page: #f1f6f5;
+  --page: #f5f5f3;
   --surface: #ffffff;
-  --surface-2: #edf4f3;
-  --ink: #102f35;
-  --ink-2: #39565d;
-  --ink-3: #526970;
-  --line: #dbe7e5;
-  --line-strong: #758d8d;
-  --primary: #006f69;
+  --surface-2: #f1f1ef;
+  --ink: #171719;
+  --ink-2: #515156;
+  --ink-3: #626267;
+  --line: #e3e3e0;
+  --line-strong: #86868b;
+  --primary: #171719;
   --on-primary: #ffffff;
-  --selected: #d4f5ec;
-  --summary: #d9f5ec;
-  --reserved: #b96808;
-  --series: #524ac7;
-  --good: #067143;
-  --critical: #b02a45;
+  --selected: #e7e7e4;
+  --summary: #ededeb;
+  --reserved: #858589;
+  --series: #453f86;
+  --good: #276844;
+  --critical: #ab3546;
 
   --cat-0: #898781;
   --cat-1: #2a78d6;
@@ -31,30 +31,30 @@
   --cat-6: #008300;
   --cat-7: #6250d6;
 
-  --card-shadow: 0 1px 2px rgb(14 64 66 / 0.04), 0 10px 28px -16px rgb(14 64 66 / 0.12);
-  --floating-shadow: 0 2px 6px rgb(14 64 66 / 0.08), 0 18px 40px -14px rgb(14 64 66 / 0.28);
+  --card-shadow: 0 1px 2px rgb(23 23 25 / 0.04), 0 10px 28px -16px rgb(23 23 25 / 0.12);
+  --floating-shadow: 0 2px 6px rgb(23 23 25 / 0.08), 0 18px 40px -14px rgb(23 23 25 / 0.28);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
 
-    --page: #0b1c23;
-    --surface: #142c34;
-    --surface-2: #203a42;
-    --ink: #eefaf7;
-    --ink-2: #c4dcda;
-    --ink-3: #a5bfbe;
-    --line: #2a464e;
-    --line-strong: #6a898d;
-    --primary: #67e4cf;
-    --on-primary: #073334;
-    --selected: #184c4c;
-    --summary: #103f40;
-    --reserved: #ffbb59;
-    --series: #b4acff;
-    --good: #69e4a5;
-    --critical: #ff93a4;
+    --page: #101012;
+    --surface: #1a1a1d;
+    --surface-2: #232327;
+    --ink: #f1f0ec;
+    --ink-2: #c1c0ba;
+    --ink-3: #aaaab1;
+    --line: #303034;
+    --line-strong: #65656d;
+    --primary: #f1f0ec;
+    --on-primary: #131316;
+    --selected: #343439;
+    --summary: #222225;
+    --reserved: #86868c;
+    --series: #c0b9ed;
+    --good: #a4d8b4;
+    --critical: #ffa1a5;
 
     --cat-0: #898781;
     --cat-1: #3987e5;
@@ -87,6 +87,10 @@
   --color-summary: var(--summary);
   --color-reserved: var(--reserved);
   --color-series: var(--series);
+  --color-budget-icon: light-dark(#a84060, #f2acc0);
+  --color-wallet-icon: light-dark(#315d98, #9fc6fb);
+  --color-investment-icon: light-dark(#54469c, #c0b9ed);
+  --color-crypto-icon: light-dark(#88540e, #e8c17e);
   --color-good: var(--good);
   --color-critical: var(--critical);
 
@@ -153,74 +157,71 @@
   }
 }
 
-/* The rail keeps its own high contrast palette in both themes. */
+/* Keep the rail dark in both themes. Active links reverse its contrast. */
 .sidebar {
-  --ink: #f5fffd;
-  --ink-2: #c5e1df;
-  --primary: #89f3d9;
-  --on-primary: #073737;
-  --line: #ffffff26;
-  --surface: #13474a;
-  --selected: #8cebd3;
-  background: #0b393d;
+  color-scheme: dark;
+  --ink: #f1f0ec;
+  --ink-2: #c1c0ba;
+  --primary: var(--ink);
+  --on-primary: #131316;
+  --line: #ffffff1f;
+  --surface: #232327;
+  background: #101012;
   color: var(--ink);
-  scrollbar-color: #497476 transparent;
+  scrollbar-color: #65656d transparent;
 }
 
-@media (prefers-color-scheme: dark) {
-  .sidebar {
-    background: #09272f;
-  }
-}
-
-/* The bay engraving takes its paper color from the surrounding panel. */
+/* The engraving uses the same paper and ink as the surrounding content. */
 .bay {
-  background: #bcefe0;
+  background: var(--summary);
   isolation: isolate;
 }
 
 .bay img {
+  filter: grayscale(1);
   mix-blend-mode: multiply;
 }
 
 @media (prefers-color-scheme: dark) {
   .bay {
-    background: #0c4447;
+    background: var(--page);
   }
 
   .bay img {
     filter: invert(1) grayscale(1);
-    mix-blend-mode: screen;
-    opacity: 0.8;
+    mix-blend-mode: normal;
+    opacity: 0.75;
   }
 
-  /* Keep the dark entry screens in charcoal and ivory, independent of the dashboard. */
   .auth-layout {
-    --page: #101012;
-    --surface: #1a1a1d;
-    --surface-2: #232327;
-    --ink: #f1f0ec;
     --ink-2: #c1c0b8;
     --ink-3: #b4b8c2;
     --line: #2a2a2e;
     --line-strong: #454853;
-    --primary: var(--ink);
-    --on-primary: #131316;
-    --logo-accent: var(--on-primary);
     --selected: var(--surface-2);
   }
 
   .auth-layout input {
     background-color: #2c3443;
   }
+}
 
-  .auth-layout .bay {
-    background: var(--page);
+/* Preserve the light sign-in palette independently of the signed-in workspace. */
+@media (prefers-color-scheme: light) {
+  .auth-layout {
+    --ink: #102f35;
+    --ink-2: #39565d;
+    --ink-3: #526970;
+    --line: #dbe7e5;
+    --line-strong: #758d8d;
+    --primary: #006f69;
+    --selected: #d4f5ec;
+    --summary: #bcefe0;
+    --logo-accent: #ffcb62;
   }
 
   .auth-layout .bay img {
-    mix-blend-mode: normal;
-    opacity: 0.75;
+    filter: none;
   }
 }
 
@@ -248,7 +249,7 @@ dialog.sheet[open] {
 }
 
 dialog.sheet::backdrop {
-  background: rgb(3 26 32 / 0.58);
+  background: rgb(10 10 12 / 0.58);
   transition:
     opacity 200ms linear,
     overlay 220ms allow-discrete,
