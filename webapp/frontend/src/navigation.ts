@@ -3,6 +3,7 @@ import {
   ChartLine,
   ChartPie,
   Coins,
+  HandCoins,
   House,
   KeyRound,
   Plug,
@@ -46,6 +47,7 @@ export const navigationGroups: NavigationGroup[] = [
     destinations: [
       budgets,
       { path: '/categories', name: 'Categorías', icon: Tags },
+      { path: '/income-sources', name: 'Fuentes de ingreso', icon: HandCoins },
       { path: '/recurring-payments', name: 'Pagos recurrentes', icon: Repeat },
       { path: '/savings/projection', name: 'Proyección', icon: Calculator, alsoActiveOn: ['/investments/projection'] },
     ],

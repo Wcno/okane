@@ -42,6 +42,7 @@ INSTALLED_APPS = [
     "transfers",
     "budgets",
     "recurring_payments",
+    "income_sources",
     "incomes",
     "public_api",
     "erasure",

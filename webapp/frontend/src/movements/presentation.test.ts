@@ -36,7 +36,7 @@ describe('describeMovement', () => {
       type: 'income',
       id: 5,
       date: '2026-11-04',
-      record: { id: 5, date: '2026-11-04', amount: '40.00', accountId: 3, description: 'Salario' },
+      record: { id: 5, date: '2026-11-04', amount: '40.00', accountId: 3, incomeSourceId: null, description: 'Salario' },
     }
     const transfer: Movement = {
       type: 'transfer',
@@ -46,7 +46,12 @@ describe('describeMovement', () => {
     }
 
     expect(describeMovement(expense, accounts)).toMatchObject({ details: 'Gasto · Corriente', to: '/expenses/5/edit', action: 'Editar gasto', amount: '-12.50' })
-    expect(describeMovement(income, accounts)).toMatchObject({ title: 'Salario', details: 'Ingreso · Corriente', to: '/incomes/5/edit', amount: '40.00' })
+    expect(describeMovement(income, accounts)).toMatchObject({
+      title: 'Salario',
+      details: 'Ingreso · Sin fuente · Corriente',
+      to: '/incomes/5/edit',
+      amount: '40.00',
+    })
     expect(describeMovement(transfer, accounts)).toMatchObject({
       title: 'Corriente → Bróker',
       details: 'Transferencia · Aporte',

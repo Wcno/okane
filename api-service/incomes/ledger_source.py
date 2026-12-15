@@ -29,10 +29,15 @@ class IncomeLedgerSource:
         if not wanted.wants("income"):
             return 0, []
         records = wanted.narrow(Income.objects.filter(user_id=user_id), ["account"])
+        if wanted.unassigned_income:
+            records = records.filter(income_source__isnull=True)
+        elif wanted.income_source_id is not None:
+            records = records.filter(income_source_id=wanted.income_source_id)
         return records.count(), [
             movement_row(
                 "income", income.id, income.date, income.amount, income.account_id,
                 description=income.description,
+                income_source_id=income.income_source_id,
             )
             for income in records.order_by("-date", "-id")[:limit]
         ]

@@ -183,5 +183,5 @@ test('the address filters the view and an Account of someone else is not found',
   await expect(page.getByLabel('Tipo')).toHaveValue('income')
 
   await page.goto('/movements?account=999999')
-  await expect(page.getByText('La Cuenta elegida ya no existe. Elige otra o quita el filtro.')).toBeVisible()
+  await expect(page.getByText('La Cuenta o la Fuente de ingreso elegida ya no existe. Elige otra o quita el filtro.')).toBeVisible()
 })

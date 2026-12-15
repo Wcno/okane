@@ -13,6 +13,7 @@ from accounts.serializers import (
     amount_messages,
     messages,
 )
+from income_sources import rules as source_rules
 from incomes.models import DESCRIPTION_MAX_LENGTH, Income
 
 AMOUNT_INVALID = "Escribe un monto mayor que cero, con dos decimales como máximo. Ejemplo: 12.50"
@@ -23,6 +24,8 @@ ACCOUNT_IS_ARCHIVED = "Esta Cuenta está archivada y no admite registros nuevos.
 DATE_INVALID = "Escribe la fecha del ingreso, por ejemplo 2026-11-16."
 DATE_IN_FUTURE = "La fecha no puede ser futura. Elige hoy o un día anterior."
 DATE_BEFORE_ACCOUNT = "La fecha no puede ser anterior al inicio del registro de la Cuenta ({opening_date})."
+SOURCE_INVALID = "Elige una Fuente de ingreso de la lista, o ninguna."
+SOURCE_IS_ARCHIVED = "Esta Fuente de ingreso está archivada y no admite Ingresos nuevos. Elige otra."
 DESCRIPTION_NOT_TEXT = "La descripción debe ser texto."
 DESCRIPTION_TOO_LONG = f"La descripción admite hasta {DESCRIPTION_MAX_LENGTH} caracteres."
 
@@ -32,7 +35,9 @@ class IncomeSerializer(serializers.Serializer):
 
     The Account is looked up among the User's own and locked, so a concurrent
     archive cannot slip between the check and the write. `validated_data`
-    carries the Account object under `account`.
+    carries the Account object under `account` and the Income Source, or
+    None, under `income_source`. Leaving `income_source_id` out means none,
+    like an absent description.
     """
 
     id = serializers.IntegerField(read_only=True)
@@ -44,6 +49,11 @@ class IncomeSerializer(serializers.Serializer):
     )
     account_id = StrictIntegerField(
         error_messages=messages(ACCOUNT_REQUIRED, "required", "null", "invalid"),
+    )
+    income_source_id = StrictIntegerField(
+        required=False,
+        allow_null=True,
+        error_messages=messages(SOURCE_INVALID, "invalid"),
     )
     date = serializers.DateField(
         required=False,
@@ -91,6 +101,13 @@ class IncomeSerializer(serializers.Serializer):
             message = DATE_BEFORE_ACCOUNT.format(opening_date=spanish_day(account.opening_date))
             raise serializers.ValidationError({"date": [message]})
         data["account"] = account
+        data["income_source"] = source_rules.assignable(
+            self.context["user_id"],
+            data.pop("income_source_id", None),
+            # Correcting an Income whose Income Source was archived since keeps it.
+            unchanged_from=self.instance.income_source_id if self.instance else None,
+            archived=SOURCE_IS_ARCHIVED,
+        )
         return data
 
     def create(self, validated_data):

@@ -15,8 +15,8 @@ los ADR 0004 y 0005. Se conserva el frontend de demostración; ningún ticket
 del plan se considera iniciado ni completado por esta preparación.
 
 La ampliación de Fuentes de ingreso (historias 77–79, [issue #88](https://github.com/Wcno/okane/issues/88))
-se agregó después de la aprobación y espera la revisión del equipo. No se
-implementa hasta que el equipo la apruebe y el ticket lleve `ready-for-agent`.
+se agregó después de la aprobación. El equipo la aprobó el 2026-12-15 sin
+cambios en el Panel, y el ticket lleva `ready-for-agent`.
 
 La sección de criptomonedas (historia 80, [#89](https://github.com/Wcno/okane/issues/89)) la pidió el Usuario el
 2026-12-14 como extra de nivel 3 y se implementa sin esperar esa revisión: solo
@@ -283,6 +283,6 @@ La CI ejecuta las pruebas de cada servicio en cada PR.
 
 ## Contratos transversales de la revisión
 
-Los [contratos verificables](contratos.md) precisan aislamiento por Usuario, CSRF, autenticidad de servicio, fechas, cantidades, Cuentas archivadas, borrado entre dos bases, costo promedio, precios manuales por Usuario, conciliación del Patrimonio, límites de acceso, paginación y calidad de la interfaz. Cada ticket incorpora sus criterios comprobables; se conservan las 64 historias previas (con las decisiones revisadas) y se añaden 12: 76 historias y 58 casos de uso, incluidos los 28 originales. La ampliación de Fuentes de ingreso, pendiente de revisión, suma 3 historias y 4 casos de uso: 79 historias y 62 casos. La sección de criptomonedas ([#89](https://github.com/Wcno/okane/issues/89)) suma la historia 80 y un caso N3: 80 historias y 63 casos.
+Los [contratos verificables](contratos.md) precisan aislamiento por Usuario, CSRF, autenticidad de servicio, fechas, cantidades, Cuentas archivadas, borrado entre dos bases, costo promedio, precios manuales por Usuario, conciliación del Patrimonio, límites de acceso, paginación y calidad de la interfaz. Cada ticket incorpora sus criterios comprobables; se conservan las 64 historias previas (con las decisiones revisadas) y se añaden 12: 76 historias y 58 casos de uso, incluidos los 28 originales. La ampliación de Fuentes de ingreso, aprobada el 2026-12-15, suma 3 historias y 4 casos de uso: 79 historias y 62 casos. La sección de criptomonedas ([#89](https://github.com/Wcno/okane/issues/89)) suma la historia 80 y un caso N3: 80 historias y 63 casos.
 
 Las tablas de apoyo conservan ocurrencias y sus resoluciones, inicialización mensual, preferencias, tokens e idempotencia; las [matrices](matrices.md) distinguen los diez casos nuevos de sus tablas de apoyo. Las relaciones `Blocked by` se reflejan también como dependencias nativas de GitHub.

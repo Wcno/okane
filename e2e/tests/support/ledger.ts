@@ -99,6 +99,20 @@ interface IncomeFields {
   amount?: string
   date?: string
   description?: string
+  income_source_id?: number | null
+}
+
+/** The initial Income Sources every User starts with, by the key api-service gives their copy. */
+export type InitialIncomeSource = 'salary' | 'freelance' | 'interest' | 'other'
+
+/** The id of one of the User's initial Income Sources; ids are per User, so they are looked up. */
+export async function incomeSourceIdOf(request: APIRequestContext, key: InitialIncomeSource) {
+  const response = await request.get('/api/income-sources')
+  expect(response.status()).toBe(200)
+  const { results } = (await response.json()) as { results: { id: number; key: string | null }[] }
+  const found = results.find((source) => source.key === key)
+  expect(found, `the initial Income Source ${key}`).toBeDefined()
+  return found!.id
 }
 
 export async function createIncome(request: APIRequestContext, fields: IncomeFields) {

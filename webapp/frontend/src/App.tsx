@@ -22,6 +22,10 @@ import { ExpenseCreate } from './pages/ExpenseCreate'
 import { ExpenseDelete } from './pages/ExpenseDelete'
 import { ExpenseEdit } from './pages/ExpenseEdit'
 import { IncomeCreate } from './pages/IncomeCreate'
+import { IncomeSourceArchive } from './pages/IncomeSourceArchive'
+import { IncomeSourceCreate } from './pages/IncomeSourceCreate'
+import { IncomeSourceEdit } from './pages/IncomeSourceEdit'
+import { IncomeSources } from './pages/IncomeSources'
 import { IncomeDelete } from './pages/IncomeDelete'
 import { IncomeEdit } from './pages/IncomeEdit'
 import { Integrations } from './pages/Integrations'
@@ -104,6 +108,10 @@ export default function App() {
             <Route path="/categories/create" element={<CategoryCreate />} />
             <Route path="/categories/:id/edit" element={<CategoryEdit />} />
             <Route path="/categories/:id/archive" element={<CategoryArchive />} />
+            <Route path="/income-sources" element={<IncomeSources />} />
+            <Route path="/income-sources/create" element={<IncomeSourceCreate />} />
+            <Route path="/income-sources/:id/edit" element={<IncomeSourceEdit />} />
+            <Route path="/income-sources/:id/archive" element={<IncomeSourceArchive />} />
             <Route path="/recurring-payments" element={<RecurringPayments />} />
             <Route path="/recurring-payments/create" element={<RecurringPaymentCreate />} />
             <Route path="/recurring-payments/occurrences/:id/confirm" element={<OccurrenceConfirm />} />

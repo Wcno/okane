@@ -2,7 +2,7 @@
 
 La [spec versionada](spec.md), revisada en el [issue #3](https://github.com/Wcno/okane/issues/3),
 agrupa **25 tickets aprobados, 76 historias y 58 casos de uso** (28 originales, 24 N2 y 6 N3),
-más la [ampliación pendiente de revisión](#ampliación-pendiente-de-revisión) #88
+más la [ampliación de Fuentes de ingreso](#ampliación-de-fuentes-de-ingreso) #88
 y la [sección de criptomonedas](#extensiones-pedidas-por-el-usuario) #89.
 **Estado: aprobado por el equipo el 2026-11-15. Implementado: #4. Siguiente: #5.**
 
@@ -42,17 +42,17 @@ Los números de issue son identificadores, no posiciones cronológicas.
 | 23 | [#19 — Pruebas de punta a punta en navegador](https://github.com/Wcno/okane/issues/19) | #18, #13, #10, #31, #32 |
 | 24 | [#24 — Evolución del Patrimonio](https://github.com/Wcno/okane/issues/24) | #18, #22, #23 |
 | 25 | [#25 — Copia de Presupuestos al cambiar de mes](https://github.com/Wcno/okane/issues/25) | #20 |
-| 26 | [#88 — Fuentes de ingreso](https://github.com/Wcno/okane/issues/88) | #15, #20, #30, #32 y revisión del equipo |
+| 26 | [#88 — Fuentes de ingreso](https://github.com/Wcno/okane/issues/88) | #15, #20, #30, #32 |
 | 27 | [#89 — Sección de criptomonedas](https://github.com/Wcno/okane/issues/89) | #11, #13, #23 |
 
-## Ampliación pendiente de revisión
+## Ampliación de Fuentes de ingreso
 
 #88 agrega las Fuentes de ingreso (historias 77–79 y cuatro casos N3) después
 de la aprobación del 2026-11-15. Sigue el modelo de las Categorías propias
 (#20), añade su filtro a Movimientos (#30) y su campo opcional a la API pública
-(#32). Sus dependencias técnicas ya están cerradas, pero no se implementa hasta
-que el equipo lo apruebe y el issue cambie `needs-team-review` por
-`ready-for-agent`. Con #88, el plan suma 26 tickets, 79 historias y 62 casos de
+(#32). El equipo la aprobó el 2026-12-15 sin cambios en el Panel; sus
+dependencias técnicas ya están cerradas y el issue lleva `ready-for-agent`.
+Con #88, el plan suma 26 tickets, 79 historias y 62 casos de
 uso (28 originales, 24 N2 y 10 N3).
 
 ## Extensiones pedidas por el Usuario

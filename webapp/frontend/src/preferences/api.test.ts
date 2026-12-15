@@ -10,6 +10,7 @@ describe('movementFilterOf', () => {
       accountId: null,
       from: '2026-11-01',
       to: '2026-11-30',
+      incomeSource: null,
     })
     expect(movementFilterOf(INITIAL_PREFERENCES, '2028-02-10')).toMatchObject({ from: '2028-02-01', to: '2028-02-29' })
     expect(movementFilterOf(INITIAL_PREFERENCES, '2026-12-31')).toMatchObject({ from: '2026-12-01', to: '2026-12-31' })
@@ -27,6 +28,7 @@ describe('movementFilterOf', () => {
       accountId: 4,
       from: '2026-10-05',
       to: '',
+      incomeSource: null,
     })
   })
 })

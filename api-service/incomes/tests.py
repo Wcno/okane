@@ -105,6 +105,7 @@ class RegisterIncomeTests(IncomeApiTestCase):
                 "id": created["id"],
                 "amount": "12.50",
                 "account_id": account["id"],
+                "income_source_id": None,
                 "date": "2026-11-16",
                 "description": "Salario",
             },

@@ -6,6 +6,7 @@ from erasure.models import ErasedUser
 from budgets.models import Budget, BudgetMonth
 from categories.models import Category, InitialCatalogCopy
 from expenses.models import Expense
+from income_sources.models import IncomeSource, InitialSourceCatalogCopy
 from incomes.models import Income
 from investments.models import InvestmentTransaction, ReferencePrice
 from public_api.models import IdempotencyRecord
@@ -22,6 +23,8 @@ ERASED_MODELS = (
     BudgetMonth,
     Expense,
     Income,
+    IncomeSource,
+    InitialSourceCatalogCopy,
     Transfer,
     InvestmentTransaction,
     ReferencePrice,

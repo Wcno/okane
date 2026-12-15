@@ -1,7 +1,15 @@
 import { ListFilter } from 'lucide-react'
 import { useRef } from 'react'
 import type { Account } from '../../accounts/api'
-import { MOVEMENT_TYPES, isMovementType, type MovementFilter, type MovementType } from '../../movements/api'
+import { isOffered, UNASSIGNED_NAME, useSourceCatalog } from '../../incomeSources/catalog'
+import {
+  MOVEMENT_TYPES,
+  isMovementType,
+  onlyIncomes,
+  type IncomeSourceFilter,
+  type MovementFilter,
+  type MovementType,
+} from '../../movements/api'
 import { movementTypeFilterNames } from '../../movements/presentation'
 import { INVESTMENT_TYPES, sameTypes } from '../../movements/views'
 import { smallSecondaryButtonClassName } from '../buttons'
@@ -21,7 +29,12 @@ const typeChoice = (types: MovementType[]) =>
 const typesOfChoice = (choice: string): MovementType[] =>
   choice === INVESTMENTS ? INVESTMENT_TYPES : isMovementType(choice) ? [choice] : []
 
-/** The filters of the Movements view: type, Account and an inclusive period. */
+const sourceChoice = (source: IncomeSourceFilter | null) => (source === null ? '' : String(source))
+
+const sourceOfChoice = (choice: string): IncomeSourceFilter | null =>
+  choice === '' ? null : choice === 'none' ? 'none' : Number(choice)
+
+/** The filters of the Movements view: type, Account, an inclusive period and, for Incomes, their Source. */
 export function MovementFilters({
   filter,
   accounts,
@@ -38,6 +51,7 @@ export function MovementFilters({
 }) {
   const section = useRef<HTMLElement>(null)
   const reversed = filter.from !== '' && filter.to !== '' && filter.from > filter.to
+  const sources = useSourceCatalog()
 
   return (
     <section ref={section} aria-label="Filtros" className={`${cardClassName} max-w-[44rem] xl:sticky xl:top-6`}>
@@ -74,6 +88,23 @@ export function MovementFilters({
             </option>
           ))}
         </SelectField>
+        {onlyIncomes(filter.types) && (
+          <SelectField
+            id="movement-source"
+            label="Fuente de ingreso"
+            value={sourceChoice(filter.incomeSource)}
+            onChange={(value) => onChange({ ...filter, incomeSource: sourceOfChoice(value) })}
+          >
+            <option value="">Todas las Fuentes</option>
+            {sources.map((source) => (
+              <option key={source.id} value={source.id}>
+                {source.name}
+                {isOffered(source) ? '' : ' (archivada)'}
+              </option>
+            ))}
+            <option value="none">{UNASSIGNED_NAME}</option>
+          </SelectField>
+        )}
         <TextField
           id="movement-from"
           label="Desde"

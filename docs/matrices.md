@@ -1,6 +1,6 @@
 # Matrices de casos de uso, navegación y trazabilidad
 
-Este documento extiende las matrices de la Asignación 5 (Generalidades del Proyecto Final). Los 28 casos de uso entregados se conservan sin cambios de nombre, ruta ni endpoint, y se agregan 35 casos nuevos, para un total de 63. La revisión aprobada añadió diez casos a los 48 anteriores; la ampliación de Fuentes de ingreso, pendiente de revisión del equipo ([#88](https://github.com/Wcno/okane/issues/88)), añade cuatro, y la sección de criptomonedas ([#89](https://github.com/Wcno/okane/issues/89)), uno.
+Este documento extiende las matrices de la Asignación 5 (Generalidades del Proyecto Final). Los 28 casos de uso entregados se conservan sin cambios de nombre, ruta ni endpoint, y se agregan 35 casos nuevos, para un total de 63. La revisión aprobada añadió diez casos a los 48 anteriores; la ampliación de Fuentes de ingreso, aprobada por el equipo el 2026-12-15 ([#88](https://github.com/Wcno/okane/issues/88)), añade cuatro, y la sección de criptomonedas ([#89](https://github.com/Wcno/okane/issues/89)), uno.
 
 Los términos en mayúscula inicial (Cuenta, Gasto, Presupuesto, Aporte) están definidos en [GLOSSARY.md](../GLOSSARY.md). Las decisiones de arquitectura están en [docs/adr/](adr/).
 

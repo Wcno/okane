@@ -284,7 +284,7 @@ los Saldos iniciales y el Rendimiento mensual está en el
 
 ## Fuentes de ingreso
 
-Ampliación pendiente de revisión del equipo ([#88](https://github.com/Wcno/okane/issues/88)).
+Ampliación aprobada por el equipo el 2026-12-15 ([#88](https://github.com/Wcno/okane/issues/88)).
 
 - Cada Usuario tiene sus propias Fuentes de ingreso; sus ids son suyos y no se
   comparten. Parte de una copia del catálogo inicial (Salario, Trabajo
