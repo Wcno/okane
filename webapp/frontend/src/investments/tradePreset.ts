@@ -18,6 +18,9 @@ export const sellPresetOf = (position: Position): PresetState => ({
   },
 })
 
+/** A purchase of more of a Position: the same Asset and Account a sale would start on. */
+export const buyPresetOf = (position: Position): PresetState => sellPresetOf(position)
+
 const isAsset = (value: unknown): value is Asset =>
   typeof value === 'object' &&
   value !== null &&

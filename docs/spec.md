@@ -18,6 +18,10 @@ La ampliación de Fuentes de ingreso (historias 77–79, [issue #88](https://git
 se agregó después de la aprobación y espera la revisión del equipo. No se
 implementa hasta que el equipo la apruebe y el ticket lleve `ready-for-agent`.
 
+La sección de criptomonedas (historia 80, [#89](https://github.com/Wcno/okane/issues/89)) la pidió el Usuario el
+2026-12-14 como extra de nivel 3 y se implementa sin esperar esa revisión: solo
+filtra en el navegador datos que ya existen, sin endpoints ni tablas nuevas.
+
 El flujo es **spec → tickets con criterios y dependencias → revisión del equipo →
 decisión de inicio → implementación**. La agenda está en [team-review.md](team-review.md).
 
@@ -36,7 +40,7 @@ Okane es una aplicación web que reúne el presupuesto mensual y el portafolio d
 
 Toda cifra se puede explicar con lo que el Usuario registró. El sistema informa, no autoriza: acepta un gasto que excede el presupuesto o deja un saldo negativo, y lo señala.
 
-El vocabulario es el de `GLOSSARY.md`. Los 62 casos de uso, con sus rutas y endpoints, están en `docs/matrices.md`.
+El vocabulario es el de `GLOSSARY.md`. Los 63 casos de uso, con sus rutas y endpoints, están en `docs/matrices.md`.
 
 ## User Stories
 
@@ -149,6 +153,10 @@ El vocabulario es el de `GLOSSARY.md`. Los 62 casos de uso, con sus rutas y endp
 78. Como Usuario, quiero elegir la Fuente al registrar o editar un Ingreso, para clasificarlo sin pasos extra.
 79. Como Usuario, quiero ver en una sección propia cuánto recibí en un mes por cada Fuente, para entender mis ingresos.
 
+### Criptomonedas
+
+80. Como Usuario, quiero ver mis criptomonedas en una sección propia, con su valor, su costo, su ganancia o pérdida y su parte del portafolio, para seguirlas aparte de mis acciones.
+
 ## Implementation Decisions
 
 **Arquitectura**
@@ -193,6 +201,11 @@ El vocabulario es el de `GLOSSARY.md`. Los 62 casos de uso, con sus rutas y endp
 - React con TypeScript y Tailwind CSS, siguiendo `DESIGN.md`. Cada pantalla se verifica en teléfono y en PC, en tema claro y oscuro.
 - Los Saldos, Disponible, Restante, Ahorro neto y resultados se muestran en verde si son positivos, en rojo si son negativos y en tinta neutra si son cero. Los movimientos con dirección de efectivo muestran el signo correspondiente. Una Transferencia en la vista general tiene un importe neutro y en el Estado de cuenta muestra su efecto sobre esa Cuenta.
 - El Panel y la navegación ya existen con datos de ejemplo. Al conectar la API, las reglas de cálculo que hoy viven en el frontend se eliminan: el frontend muestra lo que `api-service` calcula.
+
+**Criptomonedas**
+
+- Una criptomoneda es un Activo cuyo tipo es `Digital Currency`, el `instrument_type` que da Twelve Data y que usa el catálogo de ejemplo. Se compra, se vende y se valora como cualquier Activo.
+- La sección `/investments/crypto`, en el grupo Patrimonio, filtra en el navegador lo que devuelve `GET /api/investments/positions`: no añade endpoints, tablas ni reglas de cálculo. Ganancia = valor − costo de lo que aún se tiene; su porcentaje se mide sobre el costo y su parte del portafolio sobre el valor de todas las Posiciones, con dos decimales y «No aplica» sin base positiva.
 
 **Vista de Movimientos y Configuración**
 
@@ -270,6 +283,6 @@ La CI ejecuta las pruebas de cada servicio en cada PR.
 
 ## Contratos transversales de la revisión
 
-Los [contratos verificables](contratos.md) precisan aislamiento por Usuario, CSRF, autenticidad de servicio, fechas, cantidades, Cuentas archivadas, borrado entre dos bases, costo promedio, precios manuales por Usuario, conciliación del Patrimonio, límites de acceso, paginación y calidad de la interfaz. Cada ticket incorpora sus criterios comprobables; se conservan las 64 historias previas (con las decisiones revisadas) y se añaden 12: 76 historias y 58 casos de uso, incluidos los 28 originales. La ampliación de Fuentes de ingreso, pendiente de revisión, suma 3 historias y 4 casos de uso: 79 historias y 62 casos.
+Los [contratos verificables](contratos.md) precisan aislamiento por Usuario, CSRF, autenticidad de servicio, fechas, cantidades, Cuentas archivadas, borrado entre dos bases, costo promedio, precios manuales por Usuario, conciliación del Patrimonio, límites de acceso, paginación y calidad de la interfaz. Cada ticket incorpora sus criterios comprobables; se conservan las 64 historias previas (con las decisiones revisadas) y se añaden 12: 76 historias y 58 casos de uso, incluidos los 28 originales. La ampliación de Fuentes de ingreso, pendiente de revisión, suma 3 historias y 4 casos de uso: 79 historias y 62 casos. La sección de criptomonedas ([#89](https://github.com/Wcno/okane/issues/89)) suma la historia 80 y un caso N3: 80 historias y 63 casos.
 
 Las tablas de apoyo conservan ocurrencias y sus resoluciones, inicialización mensual, preferencias, tokens e idempotencia; las [matrices](matrices.md) distinguen los diez casos nuevos de sus tablas de apoyo. Las relaciones `Blocked by` se reflejan también como dependencias nativas de GitHub.

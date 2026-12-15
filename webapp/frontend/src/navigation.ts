@@ -2,6 +2,7 @@ import {
   Calculator,
   ChartLine,
   ChartPie,
+  Coins,
   House,
   KeyRound,
   Plug,
@@ -50,6 +51,7 @@ export const navigationGroups: NavigationGroup[] = [
       { path: '/accounts', name: 'Cuentas', icon: Wallet },
       { path: '/investments/dashboard', name: 'Inversiones', icon: ChartLine },
       { path: '/investments/positions', name: 'Posiciones', icon: ChartPie },
+      { path: '/investments/crypto', name: 'Criptomonedas', icon: Coins },
     ],
   },
 ]
@@ -86,6 +88,7 @@ export const sectionGroups: NavigationGroup[] = [
       { path: '/accounts', name: 'Cuentas', icon: Wallet },
       { path: '/investments/dashboard', name: 'Inversiones', icon: ChartLine },
       { path: '/investments/positions', name: 'Posiciones', icon: ChartPie },
+      { path: '/investments/crypto', name: 'Criptomonedas', icon: Coins },
     ],
   },
 ]

@@ -44,6 +44,7 @@ incluye:
 - Una Vista de Movimientos con filtros para los seis tipos de registro.
 - Proyecciones de ahorro e inversión con hasta tres escenarios.
 - Preferencias visuales por Usuario.
+- Una sección de criptomonedas con su valor, costo y ganancia, aparte de las acciones.
 - Una API pública autenticada para scripts personales, con OpenAPI y un ejemplo
   en Google Apps Script.
 
