@@ -93,7 +93,8 @@ test('a new User lands on the Panel, sees what to do first and the figures stay 
   await signUp(strangerPage.request)
   await strangerPage.goto('/dashboard')
   await expect(strangerPage.getByRole('heading', { name: 'Empieza creando tu primera Cuenta' })).toBeVisible()
-  await expect(strangerPage.getByText('Disponible hasta fin de mes')).toBeHidden()
+  await expect(card(strangerPage, 'Disponible hasta fin de mes')).toBeHidden()
+  await expect(strangerPage.getByText('$810.00')).toBeHidden()
   await expect(strangerPage.getByText('Supermercado')).toBeHidden()
   await stranger.close()
 
