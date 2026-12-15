@@ -2,7 +2,8 @@
 
 La [spec versionada](spec.md), revisada en el [issue #3](https://github.com/Wcno/okane/issues/3),
 agrupa **25 tickets aprobados, 76 historias y 58 casos de uso** (28 originales, 24 N2 y 6 N3),
-más la [ampliación pendiente de revisión](#ampliación-pendiente-de-revisión) #88.
+más la [ampliación pendiente de revisión](#ampliación-pendiente-de-revisión) #88
+y la [sección de criptomonedas](#extensiones-pedidas-por-el-usuario) #89.
 **Estado: aprobado por el equipo el 2026-11-15. Implementado: #4. Siguiente: #5.**
 
 La revisión de feedback reemplaza los Gastos recurrentes automáticos por reservas
@@ -42,6 +43,7 @@ Los números de issue son identificadores, no posiciones cronológicas.
 | 24 | [#24 — Evolución del Patrimonio](https://github.com/Wcno/okane/issues/24) | #18, #22, #23 |
 | 25 | [#25 — Copia de Presupuestos al cambiar de mes](https://github.com/Wcno/okane/issues/25) | #20 |
 | 26 | [#88 — Fuentes de ingreso](https://github.com/Wcno/okane/issues/88) | #15, #20, #30, #32 y revisión del equipo |
+| 27 | [#89 — Sección de criptomonedas](https://github.com/Wcno/okane/issues/89) | #11, #13, #23 |
 
 ## Ampliación pendiente de revisión
 
@@ -52,6 +54,13 @@ de la aprobación del 2026-11-15. Sigue el modelo de las Categorías propias
 que el equipo lo apruebe y el issue cambie `needs-team-review` por
 `ready-for-agent`. Con #88, el plan suma 26 tickets, 79 historias y 62 casos de
 uso (28 originales, 24 N2 y 10 N3).
+
+## Extensiones pedidas por el Usuario
+
+#89 agrega la sección de criptomonedas (historia 80 y un caso N3). La pidió el
+Usuario el 2026-12-14 y se implementa directamente: no añade endpoints, tablas
+ni reglas, solo filtra las Posiciones en el navegador. Con #88 y #89, el plan
+suma 27 tickets, 80 historias y 63 casos de uso (28 originales, 24 N2 y 11 N3).
 
 ## Precisiones del orden
 

@@ -1,6 +1,6 @@
 # Matrices de casos de uso, navegación y trazabilidad
 
-Este documento extiende las matrices de la Asignación 5 (Generalidades del Proyecto Final). Los 28 casos de uso entregados se conservan sin cambios de nombre, ruta ni endpoint, y se agregan 34 casos nuevos, para un total de 62. La revisión aprobada añadió diez casos a los 48 anteriores; la ampliación de Fuentes de ingreso, pendiente de revisión del equipo ([#88](https://github.com/Wcno/okane/issues/88)), añade cuatro.
+Este documento extiende las matrices de la Asignación 5 (Generalidades del Proyecto Final). Los 28 casos de uso entregados se conservan sin cambios de nombre, ruta ni endpoint, y se agregan 35 casos nuevos, para un total de 63. La revisión aprobada añadió diez casos a los 48 anteriores; la ampliación de Fuentes de ingreso, pendiente de revisión del equipo ([#88](https://github.com/Wcno/okane/issues/88)), añade cuatro, y la sección de criptomonedas ([#89](https://github.com/Wcno/okane/issues/89)), uno.
 
 Los términos en mayúscula inicial (Cuenta, Gasto, Presupuesto, Aporte) están definidos en [GLOSSARY.md](../GLOSSARY.md). Las decisiones de arquitectura están en [docs/adr/](adr/).
 
@@ -31,11 +31,11 @@ de producto: una dependencia imprescindible puede adelantarse de nivel.
 | Pagos recurrentes | | 6 | | 6 |
 | Panel | | 1 | | 1 |
 | Proyección | 1 | 1 | | 2 |
-| Portafolio de inversión | 8 | 1 | 1 | 10 |
+| Portafolio de inversión | 8 | 1 | 2 | 11 |
 | Vista de Movimientos | | 1 | | 1 |
 | Configuración | | 1 | | 1 |
 | API pública y tokens | | 5 | | 5 |
-| **Total** | **28** | **24** | **10** | **62** |
+| **Total** | **28** | **24** | **11** | **63** |
 
 El único actor de todos los casos es el Usuario; sus scripts actúan con su token y sus permisos. Los diez casos nuevos se cuentan una sola vez aunque un caso exponga varios endpoints.
 
@@ -157,6 +157,7 @@ El Panel es la pantalla a la que llega el Usuario al iniciar sesión.
 | Eliminar transacción de inversión | `/investments/transactions/:id/delete` | A5 |
 | Consultar rendimiento del portafolio | `/investments/performance` | A5 |
 | Corregir precio de referencia | `/investments/assets/:id/price` | N2 |
+| Consultar criptomonedas | `/investments/crypto` | N3 |
 
 ### Movimientos, Configuración e integraciones
 
@@ -309,6 +310,7 @@ Es una de las rutas de autenticación exceptuadas del requisito de sesión.
 | Eliminar transacción de inversión | Sí | `DELETE /api/investments/transactions/{id}` | `investment_transactions` | api-service, api-db | A5 |
 | Consultar rendimiento del portafolio | Sí | `GET /api/investments/performance` | `accounts`, `investment_transactions`, `transfers`, `asset_prices` | api-service, api-db | A5 |
 | Corregir precio de referencia | Sí | `PUT /api/investments/assets/{id}/price` | `asset_prices` | api-service, api-db | N2 |
+| Consultar criptomonedas | Sí | `GET /api/investments/positions` (filtrado en el navegador) | `investment_transactions` | api-service, api-db | N3 |
 | Consultar el precio de referencia de un Activo (lectura previa a corregirlo) | Sí | `GET /api/investments/assets/{id}/price` | `asset_prices`, `investment_transactions` | api-service, api-db | N2 |
 
 ### Movimientos, Configuración e integraciones
