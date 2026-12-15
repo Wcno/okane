@@ -35,6 +35,16 @@ test('a visitor is sent to login and comes back after registering', async ({ pag
   await expectScreenQuality(page, 'auth-budgets-under-construction')
 })
 
+test('returning from recovery keeps the intended destination', async ({ page, request }) => {
+  const email = await signUp(request)
+  await page.goto('/accounts')
+  await page.getByRole('link', { name: '¿Olvidaste tu contraseña?' }).click()
+  await page.getByRole('link', { name: 'Inicia sesión' }).click()
+  await fillCredentials(page, email, PASSWORD)
+  await page.getByRole('button', { name: 'Iniciar sesión' }).click()
+  await expect(page).toHaveURL(/\/accounts$/)
+})
+
 test('registering with an email already in use says what happened', async ({ page, request, expectedProblems }) => {
   // The duplicate email is answered with a 400 that the browser logs.
   expectedProblems.push(/status of 400/)
@@ -58,6 +68,22 @@ test('a short password is explained before it is sent', async ({ page }) => {
   await expect(page.getByText('La contraseña debe tener al menos 10 caracteres. Te faltan 5.')).toBeVisible()
   await expect(page.getByLabel('Contraseña')).toBeFocused()
   await expectScreenQuality(page, 'auth-register-short-password')
+})
+
+test('revealing a password keeps its value and correcting it clears the error', async ({ page }) => {
+  await page.goto('/register')
+  await fillCredentials(page, uniqueEmail(), 'corta')
+  await page.getByRole('button', { name: 'Crear usuario' }).click()
+  const password = page.getByLabel('Contraseña')
+  await expect(password).toHaveAttribute('aria-invalid', 'true')
+  await page.getByRole('button', { name: 'Mostrar contraseña' }).click()
+  await expect(password).toHaveAttribute('type', 'text')
+  await expect(password).toHaveValue('corta')
+  await password.fill(PASSWORD)
+  await expect(password).toHaveAttribute('aria-invalid', 'false')
+  await page.getByRole('button', { name: 'Ocultar contraseña' }).click()
+  await expect(password).toHaveAttribute('type', 'password')
+  await expect(password).toHaveValue(PASSWORD)
 })
 
 test('a wrong password does not reveal whether the email exists', async ({ page, request, expectedProblems }) => {
@@ -202,6 +228,8 @@ function credentialControls(submit: string) {
   return (page: Page) => [
     page.getByLabel('Correo'),
     page.getByLabel('Contraseña'),
+    page.getByRole('button', { name: 'Mostrar contraseña' }),
+    ...(submit === 'Iniciar sesión' ? [page.getByRole('link', { name: '¿Olvidaste tu contraseña?' })] : []),
     page.getByRole('button', { name: submit }),
   ]
 }

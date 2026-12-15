@@ -101,6 +101,13 @@
     scrollbar-color: var(--line-strong) transparent;
   }
 
+  @media (width < 64rem) {
+    /* Leave room for the fixed navigation when the browser scrolls a control into focus. */
+    html:has([data-bottom-bar]) {
+      scroll-padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+    }
+  }
+
   body {
     min-height: 100dvh;
   }

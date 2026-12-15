@@ -204,15 +204,16 @@ function BottomBar() {
   const showQuickRegister = canQuickRegister(useLocation().pathname)
   return (
     <nav
+      data-bottom-bar=""
       aria-label="Secciones"
       className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden"
     >
-      <div className="mx-auto grid h-16 max-w-xl grid-cols-5 items-stretch">
+      <div className="mx-auto grid h-16 max-w-xl grid-cols-5 items-stretch group-has-data-first-account/shell:grid-cols-4">
         {bottomBarDestinations.left.map((destination) => (
           <BottomBarLink key={destination.path} destination={destination} />
         ))}
         {showQuickRegister ? (
-          <div className="flex items-center justify-center">
+          <div className="flex items-center justify-center group-has-data-first-account/shell:hidden">
             <button
               type="button"
               onClick={openForm}
@@ -270,7 +271,7 @@ export function AppShell() {
   const { openForm } = useData()
   const showQuickRegister = canQuickRegister(useLocation().pathname)
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[248px_minmax(0,1fr)]">
+    <div className="group/shell min-h-dvh lg:grid lg:grid-cols-[248px_minmax(0,1fr)]">
       <Sidebar />
       <div className="relative min-w-0">
         <header className="flex h-14 items-center px-4 sm:px-6 lg:hidden">
@@ -278,7 +279,7 @@ export function AppShell() {
         </header>
         <div className="relative mx-auto w-full max-w-[1180px]">
           {showQuickRegister && (
-            <div className="absolute right-10 top-9 z-10 hidden lg:block">
+            <div className="absolute right-10 top-9 z-10 hidden group-has-data-first-account/shell:hidden lg:block">
               <button
                 type="button"
                 onClick={openForm}

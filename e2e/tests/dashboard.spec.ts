@@ -52,6 +52,37 @@ async function seedMonth(page: Page) {
   return account
 }
 
+test('the first Account leads back to the Panel with real available funds', async ({ page, isMobile }) => {
+  await signUp(page.request)
+  await page.goto('/dashboard')
+  const start = page.getByRole('link', { name: 'Crear tu primera Cuenta' })
+  const register = page.getByRole('button', { name: 'Registrar gasto' })
+  await expect(start).toBeVisible()
+  await expect(register).toBeHidden()
+  await expectScreenQuality(page, 'first-account-start')
+  await start.click()
+  await expect(page.getByRole('radio', { name: /^Gastos/ })).toBeChecked()
+  await page.getByRole('link', { name: 'Cancelar' }).click()
+  await expect(start).toBeVisible()
+  await start.click()
+  await page.getByLabel('Nombre', { exact: true }).fill('Billetera')
+  await page.getByLabel('Saldo inicial', { exact: true }).fill('120.50')
+  await expectScreenQuality(page, 'first-account-form')
+  await page.keyboard.press('Tab')
+  const debt = page.getByRole('checkbox', { name: /Es una deuda/ })
+  await expect(debt).toBeFocused()
+  if (isMobile) {
+    const bar = await page.getByRole('navigation', { name: 'Secciones' }).boundingBox()
+    const field = await debt.boundingBox()
+    expect(field!.y + field!.height).toBeLessThanOrEqual(bar!.y)
+  }
+  await page.getByRole('button', { name: 'Crear cuenta', exact: true }).click()
+  await expect(page).toHaveURL(/\/dashboard$/)
+  await expect(card(page, 'Disponible hasta fin de mes')).toContainText('$120.50')
+  await expect(page.getByRole('status').filter({ hasText: 'Creaste Billetera' })).toBeVisible()
+  await expect(register).toBeVisible()
+})
+
 test('a new User lands on the Panel, sees what to do first and the figures stay theirs', async ({ page, browser }) => {
   forbidBrowserDialogs(page)
   await signUp(page.request)
@@ -62,7 +93,8 @@ test('a new User lands on the Panel, sees what to do first and the figures stay 
   await signUp(strangerPage.request)
   await strangerPage.goto('/dashboard')
   await expect(strangerPage.getByRole('heading', { name: 'Empieza creando tu primera Cuenta' })).toBeVisible()
-  await expect(strangerPage.getByText('Disponible hasta fin de mes')).toBeHidden()
+  await expect(card(strangerPage, 'Disponible hasta fin de mes')).toBeHidden()
+  await expect(strangerPage.getByText('$810.00')).toBeHidden()
   await expect(strangerPage.getByText('Supermercado')).toBeHidden()
   await stranger.close()
 

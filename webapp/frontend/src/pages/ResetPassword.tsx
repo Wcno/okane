@@ -7,7 +7,8 @@ import { NEW_PASSWORD_HINT, validateNewPassword, type FormErrors } from '../auth
 import { AuthLayout, AuthSwitch } from '../components/AuthLayout'
 import { primaryButtonClassName } from '../components/buttons'
 import { FormAlert } from '../components/FormAlert'
-import { TextField } from '../components/TextField'
+import { PasswordField } from '../components/PasswordField'
+import { useFieldErrors } from '../lib/useFieldErrors'
 
 /** Opened from the mailed link; the token in the address proves who asked. */
 export function ResetPassword() {
@@ -18,7 +19,7 @@ export function ResetPassword() {
   const passwordField = useRef<HTMLInputElement>(null)
 
   const [password, setPassword] = useState('')
-  const [errors, setErrors] = useState<FormErrors<'password'>>({})
+  const { errors, setErrors, clearErrors } = useFieldErrors<'password'>()
   const [isSubmitting, setIsSubmitting] = useState(false)
 
   const showErrors = (found: FormErrors<'password'>) => {
@@ -55,15 +56,17 @@ export function ResetPassword() {
       <form onSubmit={handleSubmit} noValidate className="space-y-5">
         {errors.form && <FormAlert>{errors.form.join(' ')}</FormAlert>}
 
-        <TextField
+        <PasswordField
           ref={passwordField}
           id="password"
           label="Contraseña nueva"
-          type="password"
           autoComplete="new-password"
           value={password}
-          onChange={(event) => setPassword(event.target.value)}
-          hint={NEW_PASSWORD_HINT}
+          onChange={(event) => {
+            setPassword(event.target.value)
+            clearErrors('password')
+          }}
+          hint={errors.password ? undefined : NEW_PASSWORD_HINT}
           errors={errors.password}
         />
 
