@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react'
 import type { Account } from '../../accounts/api'
-import type { Income, IncomeInput } from '../../incomes/api'
-import type { RecordField } from '../../lib/recordForm'
+import type { Income, IncomeField, IncomeInput } from '../../incomes/api'
 import type { IncomeDraft } from '../../incomes/form'
 import { useIncomeForm } from '../../incomes/useIncomeForm'
 import type { Outcome } from '../../lib/http'
@@ -24,7 +23,7 @@ export function IncomeEditor({
   idPrefix: string
   initial: IncomeDraft
   accounts: Account[]
-  save: (income: IncomeInput) => Promise<Outcome<Income, RecordField>>
+  save: (income: IncomeInput) => Promise<Outcome<Income, IncomeField>>
   onSaved: (income: Income) => void | Promise<void>
   submitLabel: string
   submittingLabel: string

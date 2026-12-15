@@ -18,6 +18,7 @@ const account = (fields: Partial<Account> = {}): Account => ({
 const draft = (fields: Partial<IncomeDraft> = {}): IncomeDraft => ({
   amount: '100.00',
   accountId: 1,
+  incomeSourceId: null,
   date: '2026-11-16',
   description: '',
   ...fields,
@@ -39,8 +40,12 @@ describe('validateIncome', () => {
   it('turns a complete draft into the Income to send', () => {
     expect(check({ amount: '1,250.5'.replace(',', ''), description: '  Salario ' })).toEqual({
       ok: true,
-      income: { amount: '1250.50', accountId: 1, date: '2026-11-16', description: 'Salario' },
+      income: { amount: '1250.50', accountId: 1, incomeSourceId: null, date: '2026-11-16', description: 'Salario' },
     })
+  })
+
+  it('keeps the Income Source the User chose', () => {
+    expect(check({ incomeSourceId: 4 })).toMatchObject({ ok: true, income: { incomeSourceId: 4 } })
   })
 
   it('asks for an amount and an Account, and never for a Category', () => {

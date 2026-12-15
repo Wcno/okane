@@ -1,3 +1,4 @@
+import { findSource, sourceName } from '../incomeSources/catalog'
 import { formatDay } from '../lib/dates'
 import type { Income } from './api'
 
@@ -7,12 +8,18 @@ export const incomesBack = { to: '/incomes', label: 'Ingresos' }
 export const NEEDS_AN_ACCOUNT_FOR_INCOME =
   'Un ingreso entra a una Cuenta de gastos o de ahorro. Crea la que usas para recibir tu dinero y vuelve aquí.'
 
-/** What an Income is called and what is known about it: its description, else "Ingreso". */
+/**
+ * What an Income is called and what is known about it. The title is its description,
+ * else its Income Source, else "Ingreso"; the details always name the Source, «Sin fuente»
+ * when it has none, unless the title already does.
+ */
 export function describeIncome(
-  income: Income,
+  income: Pick<Income, 'description' | 'date' | 'incomeSourceId'>,
   accountName: string | undefined,
   options: { withDate?: boolean } = {},
 ): { title: string; details: string } {
-  const details = [accountName, options.withDate && formatDay(income.date)]
-  return { title: income.description || 'Ingreso', details: details.filter(Boolean).join(' · ') }
+  const source = sourceName(income.incomeSourceId)
+  const title = income.description || (findSource(income.incomeSourceId) ? source : 'Ingreso')
+  const details = [title !== source && source, accountName, options.withDate && formatDay(income.date)]
+  return { title, details: details.filter(Boolean).join(' · ') }
 }

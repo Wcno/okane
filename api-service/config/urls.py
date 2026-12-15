@@ -12,6 +12,7 @@ from health.views import health
 from investments import views as investments
 from net_worth import views as net_worth
 from transfers import views as transfers
+from income_sources import views as income_sources
 from incomes import views as incomes
 from public_api import views as public_api
 from recurring_payments import views as recurring_payments
@@ -67,6 +68,9 @@ urlpatterns = [
         "api/recurring-payments/occurrences/<int:occurrence_id>/cancel",
         recurring_payments.occurrence_cancel,
     ),
+    path("api/income-sources", income_sources.income_source_collection),
+    path("api/income-sources/<int:source_id>", income_sources.income_source_detail),
+    path("api/income-sources/<int:source_id>/archive", income_sources.income_source_archive),
     path("api/incomes", incomes.income_collection),
     path("api/incomes/<int:income_id>", incomes.income_detail),
 ]

@@ -23,6 +23,9 @@ export const MOVEMENT_TYPES: MovementType[] = ['expense', 'income', 'transfer', 
 export const isMovementType = (text: string | null): text is MovementType =>
   MOVEMENT_TYPES.includes(text as MovementType)
 
+/** The Income Source filter: one Source, or `none` for the Incomes without one. */
+export type IncomeSourceFilter = number | 'none'
+
 /** What narrows the view; an empty filter is every type, Account and day. */
 export interface MovementFilter {
   /** Empty is every type. */
@@ -30,10 +33,15 @@ export interface MovementFilter {
   accountId: number | null
   from: string
   to: string
+  /** Only applies when Incomes are the only type: api-service refuses it with any other. */
+  incomeSource: IncomeSourceFilter | null
 }
 
+/** Whether the filter asks for Incomes alone, the only view where the Income Source filters. */
+export const onlyIncomes = (types: MovementType[]) => types.length === 1 && types[0] === 'income'
+
 const LIST_FAILED = 'Okane no pudo consultar tus movimientos. Espera un momento e inténtalo de nuevo.'
-const FILTER_GONE = 'La Cuenta elegida ya no existe. Elige otra o quita el filtro.'
+const FILTER_GONE = 'La Cuenta o la Fuente de ingreso elegida ya no existe. Elige otra o quita el filtro.'
 const MOVEMENTS_PAGE_SIZE = 50
 
 /** What every line carries; the rest depends on its type, and what a type does not have comes as `null`. */
@@ -47,7 +55,7 @@ interface CommonBody {
 
 type MovementBody =
   | (CommonBody & { type: 'expense'; category_id: number })
-  | (CommonBody & { type: 'income' })
+  | (CommonBody & { type: 'income'; income_source_id: number | null })
   | (CommonBody & { type: 'transfer'; destination_account_id: number })
   | (CommonBody & {
       type: TradeKind
@@ -81,7 +89,14 @@ function toMovement(body: MovementBody): Movement {
         type: body.type,
         id,
         date,
-        record: { id, date, amount: body.amount, accountId: body.account_id, description: body.description },
+        record: {
+          id,
+          date,
+          amount: body.amount,
+          accountId: body.account_id,
+          incomeSourceId: body.income_source_id,
+          description: body.description,
+        },
       }
     case 'transfer':
       return {
@@ -129,6 +144,9 @@ function query(filter: MovementFilter, page: number) {
   if (filter.accountId !== null) params.set('account_id', String(filter.accountId))
   if (filter.from) params.set('from', filter.from)
   if (filter.to) params.set('to', filter.to)
+  if (filter.incomeSource !== null && onlyIncomes(filter.types)) {
+    params.set('income_source_id', String(filter.incomeSource))
+  }
   return params.toString()
 }
 

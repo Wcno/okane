@@ -28,7 +28,13 @@ export function IncomeCreate() {
         <NeedsAnAccountCard text={NEEDS_AN_ACCOUNT_FOR_INCOME} />
       ) : (
         <IncomeEditor
-          initial={{ amount: '', accountId: defaultAccountId(state.value), date: todayInPanama(), description: '' }}
+          initial={{
+            amount: '',
+            accountId: defaultAccountId(state.value),
+            incomeSourceId: null,
+            date: todayInPanama(),
+            description: '',
+          }}
           accounts={state.value}
           save={(income) => createIncome(income, csrfToken)}
           onSaved={(income) => afterChange('created', income)}

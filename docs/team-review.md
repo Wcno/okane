@@ -24,9 +24,6 @@ The approval covers the specification, contracts, ADRs 0004 and 0005, the
 need an answer:
 
 - Assign an owner to each ticket and record the owners in issue #3.
-- Review the income sources extension (stories 77–79, issue #88), added after
-  the approval. Decide whether to approve it, and whether the Panel should also
-  summarize income by source; the spec currently leaves the Panel unchanged.
 - Choose whether to require branch protection and reviewer approvals for future
   changes. The existing CI checks are `frontend` and `conventions`.
 - Decide whether to enable the public demo deployment in GitHub Pages. The
@@ -65,6 +62,9 @@ costly later: the team should confirm or correct them before #5 starts.
   [contratos.md](contratos.md).
 - The dependency order, including the 13-ticket minimum path for the 28 course
   cases, where #9 waits for #17 and #13 waits for #16.
+- The income sources extension (stories 77–79, issue #88), approved on
+  2026-12-15. The Panel stays unchanged: the summary by source lives in its
+  own section.
 
 ## Starting implementation
 

@@ -9,12 +9,16 @@ from rest_framework.response import Response
 from accounts import ledger
 from accounts.models import Account
 from config.rest import paginate
+from income_sources.models import IncomeSource
 
 TYPE_INVALID = "Elige un tipo de movimiento de la lista."
 ACCOUNT_INVALID = "Elige una Cuenta de la lista."
 FROM_INVALID = "Escribe el primer día del período, por ejemplo 2026-11-01."
 TO_INVALID = "Escribe el último día del período, por ejemplo 2026-11-30."
 PERIOD_REVERSED = "El período no puede terminar antes de empezar."
+SOURCE_INVALID = "Elige una Fuente de ingreso de la lista."
+SOURCE_ONLY_FOR_INCOMES = "La Fuente de ingreso solo filtra Ingresos. Elige el tipo Ingreso."
+UNASSIGNED = "none"
 
 
 def _fail(name, message):
@@ -31,6 +35,23 @@ def _day(request, name, message):
     except ValueError:
         pass
     return _fail(name, message)
+
+
+def _income_source(request, types):
+    """The `income_source_id` filter as (id, unassigned); `none` asks for Incomes without one."""
+    text = request.query_params.get("income_source_id")
+    if text is None:
+        return None, False
+    if set(types) != {"income"}:
+        _fail("income_source_id", SOURCE_ONLY_FOR_INCOMES)
+    if text == UNASSIGNED:
+        return None, True
+    if not (text.isascii() and text.isdigit()):
+        _fail("income_source_id", SOURCE_INVALID)
+    # Another User's Income Source is as absent as an unknown one; archived ones still filter.
+    if not IncomeSource.objects.filter(user_id=request.okane_user_id, pk=int(text)).exists():
+        raise NotFound
+    return int(text), False
 
 
 def _filter(request):
@@ -50,8 +71,14 @@ def _filter(request):
     end = _day(request, "to", TO_INVALID)
     if start is not None and end is not None and start > end:
         _fail("to", PERIOD_REVERSED)
+    income_source_id, unassigned_income = _income_source(request, types)
     return ledger.MovementFilter(
-        types=frozenset(types or ledger.MOVEMENT_TYPES), account_id=account_id, start=start, end=end
+        types=frozenset(types or ledger.MOVEMENT_TYPES),
+        account_id=account_id,
+        start=start,
+        end=end,
+        income_source_id=income_source_id,
+        unassigned_income=unassigned_income,
     )
 
 

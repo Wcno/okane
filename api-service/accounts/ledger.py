@@ -88,12 +88,19 @@ def accounts_with_records(accounts):
 
 @dataclass(frozen=True)
 class MovementFilter:
-    """What the Movements view asks for; an empty filter asks for everything of the User."""
+    """What the Movements view asks for; an empty filter asks for everything of the User.
+
+    The Income Source filters only apply when Incomes are the only type asked
+    for: `income_source_id` keeps one Income Source, `unassigned_income` the
+    Incomes without one.
+    """
 
     types: frozenset = frozenset(MOVEMENT_TYPES)
     account_id: int | None = None
     start: date | None = None
     end: date | None = None
+    income_source_id: int | None = None
+    unassigned_income: bool = False
 
     def wants(self, *types):
         return bool(self.types.intersection(types))
@@ -125,6 +132,7 @@ def movement_row(type, id, date, amount, account_id, **specific):
         "account_id": account_id,
         "destination_account_id": None,
         "category_id": None,
+        "income_source_id": None,
         "description": "",
         "asset": None,
         "units": None,

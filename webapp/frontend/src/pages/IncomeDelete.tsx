@@ -1,6 +1,6 @@
 import type { Account } from '../accounts/api'
 import { useSignedInUser } from '../auth/context'
-import { IncomeChip } from '../components/incomes/IncomeChip'
+import { IncomeChipOf } from '../components/incomeSources/IncomeSourceChip'
 import { OneIncomeScreen } from '../components/incomes/OneIncomeScreen'
 import { ConfirmCard, RecordSummary } from '../components/screen/ConfirmCard'
 import { ScreenHeader } from '../components/screen/Screen'
@@ -19,7 +19,7 @@ function Confirmation({ income, accounts }: { income: Income; accounts: Account[
     <>
       <ScreenHeader title="Eliminar ingreso" back={incomesBack} />
       <ConfirmCard
-        summary={<RecordSummary icon={<IncomeChip />} title={title} details={details} amount={income.amount} />}
+        summary={<RecordSummary icon={<IncomeChipOf sourceId={income.incomeSourceId} />} title={title} details={details} amount={income.amount} />}
         message={
           <>
             Se borrará por completo y no podrás recuperarlo.

@@ -22,6 +22,7 @@ function EditForm({ income, accounts }: { income: Income; accounts: Account[] })
         initial={{
           amount: income.amount,
           accountId: income.accountId,
+          incomeSourceId: income.incomeSourceId,
           date: income.date,
           description: income.description,
         }}

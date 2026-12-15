@@ -9,9 +9,9 @@ function json(status: number, body?: unknown) {
   })
 }
 
-const received = { id: 7, amount: '100.00', account_id: 3, date: '2026-11-16', description: 'Salario' }
-const income = { id: 7, amount: '100.00', accountId: 3, date: '2026-11-16', description: 'Salario' }
-const draft = { amount: '100.00', accountId: 3, date: '2026-11-16', description: 'Salario' }
+const received = { id: 7, amount: '100.00', account_id: 3, income_source_id: 4, date: '2026-11-16', description: 'Salario' }
+const income = { id: 7, amount: '100.00', accountId: 3, incomeSourceId: 4, date: '2026-11-16', description: 'Salario' }
+const draft = { amount: '100.00', accountId: 3, incomeSourceId: 4, date: '2026-11-16', description: 'Salario' }
 
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -34,7 +34,7 @@ describe('getIncome', () => {
 })
 
 describe('createIncome', () => {
-  it('sends the Income, with no Category, and the CSRF token and returns the one created', async () => {
+  it('sends the Income, with its Source and no Category, and the CSRF token and returns the one created', async () => {
     const fetch = vi.fn().mockResolvedValue(json(201, received))
     vi.stubGlobal('fetch', fetch)
 
@@ -47,21 +47,35 @@ describe('createIncome', () => {
     expect(JSON.parse(init.body)).toEqual({
       amount: '100.00',
       account_id: 3,
+      income_source_id: 4,
       date: '2026-11-16',
       description: 'Salario',
     })
   })
 
+  it('sends an Income without a Source as null', async () => {
+    const fetch = vi.fn().mockResolvedValue(json(201, { ...received, income_source_id: null }))
+    vi.stubGlobal('fetch', fetch)
+
+    await expect(createIncome({ ...draft, incomeSourceId: null }, 'csrf')).resolves.toEqual({
+      ok: true,
+      value: { ...income, incomeSourceId: null },
+    })
+    expect(JSON.parse(fetch.mock.calls[0][1].body).income_source_id).toBeNull()
+  })
+
   it('maps the field errors of api-service to the fields of the form', async () => {
     vi.stubGlobal(
       'fetch',
-      vi.fn().mockResolvedValue(json(400, { errors: { account_id: ['Cuenta archivada.'], form: ['Algo.'] } })),
+      vi.fn().mockResolvedValue(
+        json(400, { errors: { account_id: ['Cuenta archivada.'], income_source_id: ['Fuente archivada.'], form: ['Algo.'] } }),
+      ),
     )
 
     await expect(createIncome(draft, 'csrf')).resolves.toEqual({
       ok: false,
       sessionEnded: false,
-      errors: { accountId: ['Cuenta archivada.'], form: ['Algo.'] },
+      errors: { accountId: ['Cuenta archivada.'], incomeSourceId: ['Fuente archivada.'], form: ['Algo.'] },
     })
   })
 

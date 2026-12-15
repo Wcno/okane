@@ -1,5 +1,32 @@
 # Okane handoff
 
+## Income sources #88 (2026-12-15, Claude Opus 5.5)
+
+Objective: implement #88. The user confirmed the team approved it with the
+Panel unchanged. Worktree ../okane-income-sources, branch feat/income-sources
+from origin/main 7ef98f9. The main checkout keeps Codex's uncommitted
+style/neutral-interior work, untouched.
+
+Done: api-service app income_sources (per-User initial catalog with marker,
+CRUD, archive, month totals), optional Income.income_source (migration
+incomes/0002 leaves existing Incomes without one), income_source_id on
+Incomes, Movements and the public API, Movements filter (id or none, only
+with type=income), erasure, openapi.json. Frontend /income-sources screens,
+Income form source select, Movements `source` filter, menu entry after
+Categorías, catalog loaded in CatalogGate. Docs mark #88 approved.
+
+Checks: api-service 639 OK (check, makemigrations --check), webapp backend
+148 OK, frontend npm run check 395 OK (lint clean, build 559 kB warning), e2e
+typecheck OK, full e2e 387 passed, 3 skipped, 2 failed: password reset reads
+`docker compose logs webapp`, unavailable from Windows against the isolated
+stack (environmental). incomes.spec "list shows loading" flaked 1/8 locally
+(400 ms window). Local stack: LabDocker project okane-income on
+127.0.0.1:8195 (compose override and env in the session scratchpad); test
+PostgreSQL container okane-income-sources-pg on 55432.
+
+Next: CI on the PR, then the user decides on merge. Afterwards remove the
+worktree, the okane-income stack and okane-income-sources-pg.
+
 Updated: 2026-12-06, America/Panama. Assistant: Claude (Opus 5.5).
 
 ## License (2026-12-06)

@@ -349,6 +349,25 @@
             "description": "Una Cuenta ajena devuelve 404."
           },
           {
+            "name": "income_source_id",
+            "in": "query",
+            "schema": {
+              "oneOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "string",
+                  "enum": [
+                    "none"
+                  ]
+                }
+              ]
+            },
+            "description": "Solo con `type=income` como único tipo; con otros tipos responde 400. `none` lista los Ingresos sin Fuente. Una Fuente ajena devuelve 404; las archivadas también filtran."
+          },
+          {
             "name": "from",
             "in": "query",
             "schema": {
@@ -981,6 +1000,13 @@
               "null"
             ]
           },
+          "income_source_id": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Fuente de ingreso de un Ingreso; null sin Fuente y en los demás tipos."
+          },
           "description": {
             "type": "string"
           },
@@ -1059,6 +1085,15 @@
             "pattern": "^\\d+(\\.\\d{1,2})?$",
             "description": "Importe positivo con dos decimales como máximo.",
             "example": "1500.00"
+          },
+          "income_source_id": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "description": "Fuente de ingreso propia, opcional. Una ajena devuelve 404 y una archivada 400. La API no crea Fuentes; sus ids se obtienen desde la aplicación.",
+            "example": 1
           },
           "date": {
             "type": "string",

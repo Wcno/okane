@@ -5,7 +5,7 @@ import { offeredAccounts } from '../accounts/presentation'
 import { useAccounts } from '../accounts/useAccounts'
 import { smallSecondaryButtonClassName } from '../components/buttons'
 import { CategoryChip } from '../components/expenses/CategoryChip'
-import { IncomeChip } from '../components/incomes/IncomeChip'
+import { IncomeChipOf } from '../components/incomeSources/IncomeSourceChip'
 import { TradeChip } from '../components/investments/TradeChip'
 import { MovementFilters } from '../components/movements/MovementFilters'
 import { DayFeed, type FeedGroup } from '../components/record/DayFeed'
@@ -20,6 +20,8 @@ import {
   isMovementType,
   listMovements,
   movementKey,
+  onlyIncomes,
+  type IncomeSourceFilter,
   type Movement,
   type MovementFilter,
   type MovementType,
@@ -38,7 +40,7 @@ function Chip({ movement }: { movement: Movement }) {
     case 'expense':
       return <CategoryChip categoryId={movement.record.categoryId} />
     case 'income':
-      return <IncomeChip />
+      return <IncomeChipOf sourceId={movement.record.incomeSourceId} />
     case 'transfer':
       return <TransferChip />
     default:
@@ -64,15 +66,23 @@ function Row({ movement, accounts }: { movement: Movement; accounts: Map<number,
 
 const dayParam = (text: string | null) => (text !== null && isCalendarDay(text) ? text : '')
 
+/** The `source` of the address: an Income Source id, or `none` for the Incomes without one. */
+function sourceParam(text: string | null): IncomeSourceFilter | null {
+  if (text === 'none') return 'none'
+  return text !== null && /^[1-9]\d*$/.test(text) ? Number(text) : null
+}
+
 function readFilter(search: string, preset: MovementType[]): MovementFilter {
   const params = new URLSearchParams(search)
   const account = params.get('account')
   const named = params.getAll('type').filter(isMovementType)
+  const types = named.length > 0 ? named : preset
   return {
-    types: named.length > 0 ? named : preset,
+    types,
     accountId: account !== null && /^[1-9]\d*$/.test(account) ? Number(account) : null,
     from: dayParam(params.get('from')),
     to: dayParam(params.get('to')),
+    incomeSource: onlyIncomes(types) ? sourceParam(params.get('source')) : null,
   }
 }
 
@@ -82,6 +92,7 @@ function writeFilter(filter: MovementFilter): URLSearchParams {
   if (filter.accountId !== null) params.set('account', String(filter.accountId))
   if (filter.from) params.set('from', filter.from)
   if (filter.to) params.set('to', filter.to)
+  if (filter.incomeSource !== null) params.set('source', String(filter.incomeSource))
   return params
 }
 
@@ -89,7 +100,7 @@ const isReversed = (filter: MovementFilter) => filter.from !== '' && filter.to !
 
 const EMPTY_PAGE = { records: [], total: 0, nextPage: null }
 
-const FILTER_PARAMS = ['type', 'account', 'from', 'to']
+const FILTER_PARAMS = ['type', 'account', 'from', 'to', 'source']
 
 /** The records split under one heading per type, in the order the filter lists the types. */
 function groupByType(movements: Movement[]): FeedGroup<Movement>[] {
@@ -149,7 +160,9 @@ function MovementsView({ view, preferences }: { view: MovementViewName; preferen
   const headerAction = preset.create && allowed(preset.create) && hasRecords ? preset.create : undefined
   const others = preset.others.filter(allowed)
 
-  const change = (next: MovementFilter) => {
+  const change = (changed: MovementFilter) => {
+    // The Income Source only filters Incomes; choosing another type lets it go.
+    const next = onlyIncomes(changed.types) ? changed : { ...changed, incomeSource: null }
     // Another type is another screen: the older routes only open their own kind.
     if (view !== 'all' && !sameTypes(next.types, preset.types)) {
       navigate(`/movements?${writeFilter(next)}`, { replace: true })
@@ -202,7 +215,7 @@ function MovementsView({ view, preferences }: { view: MovementViewName; preferen
                 ? 'Tu vista empieza con tus preferencias. Cambia los filtros aquí o en Preferencias para ver otros movimientos.'
                 : atRest
                   ? (note ?? preset.empty.text)
-                  : 'Prueba con otro tipo, otra Cuenta u otro período.'
+                  : 'Prueba con otro tipo, otra Cuenta, otra Fuente u otro período.'
             }
             action={{ to: first.to, label: first.label }}
           />

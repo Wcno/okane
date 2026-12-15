@@ -1,9 +1,44 @@
 import type { Account } from '../../accounts/api'
+import { isOffered, UNASSIGNED_NAME, useSourceCatalog } from '../../incomeSources/catalog'
 import type { IncomeErrors } from '../../incomes/api'
 import type { IncomeDraft } from '../../incomes/form'
+import { SelectField } from '../SelectField'
 import { AccountAndDateFields, AmountField, DescriptionField } from '../record/RecordFields'
 
-/** The fields of an Income: amount, Account, date and description. It has no Category. */
+/** The optional Income Source of an Income; «Sin fuente» leaves it without one. */
+function SourceField({
+  idPrefix,
+  draft,
+  onChange,
+  errors,
+}: {
+  idPrefix: string
+  draft: IncomeDraft
+  onChange: (patch: Partial<IncomeDraft>) => void
+  errors: IncomeErrors
+}) {
+  // An archived Income Source stays offered only while the Income being corrected still holds it.
+  const options = useSourceCatalog().filter((source) => isOffered(source) || source.id === draft.incomeSourceId)
+  return (
+    <SelectField
+      id={`${idPrefix}-source`}
+      label="Fuente de ingreso"
+      value={draft.incomeSourceId === null ? '' : String(draft.incomeSourceId)}
+      onChange={(value) => onChange({ incomeSourceId: value === '' ? null : Number(value) })}
+      errors={errors.incomeSourceId}
+    >
+      <option value="">{UNASSIGNED_NAME}</option>
+      {options.map((source) => (
+        <option key={source.id} value={source.id}>
+          {source.name}
+          {isOffered(source) ? '' : ' (archivada)'}
+        </option>
+      ))}
+    </SelectField>
+  )
+}
+
+/** The fields of an Income: amount, Account, date, its optional Income Source and description. It has no Category. */
 export function IncomeFields({
   idPrefix,
   draft,
@@ -26,6 +61,7 @@ export function IncomeFields({
     <>
       <AmountField {...shared} />
       <AccountAndDateFields {...shared} accounts={accounts} accountNote={accountNote} />
+      <SourceField {...shared} />
       <DescriptionField {...shared} placeholder="Salario, intereses, venta" />
     </>
   )
