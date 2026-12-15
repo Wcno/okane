@@ -14,6 +14,10 @@ El equipo aprobó los 25 tickets del plan, con las precisiones de esta revisión
 los ADR 0004 y 0005. Se conserva el frontend de demostración; ningún ticket
 del plan se considera iniciado ni completado por esta preparación.
 
+La ampliación de Fuentes de ingreso (historias 77–79, [issue #88](https://github.com/Wcno/okane/issues/88))
+se agregó después de la aprobación y espera la revisión del equipo. No se
+implementa hasta que el equipo la apruebe y el ticket lleve `ready-for-agent`.
+
 El flujo es **spec → tickets con criterios y dependencias → revisión del equipo →
 decisión de inicio → implementación**. La agenda está en [team-review.md](team-review.md).
 
@@ -32,7 +36,7 @@ Okane es una aplicación web que reúne el presupuesto mensual y el portafolio d
 
 Toda cifra se puede explicar con lo que el Usuario registró. El sistema informa, no autoriza: acepta un gasto que excede el presupuesto o deja un saldo negativo, y lo señala.
 
-El vocabulario es el de `GLOSSARY.md`. Los 58 casos de uso, con sus rutas y endpoints, están en `docs/matrices.md`.
+El vocabulario es el de `GLOSSARY.md`. Los 62 casos de uso, con sus rutas y endpoints, están en `docs/matrices.md`.
 
 ## User Stories
 
@@ -139,6 +143,12 @@ El vocabulario es el de `GLOSSARY.md`. Los 58 casos de uso, con sus rutas y endp
 75. Como Usuario, quiero crear esos seis tipos de registros sobre Cuentas existentes mediante la API, con las mismas reglas que la aplicación.
 76. Como Usuario, quiero reintentar una creación desde Google Apps Script sin duplicar registros financieros.
 
+### Fuentes de ingreso
+
+77. Como Usuario, quiero crear, renombrar y archivar mis Fuentes de ingreso, como Salario, Trabajo independiente o Intereses, para saber de dónde viene mi dinero.
+78. Como Usuario, quiero elegir la Fuente al registrar o editar un Ingreso, para clasificarlo sin pasos extra.
+79. Como Usuario, quiero ver en una sección propia cuánto recibí en un mes por cada Fuente, para entender mis ingresos.
+
 ## Implementation Decisions
 
 **Arquitectura**
@@ -150,7 +160,7 @@ El vocabulario es el de `GLOSSARY.md`. Los 58 casos de uso, con sus rutas y endp
 
 **Módulos de `api-service`**
 
-- *Libro de movimientos:* Cuentas, Ingresos, Gastos, Transferencias y el cálculo del Saldo y del Estado de cuenta. El Saldo nunca se almacena ni se edita: se deriva del saldo inicial y de lo registrado (ADR 0002).
+- *Libro de movimientos:* Cuentas, Ingresos con su Fuente de ingreso, Gastos, Transferencias y el cálculo del Saldo y del Estado de cuenta. El Saldo nunca se almacena ni se edita: se deriva del saldo inicial y de lo registrado (ADR 0002).
 - *Presupuesto:* Categorías, Presupuestos, Pagos recurrentes, y el cálculo de Comprometido, Restante y Disponible.
 - *Portafolio:* Activos, Transacciones de inversión, Posiciones con costo promedio, Aporte neto y Rendimiento. La Cuenta de inversión guarda efectivo y solo se fondea por Transferencia (ADR 0003).
 - *Cotizaciones:* un adaptador detrás de una interfaz pequeña (buscar un Activo, precio actual, precio de cierre de un mes). Guarda cada Precio de referencia con su fecha; si el servicio falla, se usa el último conocido.
@@ -173,6 +183,9 @@ El vocabulario es el de `GLOSSARY.md`. Los 58 casos de uso, con sus rutas y endp
 - Cada regla reserva una ocurrencia única por mes, sin crear Gastos ni modificar Saldos. Las consultas recuperan reservas desde el inicio de la regla hasta el cierre del mes actual. Solo confirmar crea el Gasto y libera la reserva atómicamente; cancelar libera sin Gasto. Las pendientes vencidas siguen comprometidas al cambiar de mes. Editar la regla afecta solo ocurrencias aún no materializadas; eliminarla detiene las futuras y conserva las existentes. Los estados y fechas permiten reconstruir cortes históricos según los [contratos](contratos.md).
 - El mes actual se inicializa una vez por Usuario; si no tiene Presupuestos, copia los del mes calendario anterior, excepto los de Categorías archivadas. La marca de inicialización se conserva aunque se borren todos los Presupuestos.
 - Mientras las Categorías propias no existan, las Categorías son un catálogo fijo del sistema.
+- Cada Usuario tiene sus propias Fuentes de ingreso. Parte de un catálogo inicial (Salario, Trabajo independiente, Intereses y Otros ingresos) y puede crear, renombrar, archivar y eliminar Fuentes, igual que las Categorías. Una Fuente con Ingresos se archiva en lugar de borrarse.
+- La Fuente de un Ingreso es opcional: un Ingreso sin Fuente se muestra como «Sin fuente». Los Ingresos registrados antes de esta ampliación quedan sin Fuente; la migración no los reasigna.
+- La Fuente solo clasifica. No cambia Saldos, Disponible, Presupuestos, Ahorro neto ni Patrimonio, y no tiene Presupuesto propio. El Panel no cambia en esta versión: el resumen por Fuente vive en su propia sección.
 - El Usuario se identifica con su correo. El registro no exige verificarlo. En desarrollo los correos se imprimen en la consola.
 
 **Frontend**
@@ -183,8 +196,9 @@ El vocabulario es el de `GLOSSARY.md`. Los 58 casos de uso, con sus rutas y endp
 
 **Vista de Movimientos y Configuración**
 
-- Una entrada principal `/movements` reúne los seis tipos con filtros por tipo, Cuenta y período. Una Transferencia aparece una sola vez con origen y destino; el orden descendente por fecha tiene desempate estable y paginación.
+- Una entrada principal `/movements` reúne los seis tipos con filtros por tipo, Cuenta y período, y por Fuente de ingreso cuando se consultan solo Ingresos. Una Transferencia aparece una sola vez con origen y destino; el orden descendente por fecha tiene desempate estable y paginación.
 - Se conservan las rutas originales: `/expenses`, `/incomes`, `/transfers` y `/investments/transactions` abren la misma vista con su filtro. Formularios y modelos especializados permanecen separados.
+- `/income-sources` es una sección propia del menú, junto a Categorías. Lista las Fuentes del Usuario con lo recibido en el mes elegido por cada una, incluida la fila «Sin fuente», y el total del mes. El mes inicial es el actual.
 - En `/settings`, cada Usuario guarda filtros predeterminados, agrupación por fecha o tipo y secciones visibles. Valores iniciales: todos los tipos, mes actual y fecha descendente. Las preferencias no cambian cálculos, permisos ni confirmación manual de pagos.
 
 **Proyección ampliada**
@@ -197,7 +211,7 @@ El vocabulario es el de `GLOSSARY.md`. Los 58 casos de uso, con sus rutas y endp
 
 - `/api/v1` entra por `webapp`; `api-service` permanece interno y valida la identidad reenviada. Los cuatro contenedores se conservan. Véase el [ADR 0005](adr/0005-public-api-through-webapp.md).
 - Configuración permite crear, listar y revocar tokens personales con permisos `finance:read` y `movements:create`. El secreto se muestra una sola vez y solo se guarda su hash; cada token pertenece a un Usuario.
-- La API consulta Cuentas, Saldos, Presupuestos y Movimientos, y crea los seis tipos sobre Cuentas existentes utilizando las mismas reglas de la aplicación. Cada creación exige una clave de idempotencia; un reintento idéntico devuelve el original y otro contenido con la misma clave produce conflicto.
+- La API consulta Cuentas, Saldos, Presupuestos y Movimientos, y crea los seis tipos sobre Cuentas existentes utilizando las mismas reglas de la aplicación. Un Ingreso creado por API acepta una Fuente de ingreso propia y opcional; la API no crea Fuentes. Cada creación exige una clave de idempotencia; un reintento idéntico devuelve el original y otro contenido con la misma clave produce conflicto.
 - El ticket de API entrega OpenAPI y un ejemplo para Google Apps Script. Esta preparación especifica el contrato; todavía no publica un servicio operativo.
 
 **Acceso y calidad transversal**
@@ -211,7 +225,7 @@ Los niveles expresan prioridad de producto; las dependencias imprescindibles pue
 
 1. Los 28 casos originales.
 2. Lo que la descripción y el feedback acordado prometen: Ingresos, Transferencias, reservas y confirmación de pagos, Panel, Movimientos unificados, preferencias, Proyección de inversiones, API pública y corrección del Precio de referencia.
-3. Diferenciadores: Categorías propias, Estado de cuenta, Dividendos, precios automáticos, evolución del Patrimonio. Si falta tiempo, se recorta desde aquí.
+3. Diferenciadores: Categorías propias, Fuentes de ingreso, Estado de cuenta, Dividendos, precios automáticos, evolución del Patrimonio. Si falta tiempo, se recorta desde aquí.
 
 ## Testing Decisions
 
@@ -256,6 +270,6 @@ La CI ejecuta las pruebas de cada servicio en cada PR.
 
 ## Contratos transversales de la revisión
 
-Los [contratos verificables](contratos.md) precisan aislamiento por Usuario, CSRF, autenticidad de servicio, fechas, cantidades, Cuentas archivadas, borrado entre dos bases, costo promedio, precios manuales por Usuario, conciliación del Patrimonio, límites de acceso, paginación y calidad de la interfaz. Cada ticket incorpora sus criterios comprobables; se conservan las 64 historias previas (con las decisiones revisadas) y se añaden 12: 76 historias y 58 casos de uso, incluidos los 28 originales.
+Los [contratos verificables](contratos.md) precisan aislamiento por Usuario, CSRF, autenticidad de servicio, fechas, cantidades, Cuentas archivadas, borrado entre dos bases, costo promedio, precios manuales por Usuario, conciliación del Patrimonio, límites de acceso, paginación y calidad de la interfaz. Cada ticket incorpora sus criterios comprobables; se conservan las 64 historias previas (con las decisiones revisadas) y se añaden 12: 76 historias y 58 casos de uso, incluidos los 28 originales. La ampliación de Fuentes de ingreso, pendiente de revisión, suma 3 historias y 4 casos de uso: 79 historias y 62 casos.
 
 Las tablas de apoyo conservan ocurrencias y sus resoluciones, inicialización mensual, preferencias, tokens e idempotencia; las [matrices](matrices.md) distinguen los diez casos nuevos de sus tablas de apoyo. Las relaciones `Blocked by` se reflejan también como dependencias nativas de GitHub.

@@ -275,6 +275,42 @@ los Saldos iniciales y el Rendimiento mensual está en el
 - `GET /api/budgets` incluye una fila por Categoría activa y por cada archivada
   que tenga Presupuesto, Gastos o reservas en el mes.
 
+## Fuentes de ingreso
+
+Ampliación pendiente de revisión del equipo ([#88](https://github.com/Wcno/okane/issues/88)).
+
+- Cada Usuario tiene sus propias Fuentes de ingreso; sus ids son suyos y no se
+  comparten. Parte de una copia del catálogo inicial (Salario, Trabajo
+  independiente, Intereses y Otros ingresos) que api-service crea la primera vez
+  que necesita sus Fuentes. Una marca por Usuario evita que el catálogo reaparezca
+  si las elimina todas. La migración crea la tabla y deja sin Fuente los Ingresos
+  existentes; no los reasigna.
+- `GET /api/income-sources?month=YYYY-MM` devuelve `{month, results, unassigned_total,
+  total}` sin paginar, archivadas incluidas. Cada fila trae `id`, `name`, `key`,
+  `has_records`, `archived_at` y `month_total`: la suma de los Ingresos de esa
+  Fuente con fecha en el mes. `key` nombra la inicial de la que es copia
+  (`salary`, `freelance`, `interest`, `other`; fija su icono) y es `null` en las
+  creadas por el Usuario. `unassigned_total` suma los Ingresos sin Fuente del mes
+  y `total` todos los Ingresos del mes, igual al `income` del Panel. Sin `month`
+  se usa el mes actual de Panamá; un mes mal formado responde `400`. Los montos
+  son cadenas decimales exactas. `GET /api/income-sources/{id}` devuelve una; la
+  de otro Usuario responde `404`.
+- `POST /api/income-sources` y `PUT /api/income-sources/{id}` reciben `name`
+  (hasta 40 caracteres, único entre las Fuentes activas del Usuario sin distinguir
+  mayúsculas); cualquiera puede renombrarse.
+- `DELETE /api/income-sources/{id}` responde `204` y borra una Fuente sin
+  Ingresos; con Ingresos la archiva y responde `200` con la Fuente, igual que las
+  Categorías. `POST /api/income-sources/{id}/archive` archiva sin borrar y es
+  idempotente.
+- Un Ingreso acepta `income_source_id` opcional (entero o `null`). Una Fuente
+  ajena o inexistente responde `404`; una archivada se rechaza con `400` en
+  Ingresos nuevos y al cambiar a ella, pero un Ingreso que ya la usa puede
+  corregirse sin cambiar de Fuente. `GET /api/incomes` y `GET /api/incomes/{id}`
+  devuelven `income_source_id`.
+- La Fuente no participa en Saldos, Disponible, Restante, Ahorro neto,
+  Patrimonio ni Estado de cuenta. Eliminar al Usuario borra sus Fuentes y su
+  marca de catálogo junto con el resto de sus datos financieros.
+
 ## Presupuestos y Proyección
 
 - La unicidad del Presupuesto es por Usuario, Categoría y mes. Las Categorías
@@ -391,11 +427,14 @@ los Saldos iniciales y el Rendimiento mensual está en el
   `to` (`YYYY-MM-DD`, ambos inclusivos), `page` y `page_size` como las demás
   listas. Un parámetro mal formado responde `400` con `{"errors": {campo: [...]}}`;
   una Cuenta ajena o inexistente, `404`. Las Cuentas archivadas filtran.
+  `income_source_id` (un id o `none` para los Ingresos sin Fuente) solo se acepta
+  si `type` es exactamente `income`; con otros tipos responde `400`, y una Fuente
+  ajena o inexistente, `404`. Las Fuentes archivadas filtran.
 - Respuesta: `{results, total, page, page_size, next_page}`. Cada elemento tiene
   siempre `type`, `id`, `date`, `amount` (cadena decimal exacta; el efectivo de
   una compra, venta o Dividendo, antes de la comisión), `account_id` (en una
   Transferencia, la Cuenta de origen), `destination_account_id`, `category_id`
-  (solo Gasto), `description`, `asset`, `units`, `unit_price` y `commission`
+  (solo Gasto), `income_source_id` (solo Ingreso), `description`, `asset`, `units`, `unit_price` y `commission`
   (solo operaciones de inversión); lo que un tipo no tiene es `null` y la
   descripción vacía es `""`. El desempate de un mismo día es el tipo en orden
   alfabético y luego el ID descendente. Cada tipo sale de su fuente del libro,
@@ -446,7 +485,8 @@ los Saldos iniciales y el Rendimiento mensual está en el
   IDs de Categorías y Activos se obtienen desde la aplicación en esta versión.
 - Escritura con `movements:create`: `POST /api/v1/movements` con unión tipada
   por `type`. Campos comunes: `type`, `date`, `description` opcional;
-  Ingreso: `account_id, amount`; Gasto añade `category_id`;
+  Ingreso: `account_id, amount` e `income_source_id` opcional; Gasto: `account_id,
+  amount, category_id`;
   Transferencia: `source_account_id, destination_account_id, amount`;
   compra/venta: `account_id, asset_id, units, unit_price` y `commission` opcional;
   Dividendo: `account_id, asset_id, amount`. Decimales como cadenas.
@@ -604,6 +644,7 @@ los Saldos iniciales y el Rendimiento mensual está en el
 | Proyección de $1,000 al 12% nominal anual, un mes y aporte final de $100 | Saldo proyectado $1,110; interés $10; sin modificar la Cuenta |
 | Se reemplaza una Cuenta propia por un identificador ajeno en una Transferencia | `404`; ninguno de los dos Saldos cambia |
 | Seis inicios de sesión fallidos seguidos con el mismo correo | El sexto devuelve `429` con `Retry-After`, con la misma respuesta para un correo inexistente |
+| Ingresos del mes: $1,000 con Fuente Salario, $50 con Intereses y $20 sin Fuente | Salario $1,000; Intereses $50; Sin fuente $20; total $1,070, igual al Ingreso del Panel; el Disponible no cambia al reasignar la Fuente |
 | Se pide un listado con tamaño de página 500 | `400`; con tamaño omitido devuelve 50 elementos y el total |
 
 Estas pruebas se escriben en los tickets que implementan cada comportamiento,

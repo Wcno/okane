@@ -22,6 +22,7 @@ labels for the public interface.
 | Saldo inicial | OpeningBalance |
 | Movimiento | Movement |
 | Ingreso | Income |
+| Fuente de ingreso | IncomeSource |
 | Gasto | Expense |
 | Movimiento con Cuenta | record |
 | Transferencia | Transfer |

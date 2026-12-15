@@ -1,6 +1,6 @@
 # Matrices de casos de uso, navegación y trazabilidad
 
-Este documento extiende las matrices de la Asignación 5 (Generalidades del Proyecto Final). Los 28 casos de uso entregados se conservan sin cambios de nombre, ruta ni endpoint, y se agregan 30 casos nuevos, para un total de 58. Esta revisión añade diez casos a los 48 anteriores.
+Este documento extiende las matrices de la Asignación 5 (Generalidades del Proyecto Final). Los 28 casos de uso entregados se conservan sin cambios de nombre, ruta ni endpoint, y se agregan 34 casos nuevos, para un total de 62. La revisión aprobada añadió diez casos a los 48 anteriores; la ampliación de Fuentes de ingreso, pendiente de revisión del equipo ([#88](https://github.com/Wcno/okane/issues/88)), añade cuatro.
 
 Los términos en mayúscula inicial (Cuenta, Gasto, Presupuesto, Aporte) están definidos en [GLOSSARY.md](../GLOSSARY.md). Las decisiones de arquitectura están en [docs/adr/](adr/).
 
@@ -26,6 +26,7 @@ de producto: una dependencia imprescindible puede adelantarse de nivel.
 | Gestión de presupuestos | 4 | | | 4 |
 | Gestión de gastos | 4 | | | 4 |
 | Gestión de ingresos | | 4 | | 4 |
+| Gestión de fuentes de ingreso | | | 4 | 4 |
 | Gestión de transferencias | | 4 | | 4 |
 | Pagos recurrentes | | 6 | | 6 |
 | Panel | | 1 | | 1 |
@@ -34,7 +35,7 @@ de producto: una dependencia imprescindible puede adelantarse de nivel.
 | Vista de Movimientos | | 1 | | 1 |
 | Configuración | | 1 | | 1 |
 | API pública y tokens | | 5 | | 5 |
-| **Total** | **28** | **24** | **6** | **58** |
+| **Total** | **28** | **24** | **10** | **62** |
 
 El único actor de todos los casos es el Usuario; sus scripts actúan con su token y sus permisos. Los diez casos nuevos se cuentan una sola vez aunque un caso exponga varios endpoints.
 
@@ -97,6 +98,15 @@ El único actor de todos los casos es el Usuario; sus scripts actúan con su tok
 | Registrar ingreso | `/incomes/create` | N2 |
 | Editar ingreso | `/incomes/:id/edit` | N2 |
 | Eliminar ingreso | `/incomes/:id/delete` | N2 |
+
+### Gestión de fuentes de ingreso
+
+| Caso de uso | Pantalla / Ruta | Origen |
+|---|---|---|
+| Consultar fuentes de ingreso | `/income-sources` | N3 |
+| Crear fuente de ingreso | `/income-sources/create` | N3 |
+| Editar fuente de ingreso | `/income-sources/:id/edit` | N3 |
+| Archivar fuente de ingreso | `/income-sources/:id/archive` | N3 |
 
 ### Gestión de transferencias
 
@@ -174,7 +184,7 @@ usan el mismo comparador con la selección correspondiente.
 |---|---|---|---|
 | WebApp | `webapp` | React + Django | Interfaz web, autenticación, gestión de usuarios y reenvío de las llamadas `/api/*` |
 | BD WebApp | `webapp-db` | PostgreSQL | Almacenamiento de usuarios, credenciales, sesiones, tokens y preferencias visuales |
-| API Service | `api-service` | Django REST | Procesamiento de cuentas, categorías, presupuestos, movimientos, pagos recurrentes, proyecciones e inversiones |
+| API Service | `api-service` | Django REST | Procesamiento de cuentas, categorías, fuentes de ingreso, presupuestos, movimientos, pagos recurrentes, proyecciones e inversiones |
 | BD API | `api-db` | PostgreSQL | Almacenamiento de información financiera y transacciones |
 
 El navegador y los clientes externos solo se comunican con `webapp`, que autentica la sesión o el token de `/api/v1` y reenvía las llamadas financieras a `api-service` por la red interna ([ADR 0001](adr/0001-webapp-como-unico-punto-de-entrada.md)). La columna "Docker" indica, igual que en la Asignación 5, qué contenedores procesan y almacenan el caso de uso.
@@ -241,6 +251,16 @@ Es una de las rutas de autenticación exceptuadas del requisito de sesión.
 | Registrar ingreso | Sí | `POST /api/incomes` | `incomes` | api-service, api-db | N2 |
 | Editar ingreso | Sí | `PUT /api/incomes/{id}` | `incomes` | api-service, api-db | N2 |
 | Eliminar ingreso | Sí | `DELETE /api/incomes/{id}` | `incomes` | api-service, api-db | N2 |
+
+### Gestión de fuentes de ingreso
+
+| Caso de uso | WebApp | API | BD | Docker | Origen |
+|---|---|---|---|---|---|
+| Consultar fuentes de ingreso (con lo recibido en el mes) | Sí | `GET /api/income-sources`, `GET /api/income-sources/{id}` | `income_sources`, `incomes` | api-service, api-db | N3 |
+| Crear fuente de ingreso | Sí | `POST /api/income-sources` | `income_sources` | api-service, api-db | N3 |
+| Editar fuente de ingreso | Sí | `PUT /api/income-sources/{id}` | `income_sources` | api-service, api-db | N3 |
+| Archivar fuente de ingreso | Sí | `POST /api/income-sources/{id}/archive` | `income_sources` | api-service, api-db | N3 |
+| Eliminar fuente de ingreso (archiva si tiene Ingresos) | Sí | `DELETE /api/income-sources/{id}` | `income_sources` | api-service, api-db | N3 |
 
 ### Gestión de transferencias
 
@@ -326,12 +346,15 @@ tipados, permisos y respuestas se detallan en [contratos.md](contratos.md).
 | `assets` | api-db | Activos registrados, con su símbolo y tipo | N2 |
 | `asset_prices` | api-db | Precios de referencia por Activo y fecha | N2 |
 | `categories` | api-db | Categorías de cada Usuario | N3 |
+| `income_sources` | api-db | Fuentes de ingreso de cada Usuario | N3 |
 | `recurring_payment_occurrences` | api-db | Reserva única por regla y mes, datos originales, estado, fechas de resolución y vínculo al Gasto confirmado | Apoyo N2 |
 | `budget_months` | api-db | Inicialización mensual por Usuario, incluso cuando el mes termina sin Presupuestos | Apoyo N3 |
 
 No existen tablas de saldos ni de posiciones: ambos se calculan a partir de lo registrado ([ADR 0002](adr/0002-el-saldo-se-deriva-de-los-movimientos.md)). Por eso varios casos originales leen más tablas que la que lista su fila; la columna "BD" conserva la tabla principal, como en la Asignación 5.
 
 Cada Usuario tiene sus propias Categorías en `categories`: parte de una copia del catálogo inicial de ocho (Vivienda, Alimentación, Transporte, Servicios, Salud, Entretenimiento, Educación y Otros) y puede renombrar, archivar o eliminar cualquiera de ellas, además de crear las suyas. Las Categorías se identifican por un `id` propio de cada Usuario, nunca por un número compartido. Eliminar una Categoría sin Gastos, Presupuestos ni Pagos recurrentes la borra; si tiene registros, se archiva y conserva su historial.
+
+Del mismo modo, cada Usuario tiene sus propias Fuentes de ingreso en `income_sources`, a partir del catálogo inicial de cuatro (Salario, Trabajo independiente, Intereses y Otros ingresos). Un Ingreso puede no tener Fuente. Eliminar una Fuente sin Ingresos la borra; si tiene Ingresos, se archiva.
 
 Los Precios de referencia manuales son propios de cada Usuario; la identidad
 de un Activo distingue proveedor y mercado además del símbolo. Las Cuentas
