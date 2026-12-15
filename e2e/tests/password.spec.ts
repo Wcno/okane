@@ -147,7 +147,11 @@ for (const colorScheme of ['light', 'dark'] as const) {
 
       await page.keyboard.press('Tab')
       await expectVisibleFocus(page.getByRole('link', { name: 'Okane, ir al Panel' }))
-      for (const control of [page.getByLabel('Contraseña nueva'), page.getByRole('button', { name: 'Guardar contraseña' })]) {
+      for (const control of [
+        page.getByLabel('Contraseña nueva'),
+        page.getByRole('button', { name: 'Mostrar contraseña' }),
+        page.getByRole('button', { name: 'Guardar contraseña' }),
+      ]) {
         await page.keyboard.press('Tab')
         await expectVisibleFocus(control)
       }

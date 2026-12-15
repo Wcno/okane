@@ -1,17 +1,56 @@
-import { Wallet } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 import type { ReactNode } from 'react'
+import { Link } from 'react-router-dom'
 import { AccountsCard } from '../components/dashboard/AccountsCard'
 import { AvailableCard } from '../components/dashboard/AvailableCard'
 import { BudgetRemainingCard } from '../components/dashboard/BudgetRemainingCard'
 import { NetWorthCard } from '../components/dashboard/NetWorthCard'
 import { UpcomingPaymentsCard } from '../components/dashboard/UpcomingPaymentsCard'
-import { EmptyState, Pending, ScreenHeader } from '../components/screen/Screen'
+import { Pending, ScreenHeader } from '../components/screen/Screen'
 import type { Dashboard as DashboardFigures } from '../dashboard/api'
 import { daysLeftText } from '../dashboard/presentation'
 import { useDashboard } from '../dashboard/useDashboard'
 import { monthName } from '../lib/months'
+import bay from '../panama-bay.webp'
 import { INITIAL_PREFERENCES, type DashboardSection } from '../preferences/api'
 import { usePreferences } from '../preferences/usePreferences'
+
+function FirstAccount() {
+  return (
+    <section
+      data-first-account=""
+      className="grid overflow-hidden rounded-card border border-line bg-surface shadow-card sm:grid-cols-[3fr_2fr]"
+    >
+      <div className="p-6 lg:p-10">
+        <h2 className="max-w-[24ch] text-[1.65rem] font-semibold leading-tight tracking-[-0.025em] lg:text-[2rem]">
+          Empieza creando tu primera Cuenta
+        </h2>
+        <p className="mt-3 max-w-[46ch] text-ink-2">
+          Elige dónde guardas el dinero que usas a diario, como tu cuenta corriente o tu billetera.
+          Con el Saldo de tus Cuentas de gastos, Okane calcula tu Disponible hasta fin de mes.
+        </p>
+        <Link
+          to="/accounts/create"
+          state={{ fromDashboard: true }}
+          className="mt-6 inline-flex min-h-12 items-center gap-2 rounded-full bg-primary px-5 font-semibold text-on-primary transition-transform hover:-translate-y-px active:scale-[0.98]"
+        >
+          Crear tu primera Cuenta
+          <ArrowRight size={18} aria-hidden="true" />
+        </Link>
+        <p className="mt-3 text-[0.9rem] text-ink-3">
+          Solo necesitas el nombre y el Saldo. No tienes que conectar tu banco.
+        </p>
+      </div>
+      <div className="relative aspect-[2.25] bg-page sm:aspect-auto">
+        <img
+          alt=""
+          src={bay}
+          className="absolute inset-0 size-full object-cover object-[center_87%] saturate-50 dark:invert dark:grayscale dark:opacity-75 sm:object-bottom"
+        />
+      </div>
+    </section>
+  )
+}
 
 function Figures({ dashboard, visible }: { dashboard: DashboardFigures; visible: DashboardSection[] }) {
   const shown = (section: DashboardSection, card: ReactNode) => (visible.includes(section) ? card : null)
@@ -51,12 +90,7 @@ export function Dashboard() {
       ) : preferencesPending ? (
         <Pending state={{ status: 'loading' }} retry={retry} loading="Cargando tu Panel…" />
       ) : state.value.accounts.length === 0 ? (
-        <EmptyState
-          icon={Wallet}
-          title="Empieza creando tu primera Cuenta"
-          text="Tu Disponible sale del Saldo de tus Cuentas de gastos. Crea la que usas a diario, con lo que tiene hoy, y Okane calcula el resto."
-          action={{ to: '/accounts/create', label: 'Crear tu primera Cuenta' }}
-        />
+        <FirstAccount />
       ) : (
         <Figures dashboard={state.value} visible={visible} />
       )}

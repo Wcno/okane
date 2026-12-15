@@ -5,7 +5,7 @@ import { CredentialsForm } from '../components/CredentialsForm'
 export function Register() {
   const location = useLocation()
   return (
-    <AuthLayout title="Crear tu usuario" intro="Con tu correo y una contraseña empiezas a llevar tus finanzas en Okane.">
+    <AuthLayout title="Crear tu usuario" intro="Después podrás añadir tu primera Cuenta y ver cuánto puedes gastar este mes.">
       <CredentialsForm mode="register" />
       <AuthSwitch question="¿Ya tienes usuario?" to="/login" state={location.state}>
         Inicia sesión

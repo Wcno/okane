@@ -1,9 +1,12 @@
 import { useRef, useState, type FormEvent } from 'react'
+import { Link, useLocation } from 'react-router-dom'
 import { submitCredentials } from '../auth/api'
 import { useAuth, useSession } from '../auth/context'
 import { NEW_PASSWORD_HINT, validateCredentials, type CredentialErrors, type CredentialsMode } from '../auth/validation'
+import { useFieldErrors } from '../lib/useFieldErrors'
 import { primaryButtonClassName } from './buttons'
 import { FormAlert } from './FormAlert'
+import { PasswordField } from './PasswordField'
 import { TextField } from './TextField'
 
 const SUBMIT_LABEL: Record<CredentialsMode, { idle: string; busy: string }> = {
@@ -12,6 +15,7 @@ const SUBMIT_LABEL: Record<CredentialsMode, { idle: string; busy: string }> = {
 }
 
 export function CredentialsForm({ mode }: { mode: CredentialsMode }) {
+  const location = useLocation()
   const { adopt } = useAuth()
   const { csrfToken } = useSession()
   const emailField = useRef<HTMLInputElement>(null)
@@ -19,7 +23,7 @@ export function CredentialsForm({ mode }: { mode: CredentialsMode }) {
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [errors, setErrors] = useState<CredentialErrors>({})
+  const { errors, setErrors, clearErrors } = useFieldErrors<keyof CredentialErrors>()
   const [isSubmitting, setIsSubmitting] = useState(false)
 
   const showErrors = (found: CredentialErrors) => {
@@ -54,26 +58,45 @@ export function CredentialsForm({ mode }: { mode: CredentialsMode }) {
         id="email"
         label="Correo"
         type="email"
+        placeholder="tu@ejemplo.com"
         inputMode="email"
         autoComplete={mode === 'login' ? 'username' : 'email'}
         autoCapitalize="none"
         spellCheck={false}
         value={email}
-        onChange={(event) => setEmail(event.target.value)}
+        onChange={(event) => {
+          setEmail(event.target.value)
+          clearErrors('email', 'form')
+        }}
         errors={errors.email}
       />
 
-      <TextField
-        ref={passwordField}
-        id="password"
-        label="Contraseña"
-        type="password"
-        autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
-        value={password}
-        onChange={(event) => setPassword(event.target.value)}
-        hint={mode === 'register' ? NEW_PASSWORD_HINT : undefined}
-        errors={errors.password}
-      />
+      <div>
+        <PasswordField
+          ref={passwordField}
+          id="password"
+          label="Contraseña"
+          autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+          value={password}
+          onChange={(event) => {
+            setPassword(event.target.value)
+            clearErrors('password', 'form')
+          }}
+          hint={mode === 'register' && !errors.password ? NEW_PASSWORD_HINT : undefined}
+          errors={errors.password}
+        />
+        {mode === 'login' && (
+          <div className="mt-2 text-right">
+            <Link
+              to="/forgot-password"
+              state={location.state}
+              className="inline-block py-1 text-[0.95rem] font-medium text-ink underline decoration-line-strong hover:decoration-ink"
+            >
+              ¿Olvidaste tu contraseña?
+            </Link>
+          </div>
+        )}
+      </div>
 
       <button type="submit" disabled={isSubmitting} className={primaryButtonClassName}>
         {isSubmitting ? SUBMIT_LABEL[mode].busy : SUBMIT_LABEL[mode].idle}
