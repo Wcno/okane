@@ -2,6 +2,8 @@ from django.db import models
 from django.db.models import Q
 from django.db.models.functions import Lower
 
+from categories.icons import DEFAULT_ICON
+
 NAME_MAX_LENGTH = 40
 
 
@@ -18,10 +20,11 @@ class InitialCatalogCopy(models.Model):
 class Category(models.Model):
     """What an Expense or Budget is about (GLOSSARY.md, Categoría).
 
-    Every User owns their Categories, the initial eight included: each User
+    Every User owns their Categories, the initial ones included: each User
     gets a copy the first time api-service needs their Categories
-    (`categories.provisioning`). The copies carry a `key` that fixes their icon
-    and hue in the interface; Categories the User creates have none. Ids are
+    (`categories.provisioning`). The copies carry a `key` that fixes their hue
+    in the interface; Categories the User creates have none. Every Category
+    wears an icon of `categories.icons`, which the User may change. Ids are
     per Category, never shared between Users.
     """
 
@@ -30,6 +33,8 @@ class Category(models.Model):
     name = models.CharField(max_length=NAME_MAX_LENGTH)
     # Which of the initial Categories this is a copy of; null for the User's own.
     key = models.CharField(max_length=20, null=True, blank=True)
+    # A slug of `categories.icons.ICONS`; the serializer checks it, so the list can grow freely.
+    icon = models.CharField(max_length=30, default=DEFAULT_ICON)
     # An archived Category is never offered for new records; its history stays.
     archived_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)

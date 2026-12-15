@@ -1,10 +1,12 @@
 import { useSyncExternalStore } from 'react'
-import { iconOf, toneOf } from './appearance'
+import { toneOf } from './appearance'
+import { DEFAULT_ICON, iconBySlug } from './icons'
 import { listCategories, type Category } from './api'
 
 /** A Category with what is needed to draw it. */
-export interface CategoryView extends Category {
-  icon: ReturnType<typeof iconOf>
+export interface CategoryView extends Omit<Category, 'icon'> {
+  /** The drawing of the Category's icon slug. */
+  icon: ReturnType<typeof iconBySlug>
   /** CSS variable of its hue; it follows the Category's identity, not its place in a list. */
   tone: string
 }
@@ -35,11 +37,11 @@ export const useCatalog = (): Category[] =>
 
 const view = (category: Category): CategoryView => ({
   ...category,
-  icon: iconOf(category.key),
+  icon: iconBySlug(category.icon),
   tone: toneOf(category.key),
 })
 
-const UNKNOWN: Category = { id: 0, name: 'Sin Categoría', key: null, hasRecords: false, archivedAt: null }
+const UNKNOWN: Category = { id: 0, name: 'Sin Categoría', key: null, icon: DEFAULT_ICON, hasRecords: false, archivedAt: null }
 
 export const findCategory = (id: number | null): Category | undefined =>
   catalog.find((category) => category.id === id)

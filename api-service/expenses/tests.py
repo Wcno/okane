@@ -247,13 +247,15 @@ class ExpenseValidationTests(ExpenseApiTestCase):
             with self.subTest(category=category):
                 self.assert_rejected(self.register(account, category_id=category), "category_id")
 
-    def test_accepts_each_of_the_eight_categories(self):
+    def test_accepts_each_of_the_initial_categories(self):
         account = self.account()
+        initial = self.initial_ids()
 
-        for category in self.initial_ids():
-            self.registered(account, category_id=category)
+        for category in initial:
+            self.registered(account, category_id=category, amount="10.00")
 
-        self.assertEqual(self.balance(account), "900.00")
+        self.assertEqual(len(initial), 16)
+        self.assertEqual(self.balance(account), "840.00")
 
     def test_rejects_a_date_in_the_future(self):
         account = self.account()

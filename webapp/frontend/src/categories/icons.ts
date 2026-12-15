@@ -1,0 +1,125 @@
+import {
+  Baby,
+  Bike,
+  BookOpen,
+  Briefcase,
+  Bus,
+  CarFront,
+  Clapperboard,
+  Coffee,
+  CreditCard,
+  Droplet,
+  Dumbbell,
+  Flame,
+  Fuel,
+  Gamepad2,
+  Gift,
+  GraduationCap,
+  Heart,
+  HeartPulse,
+  Hotel,
+  House,
+  Landmark,
+  Laptop,
+  Music,
+  Package,
+  PawPrint,
+  PiggyBank,
+  Pill,
+  Pizza,
+  Plane,
+  Receipt,
+  Scissors,
+  Shapes,
+  ShieldCheck,
+  Shirt,
+  ShoppingBag,
+  ShoppingCart,
+  Smartphone,
+  Sofa,
+  Sparkles,
+  Stethoscope,
+  Tag,
+  Ticket,
+  TreePalm,
+  Tv,
+  Users,
+  Utensils,
+  Wifi,
+  Wine,
+  Wrench,
+  Zap,
+  type LucideIcon,
+} from 'lucide-react'
+
+/** One icon a Category may wear: the slug api-service stores and the Spanish name a screen reader says. */
+export interface CategoryIcon {
+  slug: string
+  icon: LucideIcon
+  label: string
+}
+
+/**
+ * Every icon offered for a Category, in the order of the picker. api-service accepts exactly
+ * these slugs (`categories/icons.py`); a new icon goes in both lists in the same change.
+ */
+export const CATEGORY_ICONS: CategoryIcon[] = [
+  { slug: 'house', icon: House, label: 'Casa' },
+  { slug: 'utensils', icon: Utensils, label: 'Cubiertos' },
+  { slug: 'car', icon: CarFront, label: 'Auto' },
+  { slug: 'zap', icon: Zap, label: 'Electricidad' },
+  { slug: 'heart-pulse', icon: HeartPulse, label: 'Salud' },
+  { slug: 'clapperboard', icon: Clapperboard, label: 'Cine' },
+  { slug: 'graduation-cap', icon: GraduationCap, label: 'Estudios' },
+  { slug: 'shapes', icon: Shapes, label: 'Figuras' },
+  { slug: 'tag', icon: Tag, label: 'Etiqueta' },
+  { slug: 'shopping-bag', icon: ShoppingBag, label: 'Bolsa de compras' },
+  { slug: 'shopping-cart', icon: ShoppingCart, label: 'Carrito de supermercado' },
+  { slug: 'shirt', icon: Shirt, label: 'Ropa' },
+  { slug: 'paw-print', icon: PawPrint, label: 'Huella de mascota' },
+  { slug: 'plane', icon: Plane, label: 'Avión' },
+  { slug: 'sparkles', icon: Sparkles, label: 'Cuidado personal' },
+  { slug: 'tv', icon: Tv, label: 'Televisor' },
+  { slug: 'gift', icon: Gift, label: 'Regalo' },
+  { slug: 'shield-check', icon: ShieldCheck, label: 'Escudo' },
+  { slug: 'coffee', icon: Coffee, label: 'Café' },
+  { slug: 'pizza', icon: Pizza, label: 'Pizza' },
+  { slug: 'wine', icon: Wine, label: 'Copa de vino' },
+  { slug: 'dumbbell', icon: Dumbbell, label: 'Gimnasio' },
+  { slug: 'baby', icon: Baby, label: 'Bebé' },
+  { slug: 'fuel', icon: Fuel, label: 'Combustible' },
+  { slug: 'bus', icon: Bus, label: 'Autobús' },
+  { slug: 'bike', icon: Bike, label: 'Bicicleta' },
+  { slug: 'smartphone', icon: Smartphone, label: 'Teléfono' },
+  { slug: 'wifi', icon: Wifi, label: 'Internet' },
+  { slug: 'laptop', icon: Laptop, label: 'Computadora' },
+  { slug: 'gamepad', icon: Gamepad2, label: 'Videojuegos' },
+  { slug: 'music', icon: Music, label: 'Música' },
+  { slug: 'book', icon: BookOpen, label: 'Libro' },
+  { slug: 'pill', icon: Pill, label: 'Medicinas' },
+  { slug: 'stethoscope', icon: Stethoscope, label: 'Médico' },
+  { slug: 'scissors', icon: Scissors, label: 'Tijeras' },
+  { slug: 'wrench', icon: Wrench, label: 'Reparaciones' },
+  { slug: 'sofa', icon: Sofa, label: 'Muebles' },
+  { slug: 'landmark', icon: Landmark, label: 'Banco' },
+  { slug: 'credit-card', icon: CreditCard, label: 'Tarjeta' },
+  { slug: 'piggy-bank', icon: PiggyBank, label: 'Alcancía' },
+  { slug: 'briefcase', icon: Briefcase, label: 'Trabajo' },
+  { slug: 'users', icon: Users, label: 'Familia' },
+  { slug: 'heart', icon: Heart, label: 'Corazón' },
+  { slug: 'palm-tree', icon: TreePalm, label: 'Vacaciones' },
+  { slug: 'ticket', icon: Ticket, label: 'Boleto' },
+  { slug: 'droplet', icon: Droplet, label: 'Agua' },
+  { slug: 'flame', icon: Flame, label: 'Gas' },
+  { slug: 'package', icon: Package, label: 'Paquete' },
+  { slug: 'receipt', icon: Receipt, label: 'Recibo' },
+  { slug: 'hotel', icon: Hotel, label: 'Hotel' },
+]
+
+/** The icon a new Category wears until the User picks another. */
+export const DEFAULT_ICON = 'tag'
+
+const bySlug = new Map(CATEGORY_ICONS.map((option) => [option.slug, option.icon]))
+
+/** The icon of a slug; one this version does not know wears the generic tag instead of breaking the screen. */
+export const iconBySlug = (slug: string | null | undefined): LucideIcon => (slug ? bySlug.get(slug) : undefined) ?? Tag

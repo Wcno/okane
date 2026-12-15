@@ -15,7 +15,23 @@ async function csrfToken(request: APIRequestContext) {
 }
 
 /** The initial Categories every User starts with, by the key api-service gives their copy. */
-export type InitialCategory = 'housing' | 'food' | 'transport' | 'utilities' | 'health' | 'entertainment' | 'education' | 'other'
+export type InitialCategory =
+  | 'housing'
+  | 'food'
+  | 'transport'
+  | 'utilities'
+  | 'health'
+  | 'entertainment'
+  | 'education'
+  | 'other'
+  | 'shopping'
+  | 'clothing'
+  | 'pets'
+  | 'travel'
+  | 'beauty'
+  | 'subscriptions'
+  | 'gifts'
+  | 'insurance'
 
 /** The id of one of the User's initial Categories; ids are per User, so they are looked up. */
 export async function categoryIdOf(request: APIRequestContext, key: InitialCategory) {

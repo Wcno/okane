@@ -153,7 +153,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme })
     await signUp(page.request)
     const previous = shiftMonth(thisMonth(), -1)
-    const archived = await createCategory(page.request, 'Suscripciones')
+    const archived = await createCategory(page.request, 'Revistas')
     await createBudget(page.request, { month: previous, category: 'utilities', amount: '80.50' })
     await createBudget(page.request, { month: previous, category: 'food', amount: '300.00' })
     await createBudget(page.request, { month: previous, category_id: archived.id, amount: '15.00' })
@@ -162,7 +162,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await page.goto('/budgets')
     await expect(budgetRow(page, 'Servicios')).toContainText('$80.50')
     await expect(budgetRow(page, 'Alimentación')).toContainText('$300.00')
-    await expect(page.getByText('Suscripciones')).toBeHidden()
+    await expect(page.getByText('Revistas')).toBeHidden()
     await expectScreenQuality(page, `budgets-copied-${colorScheme}`)
 
     // Deleting every copied Budget leaves the month empty on the next visit.

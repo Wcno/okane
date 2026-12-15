@@ -213,6 +213,7 @@ Los bordes son siempre de 1px. No hay bordes laterales gruesos ni franjas de col
 
 - **Ficha de Categoría:** cuadrado de 40px (36px en el formulario) con esquinas de 12px; fondo del tono de la Categoría al 15% y el icono en el tono pleno. Siempre junto al nombre.
 - **Opción de Categoría (formulario):** ficha más nombre en fila, en rejilla de dos columnas. Sin elegir: borde de línea. Elegida: borde tinta y fondo de superficie hundida, nombre en peso 600.
+- **Selector de icono (formulario de Categoría):** rejilla de casillas cuadradas de al menos 44px con esquinas de 12px y el icono en tinta, sin tono. Sin elegir: borde de línea e icono en tinta secundaria. Elegida: borde tinta y fondo de superficie hundida. La ficha de la Categoría, junto al nombre, muestra el icono elegido en su tono.
 - **Control segmentado:** píldora de superficie hundida con 2px de relleno; la opción activa es una píldora de superficie con sombra de tarjeta.
 
 ### Cards / Containers

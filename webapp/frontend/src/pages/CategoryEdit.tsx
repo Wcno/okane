@@ -1,5 +1,6 @@
 import { useSignedInUser } from '../auth/context'
 import { renameCategory, type Category } from '../categories/api'
+import { toneOf } from '../categories/appearance'
 import { categoriesBack } from '../categories/presentation'
 import { useAfterCategoryChange } from '../categories/useAfterCategoryChange'
 import { CategoryEditor } from '../components/categories/CategoryEditor'
@@ -16,10 +17,11 @@ function EditForm({ category }: { category: Category }) {
       <ScreenHeader
         title="Editar Categoría"
         back={categoriesBack}
-        intro="El nuevo nombre se ve también en tus Gastos y Presupuestos pasados."
+        intro="El nombre y el icono nuevos se ven también en tus Gastos y Presupuestos pasados."
       />
       <CategoryEditor
-        initial={{ name: category.name }}
+        initial={{ name: category.name, icon: category.icon }}
+        tone={toneOf(category.key)}
         save={(input) => renameCategory(category.id, input, csrfToken)}
         onSaved={(saved) => afterChange('renamed', saved)}
         submitLabel="Guardar cambios"
@@ -33,7 +35,7 @@ function EditForm({ category }: { category: Category }) {
   )
 }
 
-/** Renames one of the User's Categories, initial ones included. */
+/** Renames one of the User's Categories, initial ones included, or changes its icon. */
 export function CategoryEdit() {
   return (
     <OneCategoryScreen title="Editar Categoría">

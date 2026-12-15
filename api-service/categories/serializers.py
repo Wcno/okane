@@ -1,12 +1,14 @@
 from rest_framework import serializers
 
 from accounts.serializers import messages
+from categories.icons import ICONS
 from categories.models import NAME_MAX_LENGTH, Category
 from categories.rules import owned_by
 
 NAME_INVALID = "Escribe el nombre de la Categoría."
 NAME_TOO_LONG = f"El nombre puede tener hasta {NAME_MAX_LENGTH} caracteres."
 NAME_TAKEN = "Ya tienes una Categoría con ese nombre. Elige otro."
+ICON_INVALID = "Elige uno de los iconos de la lista."
 
 
 class StrictTextField(serializers.CharField):
@@ -19,7 +21,11 @@ class StrictTextField(serializers.CharField):
 
 
 class CategorySerializer(serializers.Serializer):
-    """Validates a Category's name; `context["user_id"]` is the User webapp authenticated."""
+    """Validates a Category's name and icon; `context["user_id"]` is the User webapp authenticated.
+
+    The icon is optional: a new Category without one wears the generic tag, and
+    an edit without one keeps the icon the Category had.
+    """
 
     name = StrictTextField(
         max_length=NAME_MAX_LENGTH,
@@ -27,6 +33,11 @@ class CategorySerializer(serializers.Serializer):
             **messages(NAME_INVALID, "required", "null", "invalid", "blank"),
             "max_length": NAME_TOO_LONG,
         },
+    )
+    icon = serializers.ChoiceField(
+        choices=ICONS,
+        required=False,
+        error_messages=messages(ICON_INVALID, "invalid_choice", "null", "invalid"),
     )
 
     def validate_name(self, value):
@@ -47,6 +58,7 @@ class CategorySerializer(serializers.Serializer):
 
     def update(self, instance, validated_data):
         instance.name = validated_data["name"]
+        instance.icon = validated_data.get("icon", instance.icon)
         instance.save()
         return instance
 
@@ -57,6 +69,7 @@ def represent(category):
         "id": category.id,
         "name": category.name,
         "key": category.key,
+        "icon": category.icon,
         "has_records": category.has_records,
         "archived_at": category.archived_at.isoformat() if category.archived_at else None,
     }

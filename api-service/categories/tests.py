@@ -13,13 +13,56 @@ INITIAL_NAMES = [
     "Entretenimiento",
     "Educación",
     "Otros",
+    "Compras",
+    "Ropa",
+    "Mascotas",
+    "Viajes",
+    "Belleza",
+    "Suscripciones",
+    "Regalos",
+    "Seguros",
 ]
-INITIAL_KEYS = ["housing", "food", "transport", "utilities", "health", "entertainment", "education", "other"]
+INITIAL_KEYS = [
+    "housing",
+    "food",
+    "transport",
+    "utilities",
+    "health",
+    "entertainment",
+    "education",
+    "other",
+    "shopping",
+    "clothing",
+    "pets",
+    "travel",
+    "beauty",
+    "subscriptions",
+    "gifts",
+    "insurance",
+]
+INITIAL_ICONS = [
+    "house",
+    "utensils",
+    "car",
+    "zap",
+    "heart-pulse",
+    "clapperboard",
+    "graduation-cap",
+    "shapes",
+    "shopping-bag",
+    "shirt",
+    "paw-print",
+    "plane",
+    "sparkles",
+    "tv",
+    "gift",
+    "shield-check",
+]
 
 
 class CategoryApiTestCase(BudgetApiTestCase):
-    def create_category(self, user=1, name="Mascotas"):
-        return self.call("POST", CATEGORIES, {"name": name}, user=user)
+    def create_category(self, user=1, name="Gimnasio", **fields):
+        return self.call("POST", CATEGORIES, {"name": name, **fields}, user=user)
 
     def category(self, user=1, **fields):
         response = self.create_category(user=user, **fields)
@@ -47,6 +90,7 @@ class InitialCatalogTests(CategoryApiTestCase):
 
         self.assertEqual([item["name"] for item in listed], INITIAL_NAMES)
         self.assertEqual([item["key"] for item in listed], INITIAL_KEYS)
+        self.assertEqual([item["icon"] for item in listed], INITIAL_ICONS)
         self.assertTrue(all(item["archived_at"] is None for item in listed))
         self.assertTrue(all(not item["has_records"] for item in listed))
 
@@ -56,7 +100,7 @@ class InitialCatalogTests(CategoryApiTestCase):
         other = self.listed(user=2)
 
         self.assertEqual(first, again)
-        self.assertEqual(Category.objects.filter(user_id=1).count(), 8)
+        self.assertEqual(Category.objects.filter(user_id=1).count(), len(INITIAL_NAMES))
         self.assertFalse({item["id"] for item in first} & {item["id"] for item in other})
 
     def test_a_user_who_removed_every_category_does_not_get_the_catalog_back(self):
@@ -85,6 +129,14 @@ class InitialCatalogTests(CategoryApiTestCase):
         self.assertEqual(archived.status_code, 200, archived.content)
         self.assertIsNotNone(archived.json()["archived_at"])
 
+    def test_an_initial_category_can_change_its_icon_and_keeps_its_key(self):
+        pets = self.initial("pets")
+
+        changed = self.call("PUT", f"{CATEGORIES}/{pets['id']}", {"name": "Mascotas", "icon": "heart"})
+
+        self.assertEqual(changed.status_code, 200, changed.content)
+        self.assertEqual((changed.json()["key"], changed.json()["icon"]), ("pets", "heart"))
+
 
 class OwnCategoryTests(CategoryApiTestCase):
     def test_creates_renames_and_reads_a_category(self):
@@ -93,23 +145,46 @@ class OwnCategoryTests(CategoryApiTestCase):
             created,
             {
                 "id": created["id"],
-                "name": "Mascotas",
+                "name": "Gimnasio",
                 "key": None,
+                "icon": "tag",
                 "has_records": False,
                 "archived_at": None,
             },
         )
 
-        renamed = self.call("PUT", f"{CATEGORIES}/{created['id']}", {"name": "  Mis   mascotas "})
+        renamed = self.call("PUT", f"{CATEGORIES}/{created['id']}", {"name": "  Mi   gimnasio "})
         read = self.call("GET", f"{CATEGORIES}/{created['id']}")
 
         self.assertEqual(renamed.status_code, 200, renamed.content)
-        self.assertEqual(read.json()["name"], "Mis mascotas")
+        self.assertEqual(read.json()["name"], "Mi gimnasio")
+        self.assertEqual(read.json()["icon"], "tag")
+
+    def test_creates_a_category_with_an_icon_and_changes_it(self):
+        created = self.category(icon="dumbbell")
+        url = f"{CATEGORIES}/{created['id']}"
+
+        changed = self.call("PUT", url, {"name": "Gimnasio", "icon": "bike"})
+        renamed = self.call("PUT", url, {"name": "Deporte"})
+
+        self.assertEqual(created["icon"], "dumbbell")
+        self.assertEqual(changed.json()["icon"], "bike")
+        # An edit that does not name an icon keeps the one the Category had.
+        self.assertEqual((renamed.json()["name"], renamed.json()["icon"]), ("Deporte", "bike"))
+
+    def test_rejects_an_icon_outside_the_list(self):
+        for icon in ("", None, 5, "rocket", "House"):
+            with self.subTest(icon=icon):
+                response = self.create_category(icon=icon)
+                self.assert_rejected(response, "icon")
+                self.assertEqual(
+                    response.json()["errors"]["icon"], ["Elige uno de los iconos de la lista."]
+                )
 
     def test_rejects_an_invalid_or_taken_name(self):
         self.category()
 
-        for name in ("", "   ", None, 5, "x" * 41, "mascotas", "vivienda"):
+        for name in ("", "   ", None, 5, "x" * 41, "gimnasio", "vivienda", "mascotas"):
             with self.subTest(name=name):
                 self.assert_rejected(self.create_category(name=name), "name")
 
