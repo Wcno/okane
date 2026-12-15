@@ -193,6 +193,35 @@
     mix-blend-mode: screen;
     opacity: 0.8;
   }
+
+  /* Keep the dark entry screens in charcoal and ivory, independent of the dashboard. */
+  .auth-layout {
+    --page: #101012;
+    --surface: #1a1a1d;
+    --surface-2: #232327;
+    --ink: #f1f0ec;
+    --ink-2: #c1c0b8;
+    --ink-3: #b4b8c2;
+    --line: #2a2a2e;
+    --line-strong: #454853;
+    --primary: var(--ink);
+    --on-primary: #131316;
+    --logo-accent: var(--on-primary);
+    --selected: var(--surface-2);
+  }
+
+  .auth-layout input {
+    background-color: #2c3443;
+  }
+
+  .auth-layout .bay {
+    background: var(--page);
+  }
+
+  .auth-layout .bay img {
+    mix-blend-mode: normal;
+    opacity: 0.75;
+  }
 }
 
 /* Expense entry uses a bottom sheet on mobile and a dialog fixed near the top on larger screens, so it never re-centres as it grows. */
