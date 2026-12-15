@@ -97,3 +97,55 @@ class PerUserCategoriesMigrationTests(TransactionTestCase):
 
         self.assertEqual(new.get_model("categories", "Category").objects.count(), 0)
         self.assertEqual(new.get_model("categories", "InitialCatalogCopy").objects.count(), 0)
+
+
+FIRST_EIGHT = [
+    ("housing", "Vivienda"),
+    ("food", "Alimentación"),
+    ("transport", "Transporte"),
+    ("utilities", "Servicios"),
+    ("health", "Salud"),
+    ("entertainment", "Entretenimiento"),
+    ("education", "Educación"),
+    ("other", "Otros"),
+]
+
+
+@tag("database")
+class IconsAndAddedCategoriesMigrationTests(TransactionTestCase):
+    """Users who already had their copy get icons on it and the Categories added later."""
+
+    def tearDown(self):
+        migrate(MigrationExecutor(connection).loader.graph.leaf_nodes())
+        super().tearDown()
+
+    def test_existing_users_get_icons_and_the_added_categories_without_twins(self):
+        old = migrate(AFTER)
+        Category = old.get_model("categories", "Category")
+        for user_id in (1, 2):
+            old.get_model("categories", "InitialCatalogCopy").objects.create(user_id=user_id)
+            for key, name in FIRST_EIGHT:
+                Category.objects.create(user_id=user_id, key=key, name=name)
+        # User 2 already made their own "Mascotas" and archived an old "Viajes".
+        Category.objects.create(user_id=2, name="mascotas")
+        Category.objects.create(user_id=2, name="Viajes", archived_at=datetime.datetime.now(datetime.UTC))
+
+        new = migrate([("categories", "0004_category_icon_and_more_initial")])
+
+        Category = new.get_model("categories", "Category")
+        first = {item.key: item for item in Category.objects.filter(user_id=1)}
+        second = Category.objects.filter(user_id=2)
+        self.assertEqual(len(first), 16)
+        self.assertEqual((first["transport"].icon, first["other"].icon), ("car", "shapes"))
+        self.assertEqual((first["pets"].name, first["pets"].icon), ("Mascotas", "paw-print"))
+        self.assertEqual(second.filter(key="pets").count(), 0)
+        self.assertEqual(second.filter(name__iexact="mascotas").get().icon, "tag")
+        self.assertEqual(second.filter(key="travel", archived_at=None).count(), 1)
+        self.assertEqual(second.count(), 8 + 2 + 7)
+
+    def test_users_without_a_copy_get_nothing_yet(self):
+        migrate(AFTER)
+
+        new = migrate([("categories", "0004_category_icon_and_more_initial")])
+
+        self.assertEqual(new.get_model("categories", "Category").objects.count(), 0)

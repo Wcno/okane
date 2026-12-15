@@ -1,14 +1,16 @@
 import { readJson, write, type FieldErrors, type Outcome } from '../lib/http'
 
 /**
- * A Category of the User, theirs to rename, archive or delete. `key` says which of the
- * initial eight a copy is (it fixes its icon and hue) and is null for the ones they
- * created. Archived ones stay in the list so past Expenses and Budgets can still name them.
+ * A Category of the User, theirs to rename, re-icon, archive or delete. `key` says which of
+ * the initial Categories a copy is (it fixes its hue) and is null for the ones they created;
+ * `icon` is a slug of `categories/icons.ts`. Archived ones stay in the list so past Expenses
+ * and Budgets can still name them.
  */
 export interface Category {
   id: number
   name: string
   key: string | null
+  icon: string
   /** An Expense, Budget or recurring payment refers to it: deleting it archives it instead. */
   hasRecords: boolean
   archivedAt: string | null
@@ -16,9 +18,10 @@ export interface Category {
 
 export interface CategoryInput {
   name: string
+  icon: string
 }
 
-export type CategoryField = 'name'
+export type CategoryField = 'name' | 'icon'
 export type CategoryErrors = FieldErrors<CategoryField>
 
 const LIST_FAILED = 'Okane no pudo consultar tus Categorías. Espera un momento e inténtalo de nuevo.'
@@ -28,6 +31,7 @@ interface CategoryBody {
   id: number
   name: string
   key: string | null
+  icon: string
   has_records: boolean
   archived_at: string | null
 }
@@ -36,13 +40,14 @@ const toCategory = (body: CategoryBody): Category => ({
   id: body.id,
   name: body.name,
   key: body.key,
+  icon: body.icon,
   hasRecords: body.has_records,
   archivedAt: body.archived_at,
 })
 
 const readCategory = async (response: Response) => toCategory(await response.json())
 
-const FORM_FIELDS: Record<string, CategoryField> = { name: 'name' }
+const FORM_FIELDS: Record<string, CategoryField> = { name: 'name', icon: 'icon' }
 
 /** Every Category the User can name, archived ones included. */
 export async function listCategories(): Promise<Category[]> {

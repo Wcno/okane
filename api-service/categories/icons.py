@@ -1,0 +1,61 @@
+"""The icons a Category may wear (docs/contratos.md, Categorías).
+
+The interface draws each slug; api-service only checks that a Category names
+one of them. Adding an icon means adding its slug here and in the frontend's
+`categories/icons.ts`, in the same change.
+"""
+
+DEFAULT_ICON = "tag"
+
+ICONS = (
+    "house",
+    "utensils",
+    "car",
+    "zap",
+    "heart-pulse",
+    "clapperboard",
+    "graduation-cap",
+    "shapes",
+    "tag",
+    "shopping-bag",
+    "shopping-cart",
+    "shirt",
+    "paw-print",
+    "plane",
+    "sparkles",
+    "tv",
+    "gift",
+    "shield-check",
+    "coffee",
+    "pizza",
+    "wine",
+    "dumbbell",
+    "baby",
+    "fuel",
+    "bus",
+    "bike",
+    "smartphone",
+    "wifi",
+    "laptop",
+    "gamepad",
+    "music",
+    "book",
+    "pill",
+    "stethoscope",
+    "scissors",
+    "wrench",
+    "sofa",
+    "landmark",
+    "credit-card",
+    "piggy-bank",
+    "briefcase",
+    "users",
+    "heart",
+    "palm-tree",
+    "ticket",
+    "droplet",
+    "flame",
+    "package",
+    "receipt",
+    "hotel",
+)

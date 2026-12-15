@@ -37,7 +37,7 @@ class MonthCopyTests(CategoryApiTestCase):
         self.assertTrue(BudgetMonth.objects.filter(user_id=1, month="2026-11-01").exists())
 
     def test_archived_categories_are_not_copied(self):
-        category = self.category(name="Mascotas")
+        category = self.category(name="Gimnasio")
         self.budget(category_id=category["id"], month="2026-10")
         self.budget(category_id=self.FOOD, month="2026-10")
         self.archive_category(category)

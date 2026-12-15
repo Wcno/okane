@@ -250,20 +250,27 @@ los Saldos iniciales y el Rendimiento mensual está en el
 
 - Cada Usuario tiene sus propias Categorías; sus ids son suyos y no se comparten.
   Parte de una copia del catálogo inicial (Vivienda, Alimentación, Transporte,
-  Servicios, Salud, Entretenimiento, Educación y Otros) que api-service crea la
+  Servicios, Salud, Entretenimiento, Educación, Otros, Compras, Ropa, Mascotas,
+  Viajes, Belleza, Suscripciones, Regalos y Seguros) que api-service crea la
   primera vez que necesita sus Categorías, porque no tiene un evento de registro.
   Una marca por Usuario evita que el catálogo reaparezca si las elimina todas.
   La migración que introdujo el modelo copió el catálogo para cada Usuario con
   registros y reasignó sus Gastos, Presupuestos, reglas y ocurrencias a su copia.
+  Las ocho últimas se agregaron después: una migración se las dio a cada Usuario
+  que ya tenía su copia, salvo cuando ya tenía una activa con el mismo nombre.
 - `GET /api/categories` devuelve `{results}` sin paginar, archivadas incluidas:
-  `id`, `name`, `key`, `has_records` y `archived_at`. `key` nombra la inicial de
-  la que es copia (`housing`, `food`, `transport`, `utilities`, `health`,
-  `entertainment`, `education`, `other`; fija su icono y tono) y es `null` en las
-  creadas por el Usuario. `GET /api/categories/{id}` devuelve una; la de otro
-  Usuario es `404`.
+  `id`, `name`, `key`, `icon`, `has_records` y `archived_at`. `key` nombra la
+  inicial de la que es copia (`housing`, `food`, `transport`, `utilities`,
+  `health`, `entertainment`, `education`, `other`, `shopping`, `clothing`,
+  `pets`, `travel`, `beauty`, `subscriptions`, `gifts`, `insurance`; fija su
+  tono) y es `null` en las creadas por el Usuario. `icon` es uno de los iconos
+  de `api-service/categories/icons.py`. `GET /api/categories/{id}` devuelve
+  una; la de otro Usuario es `404`.
 - `POST /api/categories` y `PUT /api/categories/{id}` reciben `name` (hasta 40
   caracteres, único entre las Categorías activas del Usuario sin distinguir
-  mayúsculas); cualquiera puede renombrarse.
+  mayúsculas) y, opcionalmente, `icon` (uno de la lista; otro valor es `400`).
+  Sin `icon`, una Categoría nueva lleva `tag` y una editada conserva el suyo.
+  Cualquiera puede renombrarse o cambiar de icono, las iniciales incluidas.
 - `DELETE /api/categories/{id}` responde `204` y borra una Categoría sin Gastos,
   Presupuestos, reglas ni ocurrencias; con registros la archiva y responde `200`
   con la Categoría, igual que las Cuentas. `POST /api/categories/{id}/archive`

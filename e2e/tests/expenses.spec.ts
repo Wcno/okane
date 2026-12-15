@@ -422,7 +422,7 @@ test.describe('on a phone', () => {
       // The chosen option is in bolder type, so it is the widest.
       await page.getByText('Entretenimiento', { exact: true }).click()
       const options = page.locator('fieldset label')
-      await expect(options).toHaveCount(8)
+      await expect(options).toHaveCount(16)
       // The grid is two columns at every width: the first two options share a row.
       const first = await options.nth(0).boundingBox()
       const second = await options.nth(1).boundingBox()

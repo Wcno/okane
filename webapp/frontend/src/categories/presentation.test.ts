@@ -6,6 +6,7 @@ const category = (fields: Partial<Category>): Category => ({
   id: 9,
   name: 'Mascotas',
   key: null,
+  icon: 'tag',
   hasRecords: false,
   archivedAt: null,
   ...fields,

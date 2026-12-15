@@ -1,14 +1,18 @@
 import type { ReactNode } from 'react'
 import type { Category, CategoryField, CategoryInput } from '../../categories/api'
 import { NAME_MAX_LENGTH, validateCategory, type CategoryDraft } from '../../categories/form'
+import { iconBySlug } from '../../categories/icons'
 import type { Outcome } from '../../lib/http'
 import { useRecordForm } from '../../lib/useRecordForm'
 import { RecordEditor } from '../record/RecordEditor'
+import { ToneChip } from '../expenses/CategoryChip'
 import { TextField } from '../TextField'
+import { IconField } from './IconField'
 
-/** The card with the form that creates or renames one Category; Create and Edit differ in what they pass. */
+/** The card with the form that creates or edits one Category; Create and Edit differ in what they pass. */
 export function CategoryEditor({
   initial,
+  tone,
   save,
   onSaved,
   submitLabel,
@@ -16,6 +20,8 @@ export function CategoryEditor({
   children,
 }: {
   initial: CategoryDraft
+  /** The hue of the Category's chip: its own when editing, neutral for a new one. */
+  tone: string
   save: (input: CategoryInput) => Promise<Outcome<Category, CategoryField>>
   onSaved: (category: Category) => void | Promise<void>
   submitLabel: string
@@ -40,16 +46,24 @@ export function CategoryEditor({
       submittingLabel={submittingLabel}
       cancelTo="/categories"
       fields={
-        <TextField
-          id="category-name"
-          label="Nombre"
-          autoComplete="off"
-          maxLength={NAME_MAX_LENGTH}
-          placeholder="Mascotas"
-          value={draft.name}
-          onChange={(event) => change({ name: event.target.value })}
-          errors={errors.name}
-        />
+        <>
+          <div className="flex items-end gap-3">
+            <ToneChip icon={iconBySlug(draft.icon)} tone={tone} />
+            <div className="min-w-0 flex-1">
+              <TextField
+                id="category-name"
+                label="Nombre"
+                autoComplete="off"
+                maxLength={NAME_MAX_LENGTH}
+                placeholder="Gimnasio"
+                value={draft.name}
+                onChange={(event) => change({ name: event.target.value })}
+                errors={errors.name}
+              />
+            </div>
+          </div>
+          <IconField value={draft.icon} onChange={(icon) => change({ icon })} errors={errors.icon} />
+        </>
       }
     >
       {children}

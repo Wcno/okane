@@ -9,8 +9,8 @@ function json(status: number, body?: unknown) {
   })
 }
 
-const received = { id: 9, name: 'Mascotas', key: null, has_records: false, archived_at: null }
-const category = { id: 9, name: 'Mascotas', key: null, hasRecords: false, archivedAt: null }
+const received = { id: 9, name: 'Gimnasio', key: null, icon: 'dumbbell', has_records: false, archived_at: null }
+const category = { id: 9, name: 'Gimnasio', key: null, icon: 'dumbbell', hasRecords: false, archivedAt: null }
 
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -37,8 +37,8 @@ describe('categories api', () => {
     const fetch = vi.fn().mockImplementation(() => Promise.resolve(json(200, received)))
     vi.stubGlobal('fetch', fetch)
 
-    await createCategory({ name: 'Mascotas' }, 'token')
-    await renameCategory(9, { name: 'Mis mascotas' }, 'token')
+    await createCategory({ name: 'Gimnasio', icon: 'dumbbell' }, 'token')
+    await renameCategory(9, { name: 'Mi gimnasio', icon: 'bike' }, 'token')
     await deleteCategory(9, 'token')
 
     expect(fetch.mock.calls.map(([path, init]) => [init.method, path, init.headers['X-CSRFToken']])).toEqual([
@@ -71,7 +71,7 @@ describe('categories api', () => {
   it('puts the name error on the name field', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(json(400, { errors: { name: ['Ya tienes una Categoría con ese nombre.'] } })))
 
-    const outcome = await createCategory({ name: 'Mascotas' }, 'token')
+    const outcome = await createCategory({ name: 'Gimnasio', icon: 'dumbbell' }, 'token')
 
     expect(outcome).toMatchObject({ ok: false, errors: { name: ['Ya tienes una Categoría con ese nombre.'] } })
   })
