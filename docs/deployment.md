@@ -122,10 +122,13 @@ or by hand from the Actions tab:
    `latest`, and pushes them to `ghcr.io/wcno/okane-webapp` and
    `ghcr.io/wcno/okane-api-service`.
 2. `deploy` connects to the VM as `deploy` and runs
-   `scripts/deploy-remote.sh`: it checks out the same commit, pulls the
-   images with the job's short-lived `GITHUB_TOKEN`, restarts the stack with
-   `compose.prod.yaml`, runs `scripts/smoke-test.sh` and removes images older
-   than a week.
+   `scripts/deploy-remote.sh`. The job's short-lived `GITHUB_TOKEN` reads the
+   private repository (`contents: read`) and the images (`packages: read`).
+   The VM's `origin` uses HTTPS on github.com. Git receives the authorization
+   header only for the fetch, without saving credentials in the checkout.
+   The script checks out the same commit, pulls the images, restarts the stack
+   with `compose.prod.yaml`, runs `scripts/smoke-test.sh` and removes images
+   older than a week.
 3. The job checks `https://<public host>/health` and `/api/health`.
 
 It does nothing until a repository admin sets:
