@@ -15,6 +15,7 @@ import { CategoryArchive } from './pages/CategoryArchive'
 import { CategoryCreate } from './pages/CategoryCreate'
 import { CategoryEdit } from './pages/CategoryEdit'
 import { ChangePassword } from './pages/ChangePassword'
+import { Crypto } from './pages/Crypto'
 import { UserDelete } from './pages/UserDelete'
 import { Dashboard } from './pages/Dashboard'
 import { ExpenseCreate } from './pages/ExpenseCreate'
@@ -82,6 +83,7 @@ export default function App() {
             <Route path="/investments/performance" element={<InvestmentsPerformance />} />
             <Route path="/investments/assets/:id/price" element={<AssetPrice />} />
             <Route path="/investments/positions" element={<Positions />} />
+            <Route path="/investments/crypto" element={<Crypto />} />
             <Route path="/investments/transactions/buy" element={<Trade kind="buy" />} />
             <Route path="/investments/transactions/sell" element={<Trade kind="sell" />} />
             <Route path="/investments/transactions/dividend" element={<Trade kind="dividend" />} />
