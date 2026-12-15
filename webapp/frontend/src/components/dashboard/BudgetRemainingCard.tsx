@@ -1,9 +1,7 @@
-import { describeBudget } from '../../budgets/presentation'
 import type { Dashboard } from '../../dashboard/api'
 import { sumAmounts } from '../../lib/decimal'
 import { formatMoney } from '../../lib/money'
-import { CategoryChip } from '../expenses/CategoryChip'
-import { RecordRow } from '../screen/RecordRow'
+import { BudgetRow } from '../budgets/BudgetRow'
 import { Card } from './Card'
 
 /** Remaining Budget per Category of the month, after what was spent and what is committed. */
@@ -23,21 +21,9 @@ export function BudgetRemainingCard({ budgets }: Pick<Dashboard, 'budgets'>) {
             Gastado {formatMoney(spent)} de {formatMoney(budgeted)} presupuestados
           </p>
           <ul className="mt-3 divide-y divide-line">
-            {budgets.map((budget) => {
-              const { title, details } = describeBudget(budget)
-              return (
-                <RecordRow
-                  key={budget.id}
-                  to={`/budgets/${budget.id}/edit`}
-                  action="Editar Presupuesto"
-                  icon={<CategoryChip categoryId={budget.categoryId} />}
-                  title={title}
-                  details={details}
-                  amount={budget.remaining}
-                  colorAmount
-                />
-              )
-            })}
+            {budgets.map((budget) => (
+              <BudgetRow key={budget.id} budget={budget} />
+            ))}
           </ul>
         </>
       )}

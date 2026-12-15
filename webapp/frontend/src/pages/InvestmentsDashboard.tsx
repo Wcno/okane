@@ -74,7 +74,7 @@ export function InvestmentsDashboard() {
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-start lg:gap-5">
         <div className="min-w-0 space-y-4 lg:col-span-7 lg:space-y-5">
-          <Card id="portfolio-value" title="Valor del portafolio" link={{ to: performancePath, text: 'Rendimiento' }}>
+          <Card summary id="portfolio-value" title="Valor del portafolio" link={{ to: performancePath, text: 'Rendimiento' }}>
             <BigFigure amount={dashboard.value} />
             <div className="mt-3.5">
               <ReturnLine value={dashboard.return} suffix="de Rendimiento sobre tu Aporte neto" />

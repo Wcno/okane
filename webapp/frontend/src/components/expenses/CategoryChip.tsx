@@ -6,8 +6,10 @@ import { categoryById } from '../../categories/catalog'
 export function ToneChip({ icon: Icon, tone, size = 40 }: { icon: LucideIcon; tone: string; size?: 36 | 40 }) {
   return (
     <span
-      style={{ '--tone': tone, width: size, height: size } as CSSProperties}
-      className="grid shrink-0 place-items-center rounded-xl bg-[color-mix(in_oklab,var(--tone)_15%,transparent)] text-(--tone)"
+      style={{ '--tone': tone } as CSSProperties}
+      className={`grid shrink-0 place-items-center rounded-xl bg-[color-mix(in_oklab,var(--tone)_15%,transparent)] text-[color-mix(in_oklab,var(--tone)_68%,var(--ink))] ${
+        size === 36 ? 'size-8 sm:size-[36px]' : 'size-[40px]'
+      }`}
     >
       <Icon size={size === 36 ? 18 : 19} aria-hidden="true" />
     </span>

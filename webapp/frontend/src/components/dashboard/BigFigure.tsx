@@ -6,12 +6,16 @@ export function BigFigure({ amount, secondary = false }: { amount: string; secon
   const color = moneyColor(amount)
   return (
     <p
-      className={`mt-2 font-semibold leading-none tracking-[-0.035em] ${
+      className={`mt-2 [container-type:inline-size] wrap-anywhere font-semibold leading-none tracking-[-0.035em] ${
         secondary ? 'text-[2.2rem] lg:text-[2.6rem]' : 'text-[3.2rem] lg:text-[4.25rem]'
       }`}
     >
       <span className="sr-only">{formatMoney(amount)}</span>
-      <span aria-hidden="true" className={color}>
+      <span
+        aria-hidden="true"
+        className={color}
+        style={{ fontSize: `min(1em, ${150 / (sign.length + integer.length + 2)}cqi)` }}
+      >
         {sign}
         <span className={`mr-0.5 text-[0.62em] font-medium ${color ? '' : 'text-ink-3'}`}>$</span>
         {integer}

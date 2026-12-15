@@ -23,11 +23,11 @@ function Group({
 }) {
   return (
     <section aria-labelledby={id} className={cardClassName}>
-      <h2 id={id} className="text-[1rem] font-medium text-ink-2">
+      <h2 id={id} className="text-[1.08rem] font-semibold tracking-[-0.01em]">
         {title}
       </h2>
       {note && <p className="mt-1 text-[0.9rem] text-ink-3">{note}</p>}
-      <ul className="mt-3 divide-y divide-line">
+      <ul className="mt-3 grid gap-x-7 divide-line max-sm:divide-y sm:grid-cols-2 xl:grid-cols-3">
         {categories.map((category) => (
           <RecordRow
             key={category.id}
@@ -68,7 +68,7 @@ export function Categories() {
           action={{ to: createAction.to, label: 'Crear una Categoría' }}
         />
       ) : (
-        <div className="max-w-[44rem] space-y-4 lg:space-y-5">
+        <div className="space-y-4 lg:space-y-5">
           {active.length > 0 && <Group id="active-title" title="Tus Categorías" categories={active} editable />}
           {archived.length > 0 && (
             <Group

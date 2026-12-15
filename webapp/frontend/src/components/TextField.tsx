@@ -25,9 +25,9 @@ export function TextField({ id, label, hint, errors, endAction, ...input }: Text
           id={id}
           aria-invalid={Boolean(errors)}
           aria-describedby={describedBy}
-          className={`h-[44px] w-full rounded-xl border bg-surface px-3.5 text-[16px] text-ink placeholder:text-ink-3 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/15 sm:text-[1rem] ${
+          className={`h-[44px] w-full rounded-xl border bg-surface px-3.5 text-[16px] text-ink placeholder:text-ink-3 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 sm:text-[1rem] ${
             endAction ? 'pr-13' : ''
-          } ${errors ? 'border-critical' : 'border-line-strong hover:border-ink-3 focus-visible:border-ink'}`}
+          } ${errors ? 'border-critical' : 'border-line-strong hover:border-ink-3 focus-visible:border-primary'}`}
           {...input}
         />
         {endAction}

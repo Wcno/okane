@@ -75,9 +75,9 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await createAccount(page.request, { name: 'Tarjeta', opening_balance: '-2500.00' })
     await createAccount(page.request, { name: 'Efectivo', opening_balance: '0.00' })
 
-    const positive = colorScheme === 'light' ? 'rgb(0, 99, 0)' : 'rgb(47, 189, 47)'
-    const negative = colorScheme === 'light' ? 'rgb(194, 47, 47)' : 'rgb(230, 103, 103)'
-    const neutral = colorScheme === 'light' ? 'rgb(19, 19, 22)' : 'rgb(241, 240, 236)'
+    const positive = colorScheme === 'light' ? 'rgb(6, 113, 67)' : 'rgb(105, 228, 165)'
+    const negative = colorScheme === 'light' ? 'rgb(176, 42, 69)' : 'rgb(255, 147, 164)'
+    const neutral = colorScheme === 'light' ? 'rgb(16, 47, 53)' : 'rgb(238, 250, 247)'
 
     await page.goto('/movements')
     await expect(row(page, 'Supermercado', 'Editar gasto').getByText('−$12.50')).toHaveCSS('color', negative)

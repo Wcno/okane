@@ -44,7 +44,7 @@ export function AmountField({
         Monto
       </label>
       <div
-        className={`mt-1.5 flex items-baseline gap-1 rounded-2xl border bg-surface px-4 py-2.5 transition-colors duration-150 focus-within:border-ink focus-within:ring-2 focus-within:ring-ink/15 ${
+        className={`mt-1.5 flex items-baseline gap-1 rounded-2xl border bg-surface px-4 py-2.5 transition-colors duration-150 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20 ${
           errors.amount ? 'border-critical' : 'border-line-strong hover:border-ink-3'
         }`}
       >
@@ -61,7 +61,7 @@ export function AmountField({
           onChange={(event) => onChange({ amount: event.target.value })}
           aria-invalid={Boolean(errors.amount)}
           aria-describedby={errors.amount ? `${idPrefix}-amount-error` : undefined}
-          className="w-full min-w-0 bg-transparent text-[2rem] font-semibold tracking-[-0.02em] placeholder:text-ink-3/60 focus-visible:outline-none"
+          className="w-full min-w-0 bg-transparent text-[2rem] font-semibold tracking-[-0.02em] placeholder:text-ink-3 focus-visible:outline-none"
         />
       </div>
       <FieldError id={`${idPrefix}-amount-error`} errors={errors.amount} />

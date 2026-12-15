@@ -1,4 +1,3 @@
-import { Coins } from 'lucide-react'
 import { useCallback, useMemo } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import type { Account } from '../accounts/api'
@@ -164,10 +163,9 @@ function MovementsView({ view, preferences }: { view: MovementViewName; preferen
       <ScreenHeader title={preset.title} intro={preset.intro} action={headerAction} />
 
       {others.length > 0 && (hasRecords || view === 'all') && (
-        <div className="mb-5 flex flex-wrap gap-2.5 lg:mb-6">
+        <div className="mb-5 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap lg:mb-6">
           {others.map((create) => (
-            <Link key={create.to} to={create.to} className={smallSecondaryButtonClassName}>
-              {create.to.endsWith('/dividend') && <Coins size={17} aria-hidden="true" />}
+            <Link key={create.to} to={create.to} className={`${smallSecondaryButtonClassName} justify-center text-center max-sm:px-1 max-sm:text-[0.86rem]`}>
               {create.label}
             </Link>
           ))}
@@ -176,47 +174,49 @@ function MovementsView({ view, preferences }: { view: MovementViewName; preferen
 
       <NoticeBanner notice={notice} className="max-w-[44rem]" />
 
-      <MovementFilters
-        filter={filter}
-        accounts={known}
-        canClear={!atRest}
-        onChange={change}
-        onClear={() => setParams({}, { replace: true })}
-      />
+      <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_44rem] xl:gap-5">
+        <MovementFilters
+          filter={filter}
+          accounts={known}
+          canClear={!atRest}
+          onChange={change}
+          onClear={() => setParams({}, { replace: true })}
+        />
 
-      {state.status !== 'ready' ? (
-        <Pending state={state} retry={retry} loading={preset.loading} />
-      ) : state.value.records.length === 0 ? (
-        <EmptyState
-          icon={preset.icon}
-          title={
-            startsFromPreferences
-              ? onlyThisMonth
-                ? 'Aún no hay movimientos este mes'
-                : 'Ningún movimiento coincide con tus preferencias'
-              : atRest
-                ? preset.empty.title
-                : 'Ningún movimiento coincide con estos filtros'
-          }
-          text={
-            startsFromPreferences
-              ? 'Tu vista empieza con tus preferencias. Cambia los filtros aquí o en Preferencias para ver otros movimientos.'
-              : atRest
-                ? (note ?? preset.empty.text)
-                : 'Prueba con otro tipo, otra Cuenta u otro período.'
-          }
-          action={{ to: first.to, label: first.label }}
-        />
-      ) : (
-        <DayFeed
-          feed={state.value}
-          showMore={showMore}
-          rowId={rowId}
-          row={(movement) => <Row key={movementKey(movement)} movement={movement} accounts={byId} />}
-          countText={(shown, total) => `Mostrando ${shown} de ${total} ${preset.noun}.`}
-          groupBy={preferences?.grouping === 'type' ? groupByType : undefined}
-        />
-      )}
+        {state.status !== 'ready' ? (
+          <Pending state={state} retry={retry} loading={preset.loading} />
+        ) : state.value.records.length === 0 ? (
+          <EmptyState
+            icon={preset.icon}
+            title={
+              startsFromPreferences
+                ? onlyThisMonth
+                  ? 'Aún no hay movimientos este mes'
+                  : 'Ningún movimiento coincide con tus preferencias'
+                : atRest
+                  ? preset.empty.title
+                  : 'Ningún movimiento coincide con estos filtros'
+            }
+            text={
+              startsFromPreferences
+                ? 'Tu vista empieza con tus preferencias. Cambia los filtros aquí o en Preferencias para ver otros movimientos.'
+                : atRest
+                  ? (note ?? preset.empty.text)
+                  : 'Prueba con otro tipo, otra Cuenta u otro período.'
+            }
+            action={{ to: first.to, label: first.label }}
+          />
+        ) : (
+          <DayFeed
+            feed={state.value}
+            showMore={showMore}
+            rowId={rowId}
+            row={(movement) => <Row key={movementKey(movement)} movement={movement} accounts={byId} />}
+            countText={(shown, total) => `Mostrando ${shown} de ${total} ${preset.noun}.`}
+            groupBy={preferences?.grouping === 'type' ? groupByType : undefined}
+          />
+        )}
+      </div>
     </>
   )
 }

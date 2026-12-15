@@ -19,7 +19,7 @@ export function Menu() {
         {navigationGroups.map((group) => (
           <section key={group.title ?? 'home'} aria-label={group.title ?? 'Inicio'}>
             {group.title && (
-              <h2 className="mb-2 px-1 text-[0.9rem] font-medium text-ink-3">{group.title}</h2>
+              <h2 className="mb-2 px-1 text-[0.95rem] font-semibold text-primary">{group.title}</h2>
             )}
             <ul className="divide-y divide-line overflow-hidden rounded-card border border-line bg-surface shadow-card">
               {group.destinations.map((destination) => {
@@ -28,9 +28,9 @@ export function Menu() {
                   <li key={destination.path}>
                     <Link
                       to={destination.path}
-                      className="flex h-14 items-center gap-3.5 px-4 text-[1rem] font-medium transition-colors duration-150 hover:bg-surface-2"
+                      className="flex h-14 items-center gap-3.5 px-4 text-[1rem] font-medium transition-colors duration-150 hover:bg-surface-2 focus-visible:-outline-offset-2"
                     >
-                      <Icon size={20} className="text-ink-2" aria-hidden="true" />
+                      <Icon size={20} className="text-primary" aria-hidden="true" />
                       <span className="flex-1">{destination.name}</span>
                       <ChevronRight size={18} className="text-ink-3" aria-hidden="true" />
                     </Link>
@@ -42,7 +42,7 @@ export function Menu() {
         ))}
 
         <section aria-label="Tu usuario">
-          <h2 className="mb-2 px-1 text-[0.9rem] font-medium text-ink-3">Tu usuario</h2>
+          <h2 className="mb-2 px-1 text-[0.95rem] font-semibold text-primary">Tu usuario</h2>
           <div className="overflow-hidden rounded-card border border-line bg-surface shadow-card">
             <p className="truncate border-b border-line px-4 py-3 text-[0.95rem] text-ink-2">
               <span className="sr-only">Sesión iniciada como </span>
@@ -56,7 +56,7 @@ export function Menu() {
                   to={destination.path}
                   className="flex h-14 items-center gap-3.5 border-b border-line px-4 text-[1rem] font-medium transition-colors duration-150 hover:bg-surface-2 focus-visible:-outline-offset-2"
                 >
-                  <Icon size={20} className="text-ink-2" aria-hidden="true" />
+                  <Icon size={20} className="text-primary" aria-hidden="true" />
                   <span className="flex-1">{destination.name}</span>
                   <ChevronRight size={18} className="text-ink-3" aria-hidden="true" />
                 </Link>

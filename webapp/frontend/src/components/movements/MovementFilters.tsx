@@ -1,3 +1,4 @@
+import { ListFilter } from 'lucide-react'
 import { useRef } from 'react'
 import type { Account } from '../../accounts/api'
 import { MOVEMENT_TYPES, isMovementType, type MovementFilter, type MovementType } from '../../movements/api'
@@ -39,8 +40,12 @@ export function MovementFilters({
   const reversed = filter.from !== '' && filter.to !== '' && filter.from > filter.to
 
   return (
-    <section ref={section} aria-label="Filtros" className={`${cardClassName} mb-4 max-w-[44rem] lg:mb-5`}>
-      <div className="grid grid-cols-2 gap-x-3 gap-y-4 sm:gap-x-4">
+    <section ref={section} aria-label="Filtros" className={`${cardClassName} max-w-[44rem] xl:sticky xl:top-6`}>
+      <h2 className="mb-4 hidden items-center gap-2 text-[1.08rem] font-semibold xl:flex">
+        <ListFilter size={19} className="text-primary" aria-hidden="true" />
+        Filtros
+      </h2>
+      <div className="flex flex-col gap-x-3 gap-y-4 min-[380px]:grid min-[380px]:grid-cols-2 sm:gap-x-4 xl:flex">
         <SelectField
           id="movement-type"
           label="Tipo"

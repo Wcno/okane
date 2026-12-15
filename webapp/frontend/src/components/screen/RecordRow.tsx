@@ -18,6 +18,7 @@ export function RecordRow({
   title,
   details,
   amount,
+  meter,
   trailing,
   signed = false,
   colorAmount = signed,
@@ -29,7 +30,8 @@ export function RecordRow({
   action?: string
   icon: ReactNode
   title: string
-  details?: string
+  details?: ReactNode
+  meter?: ReactNode
   amount?: string
   /** A secondary figure under the amount, right-aligned, e.g. the Balance after a line. */
   trailing?: ReactNode
@@ -42,7 +44,7 @@ export function RecordRow({
     <>
       {icon}
       <span className="min-w-0 flex-1">
-        <span className="line-clamp-2 break-words text-[1rem] font-medium">{title}</span>
+        <span className="line-clamp-2 wrap-anywhere text-[1rem] font-semibold">{title}</span>
         {details && (
           <span className="mt-0.5 block break-words text-[0.87rem] leading-snug text-ink-3">{details}</span>
         )}
@@ -55,10 +57,13 @@ export function RecordRow({
           {trailing}
         </span>
       )}
+      {meter && <span className="col-span-2 col-start-2">{meter}</span>}
       {to && action && <span className="sr-only">. {action}</span>}
     </>
   )
-  const rowClassName = '-mx-2 flex min-h-[56px] items-center gap-3 rounded-xl px-2 py-3'
+  const rowClassName = `-mx-2 min-h-[56px] items-center gap-x-3 rounded-xl px-2 py-3 ${
+    meter ? 'grid grid-cols-[auto_minmax(0,1fr)_auto]' : 'flex'
+  }`
   if (!to) {
     return (
       <li id={id} className={rowClassName}>
@@ -68,7 +73,7 @@ export function RecordRow({
   }
   return (
     <li>
-      <Link id={id} to={to} className={`${rowClassName} transition-colors duration-150 hover:bg-surface-2`}>
+      <Link id={id} to={to} className={`${rowClassName} transition-colors duration-150 hover:bg-primary/5`}>
         {content}
       </Link>
     </li>

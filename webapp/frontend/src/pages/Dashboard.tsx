@@ -27,7 +27,7 @@ function FirstAccount() {
         </h2>
         <p className="mt-3 max-w-[46ch] text-ink-2">
           Elige dónde guardas el dinero que usas a diario, como tu cuenta corriente o tu billetera.
-          Con el Saldo de tus Cuentas de gastos, Okane calcula tu Disponible hasta fin de mes.
+          Okane usa el Saldo de tus Cuentas de gastos para calcular cuánto puedes gastar hasta fin de mes.
         </p>
         <Link
           to="/accounts/create"
@@ -41,11 +41,11 @@ function FirstAccount() {
           Solo necesitas el nombre y el Saldo. No tienes que conectar tu banco.
         </p>
       </div>
-      <div className="relative aspect-[2.25] bg-page sm:aspect-auto">
+      <div className="bay relative aspect-[2.25] sm:aspect-auto">
         <img
           alt=""
           src={bay}
-          className="absolute inset-0 size-full object-cover object-[center_87%] saturate-50 dark:invert dark:grayscale dark:opacity-75 sm:object-bottom"
+          className="absolute inset-0 size-full object-cover object-[center_87%] sm:object-bottom"
         />
       </div>
     </section>
@@ -53,18 +53,29 @@ function FirstAccount() {
 }
 
 function Figures({ dashboard, visible }: { dashboard: DashboardFigures; visible: DashboardSection[] }) {
-  const shown = (section: DashboardSection, card: ReactNode) => (visible.includes(section) ? card : null)
+  const cards: Record<DashboardSection, ReactNode> = {
+    available: <AvailableCard dashboard={dashboard} />,
+    budgets: <BudgetRemainingCard budgets={dashboard.budgets} />,
+    net_worth: <NetWorthCard dashboard={dashboard} />,
+    upcoming: <UpcomingPaymentsCard overdue={dashboard.overdue} upcoming={dashboard.upcoming} />,
+    accounts: <AccountsCard accounts={dashboard.accounts} />,
+  }
+  const order: DashboardSection[] = ['available', 'net_worth', 'budgets', 'upcoming', 'accounts']
+  const sections = order.filter((section) => visible.includes(section))
+  // A single column on phones keeps the two headline figures together.
+  const column = (parity: number) =>
+    sections.map((section, index) =>
+      index % 2 === parity ? (
+        <div key={section} style={{ order: index }}>
+          {cards[section]}
+        </div>
+      ) : null,
+    )
+
   return (
-    <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-start lg:gap-5">
-      <div className="min-w-0 space-y-4 lg:col-span-7 lg:space-y-5">
-        {shown('available', <AvailableCard dashboard={dashboard} />)}
-        {shown('budgets', <BudgetRemainingCard budgets={dashboard.budgets} />)}
-      </div>
-      <div className="min-w-0 space-y-4 lg:col-span-5 lg:space-y-5">
-        {shown('net_worth', <NetWorthCard dashboard={dashboard} />)}
-        {shown('upcoming', <UpcomingPaymentsCard overdue={dashboard.overdue} upcoming={dashboard.upcoming} />)}
-        {shown('accounts', <AccountsCard accounts={dashboard.accounts} />)}
-      </div>
+    <div className="flex flex-col gap-4 max-lg:[reading-flow:flex-visual] lg:grid lg:grid-cols-12 lg:items-start lg:gap-5">
+      <div className="contents lg:col-span-7 lg:flex lg:min-w-0 lg:flex-col lg:gap-5">{column(0)}</div>
+      <div className="contents lg:col-span-5 lg:flex lg:min-w-0 lg:flex-col lg:gap-5">{column(1)}</div>
     </div>
   )
 }

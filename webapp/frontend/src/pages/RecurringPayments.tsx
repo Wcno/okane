@@ -39,7 +39,12 @@ function PendingRow({ occurrence, names }: { occurrence: RecurringPaymentOccurre
       action="Revisar pago"
       icon={<CategoryChip categoryId={occurrence.categoryId} />}
       title={title}
-      details={[due, account].filter(Boolean).join(' · ')}
+      details={
+        <>
+          <span className={occurrence.status === 'overdue' ? 'font-semibold text-critical' : undefined}>{due}</span>
+          {account && ` · ${account}`}
+        </>
+      }
       amount={occurrence.amount}
     />
   )
@@ -79,7 +84,7 @@ function Rules({ rules, accounts }: { rules: RecurringPayment[]; accounts: Accou
     <div className="max-w-[44rem] space-y-4 lg:space-y-5">
       {toConfirm.length > 0 && (
         <section aria-labelledby="to-confirm" className={cardClassName}>
-          <h2 id="to-confirm" className="text-[1rem] font-medium text-ink-2">
+          <h2 id="to-confirm" className="text-[1.08rem] font-semibold tracking-[-0.01em]">
             Por confirmar
           </h2>
           <p className="mt-1 text-[0.87rem] text-ink-3">
@@ -95,7 +100,7 @@ function Rules({ rules, accounts }: { rules: RecurringPayment[]; accounts: Accou
 
       {active.length > 0 && (
         <section aria-labelledby="rules" className={cardClassName}>
-          <h2 id="rules" className="text-[1rem] font-medium text-ink-2">
+          <h2 id="rules" className="text-[1.08rem] font-semibold tracking-[-0.01em]">
             Tus pagos recurrentes
           </h2>
           <ul className="mt-3 divide-y divide-line">
@@ -119,7 +124,7 @@ function Rules({ rules, accounts }: { rules: RecurringPayment[]; accounts: Accou
 
       {answered.length > 0 && (
         <section aria-labelledby="answered" className={cardClassName}>
-          <h2 id="answered" className="text-[1rem] font-medium text-ink-2">
+          <h2 id="answered" className="text-[1.08rem] font-semibold tracking-[-0.01em]">
             Ya resueltos
           </h2>
           <ul className="mt-3 divide-y divide-line">

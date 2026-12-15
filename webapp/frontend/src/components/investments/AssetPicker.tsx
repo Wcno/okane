@@ -227,7 +227,7 @@ export function AssetPicker({
                 onMouseDown={(event) => event.preventDefault()}
                 onClick={() => choose(found)}
                 className={`flex min-h-[56px] cursor-pointer items-center gap-3 px-3.5 py-2.5 transition-colors duration-150 hover:bg-surface-2 ${
-                  index === active ? 'bg-surface-2' : ''
+                  index === active ? 'bg-selected' : ''
                 }`}
               >
                 <span className="min-w-0 flex-1">

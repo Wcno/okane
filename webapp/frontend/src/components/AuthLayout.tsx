@@ -9,11 +9,11 @@ export function AuthLayout({ title, intro, children }: { title: string; intro?: 
   useDocumentTitle(title)
   return (
     <div className="grid min-h-dvh grid-rows-[auto_1fr] bg-surface p-3 lg:grid-cols-2 lg:grid-rows-1 lg:p-5">
-      <header className="relative isolate overflow-hidden rounded-card bg-page lg:min-h-[38rem]">
+      <header className="bay relative overflow-hidden rounded-card lg:min-h-[38rem]">
         <img
           src={bay}
           alt=""
-          className="absolute inset-0 -z-10 size-full object-cover object-[60%_68%] saturate-50 dark:invert dark:grayscale dark:opacity-75 lg:object-center"
+          className="absolute inset-0 -z-10 size-full object-cover object-[60%_68%] lg:object-center"
         />
         <div className="flex h-[clamp(9rem,24svh,15rem)] items-start justify-center pt-5 sm:pt-7 lg:h-auto lg:flex-col lg:p-[clamp(2.5rem,min(4.5vw,8vh),6rem)]">
           <Logo />
@@ -46,7 +46,7 @@ export function AuthSwitch({
   return (
     <p className="mt-7 border-t border-line pt-6 text-center text-ink-2">
       {question}{' '}
-      <Link to={to} state={state} className="font-semibold text-ink underline decoration-line-strong hover:decoration-ink">
+      <Link to={to} state={state} className="font-semibold text-primary underline decoration-primary/40 hover:decoration-primary">
         {children}
       </Link>
     </p>

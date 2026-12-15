@@ -114,8 +114,8 @@ export function AccountCreate() {
                   return (
                     <label
                       key={option}
-                      className={`flex cursor-pointer items-start gap-3 rounded-2xl border p-3 transition-colors duration-150 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink ${
-                        selected ? 'border-ink bg-surface-2' : 'border-line hover:bg-surface-2'
+                      className={`flex cursor-pointer items-start gap-3 rounded-2xl border p-3 transition-colors duration-150 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary ${
+                        selected ? 'border-primary bg-selected' : 'border-line hover:bg-surface-2'
                       }`}
                     >
                       <input
@@ -128,7 +128,7 @@ export function AccountCreate() {
                           setType(option)
                           clearErrors('type')
                         }}
-                        className="mt-1 size-4 shrink-0 accent-(--ink) focus-visible:outline-none"
+                        className="mt-1 size-4 shrink-0 accent-primary focus-visible:outline-none"
                       />
                       <span className="min-w-0">
                         <span className={`block text-[1rem] ${selected ? 'font-semibold' : 'font-medium'}`}>
@@ -179,7 +179,7 @@ export function AccountCreate() {
                     type="checkbox"
                     checked={isDebt}
                     onChange={(event) => setIsDebt(event.target.checked)}
-                    className="mt-0.5 size-4 shrink-0 accent-(--ink)"
+                    className="mt-0.5 size-4 shrink-0 accent-primary"
                   />
                   <span>
                     Es una deuda, como una tarjeta de crédito

@@ -20,7 +20,7 @@ export function DeleteLink({
     <div className="mt-5 border-t border-line pt-4">
       <Link
         to={to}
-        className="-ml-3 inline-flex h-[44px] items-center gap-2 rounded-full px-3 text-[0.95rem] font-medium text-ink-2 transition-colors duration-150 hover:bg-surface-2 hover:text-ink"
+        className="-ml-3 inline-flex h-[44px] items-center gap-2 rounded-full px-3 text-[0.95rem] font-semibold text-critical transition-colors duration-150 hover:bg-critical/10"
       >
         <Icon size={17} aria-hidden="true" />
         {children}

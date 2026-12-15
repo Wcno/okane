@@ -19,7 +19,7 @@ function Row({ position }: { position: Position }) {
     <li className="py-3.5">
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
-          <h3 className="break-words text-[1rem] font-medium">{describeAsset(asset)}</h3>
+          <h3 className="break-words text-[1.05rem] font-semibold">{describeAsset(asset)}</h3>
           <p className="mt-0.5 break-words text-[0.87rem] leading-snug text-ink-3">{holding}</p>
           <p className="break-words text-[0.87rem] leading-snug text-ink-3">{price}</p>
           {accounts.length > 1 && (
@@ -40,7 +40,7 @@ function Row({ position }: { position: Position }) {
             </Link>
             <Link
               to={`/investments/assets/${asset.id}/price`}
-              className="inline-flex min-h-[44px] items-center text-[0.87rem] font-medium text-ink-2 underline underline-offset-2 hover:text-ink"
+              className="inline-flex min-h-[44px] items-center text-[0.87rem] font-semibold text-primary underline underline-offset-2 hover:text-ink"
             >
               Corregir precio de {asset.symbol}
             </Link>
@@ -48,7 +48,7 @@ function Row({ position }: { position: Position }) {
         </div>
         <div className="shrink-0 text-right">
           <p className="text-[1rem] font-semibold tabular-nums">{formatMoney(position.value)}</p>
-          <p className="mt-0.5 text-[0.87rem] text-ink-3">
+          <p className="mt-0.5 text-[0.87rem] font-semibold text-series">
             <span className="sr-only">Porcentaje del portafolio: </span>
             {share}
           </p>

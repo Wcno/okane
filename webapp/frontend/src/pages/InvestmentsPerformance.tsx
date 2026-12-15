@@ -48,7 +48,7 @@ export function InvestmentsPerformance() {
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-start lg:gap-5">
         <div className="min-w-0 space-y-4 lg:col-span-7 lg:space-y-5">
-          <Card id="return" title="Rendimiento acumulado">
+          <Card summary id="return" title="Rendimiento acumulado">
             <BigFigure amount={performance.return.amount} />
             <div className="mt-3.5">
               <ReturnLine value={performance.return} />

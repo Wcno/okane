@@ -1,24 +1,26 @@
 @import '@fontsource-variable/figtree';
 @import 'tailwindcss';
 
-/* Shared theme variables keep the UI neutral; Category, chart and status colors belong to data. */
+/* Actions, financial signs and data series have independent roles. */
 :root {
   color-scheme: light;
 
-  --page: #f4f4f1;
+  --page: #f1f6f5;
   --surface: #ffffff;
-  --surface-2: #f6f6f3;
-  --ink: #131316;
-  --ink-2: #55555c;
-  --ink-3: #6b6b72;
-  --line: #e8e7e2;
-  --line-strong: #d4d3cd;
-  --primary: #131316;
+  --surface-2: #edf4f3;
+  --ink: #102f35;
+  --ink-2: #39565d;
+  --ink-3: #526970;
+  --line: #dbe7e5;
+  --line-strong: #758d8d;
+  --primary: #006f69;
   --on-primary: #ffffff;
-
-  --series: #2a78d6;
-  --good: #006300;
-  --critical: #c22f2f;
+  --selected: #d4f5ec;
+  --summary: #d9f5ec;
+  --reserved: #b96808;
+  --series: #524ac7;
+  --good: #067143;
+  --critical: #b02a45;
 
   --cat-0: #898781;
   --cat-1: #2a78d6;
@@ -29,28 +31,30 @@
   --cat-6: #008300;
   --cat-7: #6250d6;
 
-  --card-shadow: 0 1px 2px rgb(19 19 22 / 0.04), 0 10px 28px -16px rgb(19 19 22 / 0.12);
-  --floating-shadow: 0 2px 6px rgb(19 19 22 / 0.08), 0 18px 40px -14px rgb(19 19 22 / 0.28);
+  --card-shadow: 0 1px 2px rgb(14 64 66 / 0.04), 0 10px 28px -16px rgb(14 64 66 / 0.12);
+  --floating-shadow: 0 2px 6px rgb(14 64 66 / 0.08), 0 18px 40px -14px rgb(14 64 66 / 0.28);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
 
-    --page: #101012;
-    --surface: #1a1a1d;
-    --surface-2: #232327;
-    --ink: #f1f0ec;
-    --ink-2: #c1c0b8;
-    --ink-3: #98978f;
-    --line: #2a2a2e;
-    --line-strong: #3c3c41;
-    --primary: #f1f0ec;
-    --on-primary: #131316;
-
-    --series: #3987e5;
-    --good: #2fbd2f;
-    --critical: #e66767;
+    --page: #0b1c23;
+    --surface: #142c34;
+    --surface-2: #203a42;
+    --ink: #eefaf7;
+    --ink-2: #c4dcda;
+    --ink-3: #a5bfbe;
+    --line: #2a464e;
+    --line-strong: #6a898d;
+    --primary: #67e4cf;
+    --on-primary: #073334;
+    --selected: #184c4c;
+    --summary: #103f40;
+    --reserved: #ffbb59;
+    --series: #b4acff;
+    --good: #69e4a5;
+    --critical: #ff93a4;
 
     --cat-0: #898781;
     --cat-1: #3987e5;
@@ -79,6 +83,9 @@
   --color-line-strong: var(--line-strong);
   --color-primary: var(--primary);
   --color-on-primary: var(--on-primary);
+  --color-selected: var(--selected);
+  --color-summary: var(--summary);
+  --color-reserved: var(--reserved);
   --color-series: var(--series);
   --color-good: var(--good);
   --color-critical: var(--critical);
@@ -113,13 +120,19 @@
   }
 
   ::selection {
-    background: color-mix(in oklab, var(--series) 26%, transparent);
+    background: color-mix(in oklab, var(--primary) 22%, transparent);
     color: var(--ink);
   }
 
   :focus-visible {
-    outline: 2px solid var(--ink);
+    outline: 2px solid var(--primary);
     outline-offset: 2px;
+  }
+
+  button:enabled,
+  select,
+  input:is([type='checkbox'], [type='radio']) {
+    cursor: pointer;
   }
 
   a {
@@ -129,13 +142,56 @@
   input,
   select,
   textarea {
-    caret-color: var(--series);
+    caret-color: var(--primary);
+    accent-color: var(--primary);
   }
 
   h1,
   h2,
   h3 {
     text-wrap: balance;
+  }
+}
+
+/* The rail keeps its own high contrast palette in both themes. */
+.sidebar {
+  --ink: #f5fffd;
+  --ink-2: #c5e1df;
+  --primary: #89f3d9;
+  --on-primary: #073737;
+  --line: #ffffff26;
+  --surface: #13474a;
+  --selected: #8cebd3;
+  background: #0b393d;
+  color: var(--ink);
+  scrollbar-color: #497476 transparent;
+}
+
+@media (prefers-color-scheme: dark) {
+  .sidebar {
+    background: #09272f;
+  }
+}
+
+/* The bay engraving takes its paper color from the surrounding panel. */
+.bay {
+  background: #bcefe0;
+  isolation: isolate;
+}
+
+.bay img {
+  mix-blend-mode: multiply;
+}
+
+@media (prefers-color-scheme: dark) {
+  .bay {
+    background: #0c4447;
+  }
+
+  .bay img {
+    filter: invert(1) grayscale(1);
+    mix-blend-mode: screen;
+    opacity: 0.8;
   }
 }
 
@@ -163,7 +219,7 @@ dialog.sheet[open] {
 }
 
 dialog.sheet::backdrop {
-  background: rgb(10 10 12 / 0.42);
+  background: rgb(3 26 32 / 0.58);
   transition:
     opacity 200ms linear,
     overlay 220ms allow-discrete,
@@ -182,8 +238,11 @@ dialog.sheet[open]::backdrop {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  dialog.sheet,
+  *,
+  *::before,
+  *::after,
   dialog.sheet::backdrop {
-    transition: none;
+    transition: none !important;
+    animation: none !important;
   }
 }

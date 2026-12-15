@@ -28,7 +28,7 @@ const share = (percent: string | null) => (percent === null ? 'No aplica' : `${p
 /** What the cryptocurrencies are worth together, what they cost and their share of every Position. */
 function SummaryCard({ summary }: { summary: CryptoSummary }) {
   return (
-    <Card id="crypto-value" title="Valor en criptomonedas" link={{ to: '/investments/positions', text: 'Posiciones' }}>
+    <Card summary id="crypto-value" title="Valor en criptomonedas" link={{ to: '/investments/positions', text: 'Posiciones' }}>
       <BigFigure amount={summary.value} />
       <div className="mt-3.5">
         <ReturnLine value={summary.return} suffix="sobre lo que te costaron" />
@@ -59,7 +59,7 @@ function HoldingRow({ holding, tone }: { holding: CryptoHolding; tone: string })
       <div className="flex items-start gap-3">
         <span aria-hidden="true" className="mt-2 size-2.5 shrink-0 rounded-full" style={{ backgroundColor: tone }} />
         <div className="min-w-0 flex-1">
-          <h3 className="break-words text-[1rem] font-medium">{describeAsset(asset)}</h3>
+          <h3 className="break-words text-[1.05rem] font-semibold">{describeAsset(asset)}</h3>
           <p className="mt-0.5 break-words text-[0.87rem] leading-snug text-ink-3">
             {unitsPhrase(position.units)} · costo promedio {formatPrice(position.averageCost)}
           </p>
@@ -94,7 +94,7 @@ function HoldingRow({ holding, tone }: { holding: CryptoHolding; tone: string })
             </Link>
             <Link
               to={`/investments/assets/${asset.id}/price`}
-              className="inline-flex min-h-[44px] items-center text-[0.87rem] font-medium text-ink-2 underline underline-offset-2 hover:text-ink"
+              className="inline-flex min-h-[44px] items-center text-[0.87rem] font-semibold text-primary underline underline-offset-2 hover:text-ink"
             >
               Corregir precio de {asset.symbol}
             </Link>
@@ -102,7 +102,7 @@ function HoldingRow({ holding, tone }: { holding: CryptoHolding; tone: string })
         </div>
         <div className="shrink-0 text-right">
           <p className="text-[1rem] font-semibold tabular-nums">{formatMoney(position.value)}</p>
-          <p className="mt-0.5 text-[0.87rem] text-ink-3">
+          <p className="mt-0.5 text-[0.87rem] font-semibold text-series">
             <span className="sr-only">Parte de tus criptomonedas: </span>
             {share(holding.cryptoPercent)}
           </p>

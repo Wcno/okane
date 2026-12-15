@@ -133,7 +133,7 @@ function NewTokenCard({ onCreated }: { onCreated: (created: { name: string; secr
           <legend className="text-[0.9rem] font-medium text-ink-2">Permisos</legend>
           <div className="mt-1.5 space-y-2">
             {TOKEN_SCOPES.map((scope) => (
-              <label key={scope.value} className="flex min-h-[44px] cursor-pointer items-start gap-3 rounded-xl border border-line p-3">
+              <label key={scope.value} className="flex min-h-[44px] cursor-pointer items-start gap-3 rounded-xl border border-line p-3 has-checked:border-primary has-checked:bg-selected">
                 <input
                   type="checkbox"
                   checked={scopes.includes(scope.value)}
@@ -276,10 +276,10 @@ function TokenRow({ token, onRevoked }: { token: PersonalToken; onRevoked: () =>
         )}
       </div>
       {asking && (
-        <div role="group" aria-label={`Confirmar revocación de ${token.name}`} className="mt-3 rounded-2xl bg-surface-2 p-3.5">
+        <div role="group" aria-label={`Confirmar revocación de ${token.name}`} className="mt-3 rounded-2xl bg-critical/10 p-3.5">
           <p className="text-[0.95rem]">Los scripts que usen este token dejarán de funcionar de inmediato.</p>
           <div className="mt-3 flex flex-wrap gap-3">
-            <button type="button" onClick={revoke} disabled={isSubmitting} className={smallSecondaryButtonClassName}>
+            <button type="button" onClick={revoke} disabled={isSubmitting} className="min-h-[44px] wrap-anywhere rounded-full bg-critical px-4 py-2 font-semibold text-surface">
               {isSubmitting ? 'Revocando…' : `Sí, revocar ${token.name}`}
             </button>
             <button type="button" onClick={() => setAsking(false)} className={smallSecondaryButtonClassName}>

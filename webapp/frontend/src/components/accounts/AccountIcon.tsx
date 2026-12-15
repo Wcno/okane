@@ -1,7 +1,11 @@
 import { ChartLine, CreditCard, PiggyBank, Wallet } from 'lucide-react'
 import type { Account } from '../../accounts/api'
 
-/** Neutral icon chip of an Account (DESIGN.md: color belongs to data, not to Accounts). */
+const tones = {
+  spending: 'bg-selected text-primary',
+  savings: 'bg-good/10 text-good',
+  investment: 'bg-series/12 text-series',
+}
 export function AccountIcon({ account }: { account: Pick<Account, 'type' | 'balance'> }) {
   const Icon =
     account.type === 'savings'
@@ -13,7 +17,7 @@ export function AccountIcon({ account }: { account: Pick<Account, 'type' | 'bala
           ? CreditCard
           : Wallet
   return (
-    <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-surface-2 text-ink-2">
+    <span className={`grid size-10 shrink-0 place-items-center rounded-xl ${tones[account.type]}`}>
       <Icon size={19} aria-hidden="true" />
     </span>
   )

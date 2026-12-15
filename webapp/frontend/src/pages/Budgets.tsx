@@ -1,8 +1,9 @@
 import { PiggyBank } from 'lucide-react'
 import { useLocation, useSearchParams } from 'react-router-dom'
 import { hasBudget, type Budget, type BudgetLine } from '../budgets/api'
-import { describeBudget, unbudgetedWithSpending } from '../budgets/presentation'
+import { unbudgetedWithSpending } from '../budgets/presentation'
 import { useBudgetMonth } from '../budgets/useBudgetMonth'
+import { BudgetRow } from '../components/budgets/BudgetRow'
 import { MonthSwitcher } from '../components/budgets/MonthSwitcher'
 import { CategoryChip } from '../components/expenses/CategoryChip'
 import { Money } from '../components/Money'
@@ -14,21 +15,6 @@ import { sumAmounts } from '../lib/decimal'
 import { formatMoney } from '../lib/money'
 import { isMonth, monthName, monthOf } from '../lib/months'
 import { noticeFrom } from '../lib/notice'
-
-function BudgetRow({ budget }: { budget: Budget }) {
-  const { title, details } = describeBudget(budget)
-  return (
-    <RecordRow
-      to={`/budgets/${budget.id}/edit`}
-      action="Editar Presupuesto"
-      icon={<CategoryChip categoryId={budget.categoryId} />}
-      title={title}
-      details={details}
-      amount={budget.remaining}
-      colorAmount
-    />
-  )
-}
 
 function UnbudgetedRow({ line }: { line: BudgetLine }) {
   const name = categoryById(line.categoryId).name
@@ -51,12 +37,12 @@ function Totals({ budgets }: { budgets: Budget[] }) {
     { label: 'Restante', value: <Money amount={sumAmounts(budgets.map((budget) => budget.remaining))} /> },
   ]
   return (
-    <section aria-label="Resumen del mes" className={`${cardClassName} mb-4 max-w-[44rem] lg:mb-5`}>
-      <dl className="grid grid-cols-3 gap-3">
+    <section aria-label="Resumen del mes" className="rounded-card border border-primary/15 bg-summary p-4 shadow-card sm:p-6">
+      <dl className="grid grid-cols-3 gap-2">
         {figures.map((figure) => (
           <div key={figure.label} className="min-w-0">
-            <dt className="text-[0.87rem] text-ink-3">{figure.label}</dt>
-            <dd className="mt-0.5 break-words text-[1.1rem] font-semibold tabular-nums">{figure.value}</dd>
+            <dt className="text-[0.82rem] font-medium text-ink-2 sm:text-[0.95rem]">{figure.label}</dt>
+            <dd className="mt-0.5 wrap-anywhere text-[1.05rem] sm:text-[1.5rem] font-semibold tabular-nums">{figure.value}</dd>
           </div>
         ))}
       </dl>
@@ -71,7 +57,7 @@ function Month({ budgets, unbudgeted }: { budgets: Budget[]; unbudgeted: BudgetL
         <>
           <Totals budgets={budgets} />
           <section aria-labelledby="budgeted-title" className={cardClassName}>
-            <h2 id="budgeted-title" className="text-[1rem] font-medium text-ink-2">
+            <h2 id="budgeted-title" className="text-[1.08rem] font-semibold tracking-[-0.01em]">
               Restante por Categoría
             </h2>
             <ul className="mt-3 divide-y divide-line">
@@ -84,7 +70,7 @@ function Month({ budgets, unbudgeted }: { budgets: Budget[]; unbudgeted: BudgetL
       )}
       {unbudgeted.length > 0 && (
         <section aria-labelledby="unbudgeted-title" className={cardClassName}>
-          <h2 id="unbudgeted-title" className="text-[1rem] font-medium text-ink-2">
+          <h2 id="unbudgeted-title" className="text-[1.08rem] font-semibold tracking-[-0.01em]">
             Gastado sin Presupuesto
           </h2>
           <ul className="mt-3 divide-y divide-line">
