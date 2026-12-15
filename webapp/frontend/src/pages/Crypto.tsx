@@ -144,7 +144,7 @@ function HoldingsCard({ summary }: { summary: CryptoSummary }) {
   )
 }
 
-/** The cryptocurrencies among the Positions, apart from stocks and funds (docs/spec.md, story 77). */
+/** The cryptocurrencies among the Positions, apart from stocks and funds (docs/spec.md, story 80). */
 export function Crypto() {
   const { state, retry } = useLoaded(async () => cryptoSummary(await listPositions()))
   const hasHoldings = state.status === 'ready' && state.value.holdings.length > 0
