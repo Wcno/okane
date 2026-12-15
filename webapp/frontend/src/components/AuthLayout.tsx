@@ -8,7 +8,7 @@ import { Logo } from './Logo'
 export function AuthLayout({ title, intro, children }: { title: string; intro?: ReactNode; children: ReactNode }) {
   useDocumentTitle(title)
   return (
-    <div className="grid min-h-dvh grid-rows-[auto_1fr] bg-surface p-3 lg:grid-cols-2 lg:grid-rows-1 lg:p-5">
+    <div className="auth-layout grid min-h-dvh grid-rows-[auto_1fr] bg-surface p-3 text-ink lg:grid-cols-2 lg:grid-rows-1 lg:p-5">
       <header className="bay relative overflow-hidden rounded-card lg:min-h-[38rem]">
         <img
           src={bay}

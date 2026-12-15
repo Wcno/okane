@@ -40,6 +40,8 @@ test('returning from recovery keeps the intended destination', async ({ page, re
   await page.goto('/accounts')
   await page.getByRole('link', { name: '¿Olvidaste tu contraseña?' }).click()
   await page.getByRole('link', { name: 'Inicia sesión' }).click()
+  // Both forms have a Correo field. Wait for the login form to replace the recovery form.
+  await expect(page.getByRole('heading', { name: 'Iniciar sesión', level: 1 })).toBeVisible()
   await fillCredentials(page, email, PASSWORD)
   await page.getByRole('button', { name: 'Iniciar sesión' }).click()
   await expect(page).toHaveURL(/\/accounts$/)
