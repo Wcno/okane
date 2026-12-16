@@ -1,4 +1,5 @@
-FROM python:3.14-slim
+# The official image through the AWS public mirror; Docker Hub limits anonymous pulls from CI.
+FROM public.ecr.aws/docker/library/python:3.14-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
