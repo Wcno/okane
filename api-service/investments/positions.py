@@ -8,8 +8,13 @@ service's closing price and the last transaction's price, the last one flagged a
 
 from decimal import ROUND_HALF_UP, Decimal
 
+from django.utils import timezone
+
+from accounts import clock
+from investments import quotes
 from investments.holdings import ZERO, Holding, exact, replay
-from investments.models import InvestmentTransaction, QuotedPrice, ReferencePrice
+from investments.models import InvestmentTransaction, ReferencePrice
+from investments.prices import close_current, market_prices
 
 CENT = Decimal("0.01")
 EIGHT_PLACES = Decimal("0.00000001")
@@ -100,12 +105,12 @@ def held(user_id, as_of):
     manual = {}
     for price in ReferencePrice.objects.filter(
         user_id=user_id, date__lte=as_of, asset_id__in=last_transaction.keys()
-    ).order_by("date"):
+    ).order_by("asset_id", "-date").distinct("asset_id"):
         manual[price.asset_id] = price
     quoted = {}
-    for price in QuotedPrice.objects.filter(
+    for price in market_prices().filter(
         date__lte=as_of, asset_id__in=last_transaction.keys()
-    ).order_by("date"):
+    ).order_by("asset_id", "-date").distinct("asset_id"):
         quoted[price.asset_id] = price
 
     grouped = {}
@@ -117,6 +122,7 @@ def held(user_id, as_of):
     return [
         {
             "asset": asset,
+            "market_close": quoted.get(asset.id),
             "price": reference_price(
                 last_transaction[asset.id], manual.get(asset.id), quoted.get(asset.id)
             ),
@@ -130,13 +136,28 @@ def held(user_id, as_of):
 def positions_of(user_id, as_of):
     """The User's Positions at the end of `as_of`, grouped by Asset and ordered by value."""
     positions = []
+    service = quotes.provider()
+    today = clock.today()
+    now = timezone.now()
     for entry in held(user_id, as_of):
         holdings = entry["holdings"]
         total = Holding(
             sum((holding.units for _, holding in holdings), ZERO),
             sum((holding.cost for _, holding in holdings), ZERO),
         )
-        value = value_of(total.units, entry["price"])
+        # The Account is the unit of valuation. Sum the same cent amounts as
+        # account_figures, while keeping the weighted cost at full precision.
+        value = sum(value_of(h.units, entry["price"]) for _, h in holdings)
+        quoted = entry["market_close"]
+        market_close = None
+        if quoted is not None:
+            market_value = sum(value_of(h.units, {"value": quoted.value}) for _, h in holdings)
+            market_close = {
+                "price": fixed(quoted.value, EIGHT_PLACES),
+                "value": fixed(market_value, CENT),
+                "date": quoted.date.isoformat(),
+                "provider": quoted.provider,
+            }
         positions.append(
             {
                 "asset": represent_asset(entry["asset"]),
@@ -144,6 +165,9 @@ def positions_of(user_id, as_of):
                 "cost": fixed(total.cost, CENT),
                 "average_cost": fixed(total.average_cost, EIGHT_PLACES),
                 "price": represent_price(entry["price"]),
+                "market_close": market_close,
+                "can_refresh": as_of == today and service is not None and service.supports(entry["asset"]),
+                "close_current": as_of == today and quoted is not None and close_current(entry["asset"], quoted.date, now),
                 "value": f"{value:f}",
                 "accounts": [
                     {

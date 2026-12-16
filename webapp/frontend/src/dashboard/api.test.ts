@@ -10,6 +10,7 @@ const json = (status: number, body?: unknown) =>
 
 const body = {
   month: '2026-11',
+  today: '2026-11-16',
   days_left: 15,
   available: '550.00',
   spending_balance: '750.00',
@@ -17,6 +18,7 @@ const body = {
   committed_count: 1,
   per_day: '36.66',
   net_worth: '1250.00',
+  investments: { cash: '100.00', positions_value: '400.00', estimated: true },
   income: '100.00',
   expenses: '30.00',
   net_savings: '70.00',
@@ -63,12 +65,16 @@ describe('getDashboard', () => {
 
     expect(dashboard).toMatchObject({
       month: '2026-11',
+      today: '2026-11-16',
       daysLeft: 15,
       available: '550.00',
       spendingBalance: '750.00',
       committedCount: 1,
       perDay: '36.66',
       netWorth: '1250.00',
+      investments: { cash: '100.00', positionsValue: '400.00', estimated: true },
+      income: '100.00',
+      expenses: '30.00',
       netSavings: '70.00',
     })
     expect(dashboard.budgets[0]).toMatchObject({ id: 3, categoryId: 2, remaining: '260.00' })

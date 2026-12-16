@@ -1,5 +1,5 @@
 import { HandCoins } from 'lucide-react'
-import { useLocation, useSearchParams } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
 import { MonthSwitcher } from '../components/budgets/MonthSwitcher'
 import { IncomeSourceChip } from '../components/incomeSources/IncomeSourceChip'
 import { Money } from '../components/Money'
@@ -10,7 +10,7 @@ import { UNASSIGNED_NAME } from '../incomeSources/catalog'
 import { archivedWithIncome, groupIncomeSources, incomeSourcesOf } from '../incomeSources/presentation'
 import { lastDayOfMonth, todayInPanama } from '../lib/dates'
 import { isMonth, monthName, monthOf } from '../lib/months'
-import { noticeFrom } from '../lib/notice'
+import { useScreenNotice } from '../lib/notice'
 import { useLoaded } from '../lib/useLoaded'
 
 const createAction = { to: '/income-sources/create', label: 'Nueva Fuente', shortLabel: 'Nueva' }
@@ -91,8 +91,8 @@ export function IncomeSources() {
   const currentMonth = monthOf(todayInPanama())
   const asked = params.get('month') ?? ''
   const month = isMonth(asked) ? asked : currentMonth
-  const { state, retry } = useLoaded(() => listIncomeSources(month), month)
-  const notice = noticeFrom(useLocation().state)
+  const { state, retry } = useLoaded(() => listIncomeSources(month), { scope: month })
+  const notice = useScreenNotice()?.notice ?? null
   const page = state.status === 'ready' ? state.value : null
   const isEmpty = page !== null && page.sources.length === 0 && Number(page.total) === 0
 

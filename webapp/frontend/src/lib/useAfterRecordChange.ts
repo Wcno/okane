@@ -1,6 +1,5 @@
 import { useCallback } from 'react'
-import { useNavigate } from 'react-router-dom'
-import type { ScreenNotice } from './notice'
+import { useNavigateWithNotice, type ScreenNotice } from './notice'
 import type { RecordChange } from './recordChange'
 
 /**
@@ -20,7 +19,7 @@ export function useAfterRecordChange<Entry, Account>({
   loadAccounts: (entry: Entry) => Promise<Array<Account | undefined>>
   notice: (change: RecordChange, entry: Entry, accounts: Array<Account | undefined>) => string
 }) {
-  const navigate = useNavigate()
+  const navigate = useNavigateWithNotice()
   return useCallback(
     async (change: RecordChange, entry: Entry) => {
       const accounts = await loadAccounts(entry)

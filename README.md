@@ -35,12 +35,12 @@ cotizaciones del proveedor.
 
 ## Alcance
 
-La [especificación](docs/spec.md) aprobada cubre 76 historias de usuario y 58
-casos de uso, entre ellos los 28 casos originales del curso. Además de esos,
-incluye:
+La [especificación](docs/spec.md) aprobada cubre 80 historias de usuario y 63
+casos de uso, entre ellos los 28 casos originales del curso. También permite gestionar las siguientes operaciones.
 
 - Ingresos, Transferencias y reservas de Pagos recurrentes que quedan
   comprometidas hasta que el Usuario las confirma o las cancela.
+- Clasificación de Ingresos por Fuente y consulta de totales mensuales.
 - Una Vista de Movimientos con filtros para los seis tipos de registro.
 - Proyecciones de ahorro e inversión con hasta tres escenarios.
 - Preferencias visuales por Usuario.
@@ -48,7 +48,7 @@ incluye:
 - Una API pública autenticada para scripts personales, con OpenAPI y un ejemplo
   en Google Apps Script.
 
-Los 28 casos del curso necesitan 13 de los 25 tickets; ver la
+Los 28 casos del curso necesitan 13 de los 25 tickets del plan original, ver la
 [ruta mínima](docs/plan-de-trabajo.md#ruta-mínima-para-los-28-casos-del-curso).
 
 ## Ejecutar el sistema completo
@@ -104,6 +104,38 @@ está sano y `bash scripts/smoke-test.sh` comprueba el sistema en marcha.
 Detenlo con `docker compose down`; agrega `--volumes` para borrar también las
 bases de datos.
 
+## Ver el valor de las inversiones
+
+En **Panel → Patrimonio** se distinguen el valor de las posiciones y el
+efectivo del bróker. En **Inversiones → Posiciones** se ven las unidades,
+el costo, la ganancia o pérdida sobre las unidades abiertas y el origen y la
+fecha de cada precio. El cierre diario puede ser de una sesión anterior.
+Okane no ofrece precios intradía. Puedes [probar el flujo de mercado en un
+entorno aislado](docs/use-case-verification.md#prueba-opcional-con-el-proveedor).
+
+1. Para activar la consulta de mercado, guarda tu clave personal de
+   [Twelve Data](https://twelvedata.com/) en `TWELVE_DATA_API_KEY` en el
+   archivo local `.env` y usa `QUOTES_PROVIDER=auto`. Si antes elegiste
+   `sample`, cambia ese valor. La clave se queda en el servidor.
+2. Ejecuta `docker compose up --build --detach --wait`. Busca un símbolo,
+   confirma el proveedor, la bolsa y la moneda en el resultado y registra
+   una compra. Una vez confirmada, Okane pide el último cierre disponible
+   en USD. También se puede usar **Actualizar cierre** cuando haga falta.
+3. Si falla el proveedor, se conserva el último dato válido. Para ajustar el
+   importe usa **Corregir precio**. El precio más reciente manda y, a igualdad
+   de fecha, se prefiere tu corrección. El cierre sigue visible junto a ella.
+
+Sin clave, `auto` ofrece seis Activos de ejemplo. Estos permiten practicar
+operaciones y fijar precios manuales. Las posiciones de ejemplo previas
+conservan su identidad y no se convierten en instrumentos del proveedor.
+Al actualizar desde una versión anterior, los precios de muestra y los
+cierres sin verificación salen de los cálculos. Esto puede cambiar el
+Patrimonio y el Rendimiento que se mostraban, incluso en meses anteriores.
+Las operaciones, correcciones y cotizaciones antiguas se conservan.
+
+Consulta los [criterios de validación y uso de datos](docs/adr/0006-asset-search-provider.md)
+antes de ofrecer cotizaciones a terceros.
+
 ## Ejecutar solo el frontend
 
 Requisitos: Git, **Node.js 26** y **npm 11**. El `.nvmrc` del frontend declara
@@ -153,10 +185,9 @@ de escritorio y de teléfono. `e2e/tests/journey.spec.ts` recorre todo el
 producto como un Usuario (registro, Cuentas, Ingreso y Gasto, Presupuesto, Pago
 recurrente, inversión, Panel, Estado de cuenta, preferencias, token y
 eliminación del Usuario) y comprueba que un segundo Usuario no ve nada de eso;
-las demás specs profundizan en cada área. El stack corre con
-`QUOTES_PROVIDER=sample` (el valor por defecto de Compose), así que las
-cotizaciones de prueba se obtienen localmente. Para usar Twelve Data, configura
-`QUOTES_PROVIDER=twelvedata` y `TWELVE_DATA_API_KEY`. Las fechas salen
+las demás specs profundizan en cada área. El [mapa de verificación](docs/use-case-verification.md)
+identifica las pruebas de los 63 casos de uso. Usa un entorno de prueba
+aislado con `QUOTES_PROVIDER=sample` o `auto` sin clave. Las fechas salen
 del reloj del propio stack, en hora de Panamá. El CI las corre en cada pull
 request después del smoke test, sobre una base de datos nueva, y guarda las
 capturas y el reporte cuando una falla.
@@ -169,11 +200,10 @@ npx playwright install chromium
 npm test
 ```
 
-Define `E2E_BASE_URL` para probar un stack en otro puerto. Los recorridos
-valoran las Posiciones con la última Transacción de inversión, así que córrelos
-en un stack con `price-refresher` apagado (`--scale price-refresher=0`, como
-hace el CI) y que nunca haya guardado un precio cotizado; solo el ciclo de
-compra y venta lee el Precio de referencia de la API, y pasa en ambos casos.
+Define `E2E_BASE_URL` para probar un stack en otro puerto. El catálogo de
+ejemplo no genera cotizaciones. Las pruebas simulan las respuestas del
+proveedor y valoran las demás Posiciones por última operación o precio
+manual. El CI desactiva `price-refresher` durante esos recorridos.
 
 ### Stacks en paralelo con worktrees
 
@@ -195,8 +225,8 @@ fijos de los contenedores.
 |---|---|
 | [PRODUCT.md](PRODUCT.md) | Público, objetivos del producto y restricciones |
 | [GLOSSARY.md](GLOSSARY.md) | Vocabulario canónico del dominio en español |
-| [docs/spec.md](docs/spec.md) | Especificación versionada con 76 historias de usuario |
-| [docs/matrices.md](docs/matrices.md) | 58 casos de uso con rutas, endpoints, tablas y contenedores |
+| [docs/spec.md](docs/spec.md) | Especificación versionada con 80 historias de usuario |
+| [docs/matrices.md](docs/matrices.md) | 63 casos de uso con rutas, endpoints, tablas y contenedores |
 | [docs/contratos.md](docs/contratos.md) | Contratos verificables y ejemplos numéricos |
 | [docs/adr/](docs/adr/) | Decisiones de arquitectura, ADR 0001 a 0006 |
 | [docs/plan-de-trabajo.md](docs/plan-de-trabajo.md) | Los 25 tickets en un orden de dependencias válido |
@@ -219,8 +249,8 @@ de aceptación y dependencias nativas de GitHub.
 ## Arquitectura
 
 El curso fija cuatro contenedores; en producción y en Compose corre además
-`price-refresher`, que actualiza una vez al día los Precios de referencia
-cotizados con la imagen de `api-service` y no atiende solicitudes.
+`price-refresher`, que comprueba qué cierres diarios faltan y espera 15
+minutos entre rondas. Usa la imagen de `api-service` y no atiende solicitudes.
 
 | Contenedor | Tecnología | Responsabilidad |
 |---|---|---|

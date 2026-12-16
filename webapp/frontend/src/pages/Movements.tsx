@@ -1,5 +1,5 @@
 import { useCallback, useMemo } from 'react'
-import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import type { Account } from '../accounts/api'
 import { offeredAccounts } from '../accounts/presentation'
 import { useAccounts } from '../accounts/useAccounts'
@@ -7,25 +7,16 @@ import { smallSecondaryButtonClassName } from '../components/buttons'
 import { CategoryChip } from '../components/expenses/CategoryChip'
 import { IncomeChipOf } from '../components/incomeSources/IncomeSourceChip'
 import { TradeChip } from '../components/investments/TradeChip'
+import { filterKey, hasAddressFilter as namesFilter, readFilter, writeFilter } from '../components/movements/address'
 import { MovementFilters } from '../components/movements/MovementFilters'
 import { DayFeed, type FeedGroup } from '../components/record/DayFeed'
 import { RecordRow } from '../components/screen/RecordRow'
 import { EmptyState, NoticeBanner, Pending, ScreenHeader } from '../components/screen/Screen'
 import { TransferChip } from '../components/transfers/TransferChip'
-import { isCalendarDay, todayInPanama } from '../lib/dates'
-import { noticeFrom } from '../lib/notice'
+import { todayInPanama } from '../lib/dates'
+import { useScreenNotice } from '../lib/notice'
 import { useRecordFeed } from '../lib/useRecordFeed'
-import {
-  MOVEMENT_TYPES,
-  isMovementType,
-  listMovements,
-  movementKey,
-  onlyIncomes,
-  type IncomeSourceFilter,
-  type Movement,
-  type MovementFilter,
-  type MovementType,
-} from '../movements/api'
+import { MOVEMENT_TYPES, listMovements, movementKey, onlyIncomes, type Movement, type MovementFilter } from '../movements/api'
 import { describeMovement, movementTypeFilterNames } from '../movements/presentation'
 import { useMovementsRevision } from '../movements/revision'
 import { movementViews, sameTypes, type Create, type MovementViewName, type Need } from '../movements/views'
@@ -64,43 +55,9 @@ function Row({ movement, accounts }: { movement: Movement; accounts: Map<number,
   )
 }
 
-const dayParam = (text: string | null) => (text !== null && isCalendarDay(text) ? text : '')
-
-/** The `source` of the address: an Income Source id, or `none` for the Incomes without one. */
-function sourceParam(text: string | null): IncomeSourceFilter | null {
-  if (text === 'none') return 'none'
-  return text !== null && /^[1-9]\d*$/.test(text) ? Number(text) : null
-}
-
-function readFilter(search: string, preset: MovementType[]): MovementFilter {
-  const params = new URLSearchParams(search)
-  const account = params.get('account')
-  const named = params.getAll('type').filter(isMovementType)
-  const types = named.length > 0 ? named : preset
-  return {
-    types,
-    accountId: account !== null && /^[1-9]\d*$/.test(account) ? Number(account) : null,
-    from: dayParam(params.get('from')),
-    to: dayParam(params.get('to')),
-    incomeSource: onlyIncomes(types) ? sourceParam(params.get('source')) : null,
-  }
-}
-
-function writeFilter(filter: MovementFilter): URLSearchParams {
-  const params = new URLSearchParams()
-  for (const type of filter.types) params.append('type', type)
-  if (filter.accountId !== null) params.set('account', String(filter.accountId))
-  if (filter.from) params.set('from', filter.from)
-  if (filter.to) params.set('to', filter.to)
-  if (filter.incomeSource !== null) params.set('source', String(filter.incomeSource))
-  return params
-}
-
 const isReversed = (filter: MovementFilter) => filter.from !== '' && filter.to !== '' && filter.from > filter.to
 
 const EMPTY_PAGE = { records: [], total: 0, nextPage: null }
-
-const FILTER_PARAMS = ['type', 'account', 'from', 'to', 'source']
 
 /** The records split under one heading per type, in the order the filter lists the types. */
 function groupByType(movements: Movement[]): FeedGroup<Movement>[] {
@@ -122,7 +79,7 @@ function MovementsView({ view, preferences }: { view: MovementViewName; preferen
   const navigate = useNavigate()
   const search = params.toString()
   // An address that names a filter prevails over the preferences, which never reach the routes of one kind.
-  const hasAddressFilter = FILTER_PARAMS.some((name) => params.has(name))
+  const hasAddressFilter = namesFilter(params)
   const today = todayInPanama()
   const filter = useMemo(() => {
     if (hasAddressFilter || preferences === null) return readFilter(search, preset.types)
@@ -133,9 +90,11 @@ function MovementsView({ view, preferences }: { view: MovementViewName; preferen
     [filter],
   )
   const revision = useMovementsRevision()
-  const { state, retry, showMore } = useRecordFeed(load, `${search}#${revision}`, movementKey)
+  // While another filter loads, the records of the previous one leave instead of standing for it.
+  const query = filterKey(filter)
+  const { state, retry, showMore } = useRecordFeed(load, revision, movementKey, query)
   const accounts = useAccounts()
-  const notice = noticeFrom(useLocation().state)
+  const notice = useScreenNotice()?.notice ?? null
   const known = accounts.state.status === 'ready' ? accounts.state.value : []
   const byId = new Map(known.map((account) => [account.id, account]))
   const loading = accounts.state.status !== 'ready'
@@ -166,8 +125,11 @@ function MovementsView({ view, preferences }: { view: MovementViewName; preferen
     // Another type is another screen: the older routes only open their own kind.
     if (view !== 'all' && !sameTypes(next.types, preset.types)) {
       navigate(`/movements?${writeFilter(next)}`, { replace: true })
+    } else if (view === 'all') {
+      setParams(writeFilter(next), { replace: true })
     } else {
-      setParams(writeFilter({ ...next, types: view === 'all' ? next.types : [] }), { replace: true })
+      // An older route already shows every Account and day of its kind, never the preferences.
+      setParams(writeFilter({ ...next, types: [] }, { explicit: false }), { replace: true })
     }
   }
 

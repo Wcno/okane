@@ -24,6 +24,7 @@ class AvailableTests(DashboardApiTestCase):
         self.assertEqual(panel["accounts"], [])
         self.assertEqual(panel["available"], "0.00")
         self.assertEqual(panel["net_worth"], "0.00")
+        self.assertIsNone(panel["investments"])
         self.assertEqual(panel["budgets"], [])
         self.assertEqual(panel["overdue"] + panel["upcoming"], [])
 
@@ -110,6 +111,15 @@ class PerDayTests(DashboardApiTestCase):
 
         self.assertEqual(panel["available"], "-300.00")
         self.assertEqual(panel["per_day"], "-20.00")
+
+    def test_less_than_a_cent_a_day_truncates_to_a_plain_zero(self):
+        # -0.05 over 15 days is -0.0033...; truncated toward zero it is zero, not "-0.00".
+        self.account(opening_balance="-0.05")
+
+        panel = self.panel()
+
+        self.assertEqual(panel["available"], "-0.05")
+        self.assertEqual(panel["per_day"], "0.00")
 
 
 class RemainingTests(DashboardApiTestCase):

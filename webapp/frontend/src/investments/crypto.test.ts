@@ -23,6 +23,9 @@ const position = (
   cost,
   averageCost: cost,
   price: { value, source: estimated ? 'last_transaction' : 'provider', date: '2026-12-14', estimated },
+  marketClose: null,
+  canRefresh: false,
+  closeCurrent: false,
   value,
   portfolioPercent: null,
   accounts: [{ accountId: 1, accountName: 'Bróker', units: '1.00000000', cost, averageCost: cost }],
@@ -84,6 +87,13 @@ describe('cryptoSummary', () => {
     expect(summary.return).toEqual({ amount: '0.00', percent: null })
     expect(summary.portfolioPercent).toBeNull()
     expect(summary.holdings[0].cryptoPercent).toBeNull()
+  })
+
+  it('keeps every cent of a large market valuation without floating-point loss', () => {
+    const summary = cryptoSummary([position(bitcoin, '90071992547409.93', '90071992547409.92')])
+
+    expect(summary.value).toBe('90071992547409.93')
+    expect(summary.return).toEqual({ amount: '0.01', percent: '0.00' })
   })
 
   it('marks the summary estimated when a cryptocurrency price is', () => {

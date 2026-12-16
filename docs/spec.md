@@ -171,7 +171,7 @@ El vocabulario es el de `GLOSSARY.md`. Los 63 casos de uso, con sus rutas y endp
 - *Libro de movimientos:* Cuentas, Ingresos con su Fuente de ingreso, Gastos, Transferencias y el cálculo del Saldo y del Estado de cuenta. El Saldo nunca se almacena ni se edita: se deriva del saldo inicial y de lo registrado (ADR 0002).
 - *Presupuesto:* Categorías, Presupuestos, Pagos recurrentes, y el cálculo de Comprometido, Restante y Disponible.
 - *Portafolio:* Activos, Transacciones de inversión, Posiciones con costo promedio, Aporte neto y Rendimiento. La Cuenta de inversión guarda efectivo y solo se fondea por Transferencia (ADR 0003).
-- *Cotizaciones:* un adaptador detrás de una interfaz pequeña (buscar un Activo, precio actual, precio de cierre de un mes). Guarda cada Precio de referencia con su fecha; si el servicio falla, se usa el último conocido.
+- *Cotizaciones:* el adaptador de Twelve Data busca Activos y obtiene el último cierre diario en USD. Cada precio conserva la fecha de mercado y su origen. Si el servicio falla, se conserva el último cierre válido. El catálogo de ejemplo sirve para elegir Activos sin conexión y nunca aporta precios a las valoraciones.
 - *Patrimonio:* la serie mensual y su descomposición en Ahorro neto y Rendimiento.
 - *Reloj:* la fecha de hoy se obtiene de una sola función reemplazable, en hora de Panamá.
 
@@ -182,6 +182,8 @@ El vocabulario es el de `GLOSSARY.md`. Los 63 casos de uso, con sus rutas y endp
 - Restante = Presupuesto − gastado − Comprometido de la Categoría.
 - Rendimiento de una Cuenta de inversión = valor actual (Posiciones + efectivo) − Aporte neto. El saldo inicial de esa Cuenta cuenta como primer Aporte.
 - Rendimiento del período = Rendimiento acumulado al cierre − Rendimiento acumulado al inicio.
+- Cada Posición se valora por Cuenta y Activo, al centavo. La distribución de un Activo en varias Cuentas suma esos valores. Conserva las unidades y los costos con precisión completa para el promedio ponderado.
+- El Ahorro neto del mes es la suma de los Ingresos menos la suma de los Gastos registrados. Los Saldos iniciales, Transferencias, aportes, compras, ventas, Dividendos y reservas pendientes no forman parte de esas dos sumas. Al confirmar un pago cuenta una sola vez el Gasto real.
 - Variación mensual del Patrimonio = Saldos iniciales incorporados + Ahorro neto + Rendimiento del período. La incorporación de dinero ya existente se muestra separada; con cobertura constante permanecen los dos componentes originales (ADR 0004).
 - Proyección: tasa anual nominal dividida entre 12, capitalización mensual y aporte opcional al final de cada mes. Plazo entero positivo, aporte no negativo y redondeo del resultado final.
 - Los importes monetarios usan decimal exacto de dos cifras; unidades y precios unitarios admiten hasta ocho. Se conserva precisión en productos y promedios y se redondea el efectivo al registrar la operación. La API transmite cadenas decimales. Una sola moneda, dólares.
@@ -193,14 +195,22 @@ El vocabulario es el de `GLOSSARY.md`. Los 63 casos de uso, con sus rutas y endp
 - Cada Usuario parte de una copia propia del catálogo inicial de dieciséis Categorías y puede crear más, eligiendo para cada una su nombre y su icono.
 - Cada Usuario tiene sus propias Fuentes de ingreso. Parte de un catálogo inicial (Salario, Trabajo independiente, Intereses y Otros ingresos) y puede crear, renombrar, archivar y eliminar Fuentes, igual que las Categorías. Una Fuente con Ingresos se archiva en lugar de borrarse.
 - La Fuente de un Ingreso es opcional: un Ingreso sin Fuente se muestra como «Sin fuente». Los Ingresos registrados antes de esta ampliación quedan sin Fuente; la migración no los reasigna.
-- La Fuente solo clasifica. No cambia Saldos, Disponible, Presupuestos, Ahorro neto ni Patrimonio, y no tiene Presupuesto propio. El Panel no cambia en esta versión: el resumen por Fuente vive en su propia sección.
+- La Fuente solo clasifica. No cambia Saldos, Disponible, Presupuestos, Ahorro neto ni Patrimonio, y no tiene Presupuesto propio. El resumen por Fuente vive en su propia sección.
+- El Panel muestra juntos los Ingresos, los Gastos con signo de resta y el Ahorro neto del mes. El desglose sigue disponible aunque no se pueda cargar la evolución histórica. Se puede abrir la lista del mes de cada tipo desde el desglose. El Disponible conserva su definición independiente.
+- Cuando hay Cuentas de inversión, el Panel distingue el efectivo del bróker del valor de las Posiciones, ambos ya incluidos en el Patrimonio. Se puede abrir Posiciones desde el importe y comprobar el origen de sus precios.
+- En Posiciones, el Usuario puede consultar el último cierre de mercado en USD y actualizarlo para un Activo que posee. El mismo cierre se comparte entre Usuarios, con límites de frecuencia. Se distinguen la fecha de mercado, el precio manual y la estimación por última operación. Una corrección manual propia conserva su prioridad en la misma fecha. Si el cierre difiere del precio utilizado, se identifican ambos. La consulta es de cierre diario, sin promesa de precio intradía.
+- Posiciones resume el valor de los Activos sin efectivo, el costo de lo que aún se posee y su ganancia o pérdida. Indica cuántos Activos tienen cierre de mercado. Solo muestra un total alternativo a precios de cierre cuando hay cobertura completa. El Rendimiento del portafolio incluye también efectivo, ventas y Dividendos.
+- Solo se aceptan cierres de la identidad contratada (proveedor, mercado, símbolo y USD). Un cambio de proveedor no reasigna Activos ni mezcla sus precios. Para Activos del catálogo de ejemplo o en otra moneda se registran importes manuales en USD, sin conversión implícita ni valoración automática con datos de muestra.
+- Al registrar una compra en la aplicación, Posiciones consulta el cierre de un Activo compatible si hace falta. La confirmación de la compra es independiente de esa consulta. El proceso en segundo plano comprueba periódicamente si ya terminó otra sesión de mercado. Búsquedas y actualizaciones comparten la cuota del proveedor. Las cotizaciones anteriores sin verificación se conservan para auditoría, fuera de las valoraciones.
+- En Movimientos, elegir todos los tipos, todas las Cuentas y cualquier fecha permite ver todo el historial aunque existan preferencias guardadas. Al cambiar de mes o de filtros se oculta el resumen anterior hasta recibir los datos correspondientes. Los avisos y formularios con datos financieros pertenecen al Usuario de la sesión. Tras caducar una sesión, el inicio de sesión devuelve a la pantalla pedida solo a ese mismo Usuario; otro Usuario de la misma pestaña entra al Panel.
 - El Usuario se identifica con su correo. El registro no exige verificarlo. En desarrollo los correos se imprimen en la consola.
 
 **Frontend**
 
 - React con TypeScript y Tailwind CSS, siguiendo `DESIGN.md`. Cada pantalla se verifica en teléfono y en PC, en tema claro y oscuro.
 - Los Saldos, Disponible, Restante, Ahorro neto y resultados se muestran en verde si son positivos, en rojo si son negativos y en tinta neutra si son cero. Los movimientos con dirección de efectivo muestran el signo correspondiente. Una Transferencia en la vista general tiene un importe neutro y en el Estado de cuenta muestra su efecto sobre esa Cuenta.
-- El Panel y la navegación ya existen con datos de ejemplo. Al conectar la API, las reglas de cálculo que hoy viven en el frontend se eliminan: el frontend muestra lo que `api-service` calcula.
+- El Panel muestra los importes calculados por `api-service`. Registrar, corregir o eliminar un movimiento actualiza el desglose, los Saldos y el Patrimonio.
+- Cada mes del historial del Patrimonio debe conciliar con el cierre individual de ese mes, incluso cuando cubre varios años. Para abrir una Cuenta se requiere que el día anterior al primer mes exista en el calendario.
 
 **Criptomonedas**
 

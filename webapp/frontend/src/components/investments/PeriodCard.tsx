@@ -11,7 +11,7 @@ import { Figure, ReturnLine } from './Figures'
 const firstDayOfMonth = () => `${todayInPanama().slice(0, 8)}01`
 
 function Period({ from }: { from: string }) {
-  const { state, retry } = useLoaded(async () => (await getPerformance(from)).period, from)
+  const { state, retry } = useLoaded(async () => (await getPerformance(from)).period, { scope: from })
 
   if (state.status !== 'ready') return <Pending state={state} retry={retry} loading="Calculando el período…" />
   const period = state.value

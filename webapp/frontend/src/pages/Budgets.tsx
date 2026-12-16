@@ -1,5 +1,5 @@
 import { PiggyBank } from 'lucide-react'
-import { useLocation, useSearchParams } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
 import { hasBudget, type Budget, type BudgetLine } from '../budgets/api'
 import { unbudgetedWithSpending } from '../budgets/presentation'
 import { useBudgetMonth } from '../budgets/useBudgetMonth'
@@ -14,7 +14,7 @@ import { todayInPanama } from '../lib/dates'
 import { sumAmounts } from '../lib/decimal'
 import { formatMoney } from '../lib/money'
 import { isMonth, monthName, monthOf } from '../lib/months'
-import { noticeFrom } from '../lib/notice'
+import { useScreenNotice } from '../lib/notice'
 
 function UnbudgetedRow({ line }: { line: BudgetLine }) {
   const name = categoryById(line.categoryId).name
@@ -107,7 +107,7 @@ export function Budgets() {
   const asked = params.get('month') ?? ''
   const month = isMonth(asked) ? asked : currentMonth
   const { state, retry } = useBudgetMonth(month)
-  const notice = noticeFrom(useLocation().state)
+  const notice = useScreenNotice()?.notice ?? null
 
   const budgets = state.status === 'ready' ? state.value.lines.filter(hasBudget) : []
   const unbudgeted = state.status === 'ready' ? unbudgetedWithSpending(state.value.lines) : []

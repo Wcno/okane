@@ -59,8 +59,24 @@ for every secret and is readable only by `deploy`. It differs from
 - New random values for both Django secret keys, `INTERNAL_SERVICE_KEY` and both database passwords.
 - The SMTP settings in [Email](#email).
 
-Still pending: `QUOTES_PROVIDER=twelvedata` and `TWELVE_DATA_API_KEY` for
-real prices.
+Market data activation requires a provider key and permission for the intended
+audience under the [provider's terms](https://twelvedata.com/terms). In the
+server's protected environment file, set `QUOTES_PROVIDER=auto` and
+`TWELVE_DATA_API_KEY`. Only `api-service` and `price-refresher` read the key.
+Keep the public trial credential out of deployments. With no key, `auto`
+uses the example catalog. Explicit `sample` stays offline even with a key.
+Explicit `twelvedata` without a key can only find previously stored listings.
+
+Before updating, back up both databases. Migrations `investments/0005` and
+`0006` add refresh coordination, verification and shared credit accounting.
+Old quotes cannot be authenticated retrospectively. They remain stored but
+are excluded from valuations, so review historical changes in net worth and
+returns. Transactions and manual prices keep their dates and ownership.
+
+After updating, check the `price-refresher` logs for the number of updated,
+skipped and failed instruments. For an eligible USD holding, check the
+provider and market date in **Posiciones**. An already current close uses no
+credit. See [ADR 0006](adr/0006-asset-search-provider.md) for timing and limits.
 
 Change a value with `nano ~/okane/.env`, then run the `up` command below.
 

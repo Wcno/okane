@@ -76,7 +76,7 @@ export function validateNewAccount(draft: AccountDraft, today: string): NewAccou
   if ('error' in openingBalance) {
     errors.openingBalance = [openingBalance.error === 'too-large' ? OPENING_BALANCE_TOO_LARGE : OPENING_BALANCE_INVALID]
   }
-  if (!isCalendarDay(draft.openingDate)) errors.openingDate = [OPENING_DATE_REQUIRED]
+  if (!isCalendarDay(draft.openingDate) || draft.openingDate < '0001-02-01') errors.openingDate = [OPENING_DATE_REQUIRED]
   else if (draft.openingDate > today) errors.openingDate = [OPENING_DATE_IN_FUTURE]
   if (isSavings && rateText !== '' && annualInterestRate === null) errors.annualInterestRate = [RATE_INVALID]
 

@@ -26,7 +26,7 @@ function LoadedSource({
   title: string
   children: (source: IncomeSource) => ReactNode
 }) {
-  const { state, retry } = useLoaded(() => getIncomeSource(sourceId), sourceId)
+  const { state, retry } = useLoaded(() => getIncomeSource(sourceId), { scope: sourceId })
 
   if (state.status === 'gone') return <NotHere {...notHere} back={incomeSourcesBack} />
   if (state.status !== 'ready') {

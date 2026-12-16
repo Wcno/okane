@@ -1,5 +1,7 @@
+import { sumAmounts, toCents } from '../lib/decimal'
 import type { Asset, Position } from './api'
 import type { Return } from './portfolio'
+import { percentOf, positionTotals, returnOnCost } from './valuation'
 
 /** The asset type the quotes service gives a cryptocurrency (Twelve Data's instrument_type, docs/spec.md). */
 const CRYPTO_ASSET_TYPE = 'Digital Currency'
@@ -25,49 +27,23 @@ export interface CryptoSummary {
   estimated: boolean
 }
 
-/** "1,234.56" money from the API as whole cents, so sums stay exact. */
-const toCents = (amount: string) => Math.round(Number(amount) * 100)
-
-const fromCents = (cents: number) => {
-  const sign = cents < 0 ? '-' : ''
-  const magnitude = Math.abs(cents)
-  return `${sign}${Math.floor(magnitude / 100)}.${String(magnitude % 100).padStart(2, '0')}`
-}
-
-/**
- * `part` as a percentage of `base` with two decimals, rounded half away from zero as
- * api-service rounds; null without a positive base. Integer arithmetic keeps it exact.
- */
-function percentOf(part: number, base: number): string | null {
-  if (base <= 0) return null
-  const scaled = Math.abs(part) * 10000
-  let hundredths = Math.floor(scaled / base)
-  if (2 * (scaled - hundredths * base) >= base) hundredths += 1
-  return fromCents(part < 0 ? -hundredths : hundredths)
-}
-
-const returnOf = (valueCents: number, costCents: number): Return => ({
-  amount: fromCents(valueCents - costCents),
-  percent: percentOf(valueCents - costCents, costCents),
-})
-
 /** Picks the cryptocurrencies out of the Positions, in the order the API sent them, and adds them up. */
 export function cryptoSummary(positions: Position[]): CryptoSummary {
   const crypto = positions.filter((position) => isCrypto(position.asset))
-  const allValue = positions.reduce((sum, position) => sum + toCents(position.value), 0)
-  const value = crypto.reduce((sum, position) => sum + toCents(position.value), 0)
-  const cost = crypto.reduce((sum, position) => sum + toCents(position.cost), 0)
+  const allValue = sumAmounts(positions.map(({ value }) => value))
+  const totals = positionTotals(crypto)
+  const value = toCents(totals.value)
 
   return {
     holdings: crypto.map((position) => ({
       position,
-      return: returnOf(toCents(position.value), toCents(position.cost)),
+      return: returnOnCost(position.value, position.cost),
       cryptoPercent: percentOf(toCents(position.value), value),
     })),
-    value: fromCents(value),
-    cost: fromCents(cost),
-    return: returnOf(value, cost),
-    portfolioPercent: percentOf(value, allValue),
+    value: totals.value,
+    cost: totals.cost,
+    return: totals.return,
+    portfolioPercent: percentOf(value, toCents(allValue)),
     estimated: crypto.some((position) => position.price.estimated),
   }
 }

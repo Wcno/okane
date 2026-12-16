@@ -68,7 +68,7 @@ export function InvestmentsPerformance() {
             </dl>
             {performance.estimated && (
               <p className="mt-4 max-w-[52ch] text-[0.87rem] text-ink-3">
-                Algunos precios son estimados: vienen de tu última operación, no de un precio fijado por ti.
+                Algunos precios son estimados a partir de tu última operación.
               </p>
             )}
           </Card>
@@ -113,7 +113,7 @@ export function InvestmentsPerformance() {
                       </div>
                     </div>
                     <p className="mt-0.5 text-[0.87rem] leading-snug text-ink-3">
-                      Costo {formatMoney(position.cost)} · {priceOrigin(position.price)}
+                      Costo {formatMoney(position.cost)} · {priceOrigin(position.price, position.asset.provider)}
                     </p>
                   </li>
                 ))}

@@ -48,6 +48,9 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await page.goto('/dashboard')
 
     await expect(card(page)).toContainText('$1,750.00')
+    await expect(card(page)).toContainText('Valor en posiciones$250.00')
+    await expect(card(page)).toContainText('Efectivo del bróker$300.00')
+    await expect(card(page).getByRole('link', { name: 'Valor en posiciones' })).toHaveAttribute('href', '/investments/positions')
     await expect(card(page)).toContainText('Rendimiento del período+$50.00')
     await expect(card(page)).toContainText('Ahorro neto$0.00')
     await expect(card(page).getByText('Saldos iniciales incorporados')).toBeHidden()

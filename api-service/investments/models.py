@@ -18,6 +18,8 @@ class Asset(models.Model):
     name = models.CharField(max_length=160)
     asset_type = models.CharField(max_length=60, blank=True)
     currency = models.CharField(max_length=10, blank=True)
+    # A failed lookup also consumes provider credits. Shared across workers and Users.
+    last_quote_attempt_at = models.DateTimeField(null=True)
 
     class Meta:
         ordering = ["symbol", "market", "id"]
@@ -116,6 +118,8 @@ class QuotedPrice(models.Model):
     date = models.DateField()
     provider = models.CharField(max_length=30)
     fetched_at = models.DateTimeField(auto_now=True)
+    # Before identity and session checks a demo close could carry the real provider's name.
+    verified = models.BooleanField(default=False)
 
     class Meta:
         db_table = "asset_quotes"
@@ -123,3 +127,12 @@ class QuotedPrice(models.Model):
             models.UniqueConstraint(fields=["asset", "date"], name="quoted_price_one_per_day"),
             models.CheckConstraint(condition=Q(value__gt=0), name="quoted_price_positive"),
         ]
+
+
+class QuoteQuota(models.Model):
+    """Shared UTC credit counters for searches and closings across API and scheduler workers."""
+
+    provider = models.CharField(max_length=30, primary_key=True)
+    minute = models.DateTimeField()
+    minute_used = models.PositiveIntegerField(default=0)
+    day_used = models.PositiveIntegerField(default=0)

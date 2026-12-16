@@ -1,4 +1,4 @@
-import { useNavigate, useParams } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
 import { useSignedInUser } from '../auth/context'
 import { RecordEditor } from '../components/record/RecordEditor'
 import { NotHere, Pending, ScreenHeader } from '../components/screen/Screen'
@@ -7,13 +7,13 @@ import { describeAsset, positionsBack, priceOrigin } from '../investments/presen
 import { getAssetPrice, saveAssetPrice, type AssetPrice as AssetPriceRecord } from '../investments/price'
 import { validatePrice } from '../investments/priceForm'
 import { todayInPanama } from '../lib/dates'
-import type { ScreenNotice } from '../lib/notice'
+import { useNavigateWithNotice, type ScreenNotice } from '../lib/notice'
 import { useLoaded } from '../lib/useLoaded'
 import { useRecordForm } from '../lib/useRecordForm'
 
 function PriceEditor({ record }: { record: AssetPriceRecord }) {
   const { csrfToken } = useSignedInUser()
-  const navigate = useNavigate()
+  const navigate = useNavigateWithNotice()
   const { asset, price } = record
   const { form, draft, change, errors, isSubmitting, submit } = useRecordForm({
     initial: { value: '', date: todayInPanama() },
@@ -32,7 +32,7 @@ function PriceEditor({ record }: { record: AssetPriceRecord }) {
   return (
     <>
       <p className="mb-5 max-w-[60ch] rounded-2xl bg-surface-2 p-3.5 text-[0.95rem] text-ink-2">
-        {price === null ? 'Aún no hay un precio para este Activo.' : priceOrigin(price)}
+        {price === null ? 'Aún no hay un precio para este Activo.' : priceOrigin(price, asset.provider)}
       </p>
       <RecordEditor
         formRef={form}
@@ -50,7 +50,7 @@ function PriceEditor({ record }: { record: AssetPriceRecord }) {
               inputMode="decimal"
               autoComplete="off"
               placeholder="187.35"
-              hint="Solo cambia tus valoraciones, no las de otra persona."
+              hint="Usa el precio en USD. Tu corrección tiene prioridad sobre el cierre del mismo día y solo afecta tus valoraciones."
               value={draft.value}
               onChange={(event) => change({ value: event.target.value })}
               errors={errors.value}
@@ -74,7 +74,7 @@ function PriceEditor({ record }: { record: AssetPriceRecord }) {
 /** Corrects the Reference Price of an Asset by hand; it is saved with its date and belongs to the User. */
 export function AssetPrice() {
   const id = Number(useParams().id)
-  const { state, retry } = useLoaded(() => getAssetPrice(id), id)
+  const { state, retry } = useLoaded(() => getAssetPrice(id), { scope: id })
 
   if (state.status === 'gone') {
     return <NotHere title="Corregir precio" text={state.message} back={positionsBack} />

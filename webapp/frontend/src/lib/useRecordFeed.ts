@@ -4,7 +4,7 @@ import { useSessionEnd } from './useSessionEnd'
 import { useLoaded, type Loaded } from './useLoaded'
 
 /** The pages after the first one, which belong to one load of the first page. */
-interface LaterPages<Entry> {
+export interface LaterPages<Entry> {
   firstPage: RecordPage<Entry>
   records: Entry[]
   nextPage: number | null
@@ -22,18 +22,35 @@ export interface RecordFeed<Entry> {
 const byId = (record: { id: number }) => record.id
 
 /**
+ * Applies the answer to "more" only to the pages of the first page it extends;
+ * an answer that arrives after another first page loaded is dropped.
+ */
+export function extending<Entry>(
+  firstPage: RecordPage<Entry>,
+  next: (now: LaterPages<Entry> | null) => LaterPages<Entry>,
+) {
+  return (now: LaterPages<Entry> | null) => (now !== null && now.firstPage !== firstPage ? now : next(now))
+}
+
+/**
  * The User's records of one kind, newest first. The first page loads like any
  * screen's data (and again when `revision` changes, because one changed
  * elsewhere); "more" appends the next.
+ *
+ * `query` says which records are asked for (a filter, an Account). While the
+ * first page of another query loads, the feed is loading: the records of the
+ * previous query never stand for the new one. A reload of the same query (a
+ * record changed elsewhere) keeps what is on screen until the new page arrives.
  */
 export function useRecordFeed<Entry extends { id: number }>(
   load: (page: number) => Promise<RecordPage<Entry>>,
   revision: number | string,
   /** What tells two records apart; an `id` alone when every record is of one kind. */
   identify: (record: Entry) => string | number = byId,
+  query: unknown = revision,
 ) {
   const endSession = useSessionEnd()
-  const { state, retry } = useLoaded(() => load(1), revision)
+  const { state, retry } = useLoaded(() => load(1), { reloadOn: revision, scope: query })
   const [later, setLater] = useState<LaterPages<Entry> | null>(null)
 
   const firstPage = state.status === 'ready' ? state.value : null
@@ -53,20 +70,22 @@ export function useRecordFeed<Entry extends { id: number }>(
     setLater({ ...base, more: { status: 'loading' } })
     try {
       const page = await load(base.nextPage)
-      setLater((now) => {
-        const shown = new Set([...firstPage.records, ...(now?.records ?? [])].map(identify))
-        return {
-          firstPage,
-          // A registration between two pages shifts the offsets; never show a row twice.
-          records: [...(now?.records ?? []), ...page.records.filter((record) => !shown.has(identify(record)))],
-          nextPage: page.nextPage,
-          total: page.total,
-          more: { status: 'idle' },
-        }
-      })
+      setLater(
+        extending(firstPage, (now) => {
+          const shown = new Set([...firstPage.records, ...(now?.records ?? [])].map(identify))
+          return {
+            firstPage,
+            // A registration between two pages shifts the offsets; never show a row twice.
+            records: [...(now?.records ?? []), ...page.records.filter((record) => !shown.has(identify(record)))],
+            nextPage: page.nextPage,
+            total: page.total,
+            more: { status: 'idle' },
+          }
+        }),
+      )
     } catch (error) {
       if (endSession(error)) return
-      setLater({ ...base, more: { status: 'failed', message: (error as Error).message } })
+      setLater(extending(firstPage, () => ({ ...base, more: { status: 'failed', message: (error as Error).message } })))
     }
   }, [firstPage, current, load, identify, endSession])
 

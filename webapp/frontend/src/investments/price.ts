@@ -25,6 +25,19 @@ const ASSET_GONE = 'Este Activo ya no existe. Vuelve a tus Posiciones para ver l
 
 const toAssetPrice = (body: AssetPriceBody): AssetPrice => ({ asset: toAsset(body.asset), price: body.price })
 
+export type RefreshStatus = 'updated' | 'current' | 'recent' | 'unavailable' | 'rate_limited' | 'unsupported'
+
+export function refreshMarketClose(assetId: number, csrfToken: string) {
+  return write<RefreshStatus, never>({
+    method: 'POST',
+    path: `/api/investments/assets/${assetId}/price/refresh`,
+    csrfToken,
+    gone: 'Ya no tienes una Posición abierta en este Activo.',
+    unavailable: 'No se pudo consultar el cierre. Conservamos el último precio conocido.',
+    read: async (response) => (await response.json()).status,
+  })
+}
+
 export async function getAssetPrice(assetId: number): Promise<AssetPrice> {
   return toAssetPrice(
     await readJson<AssetPriceBody>(`/api/investments/assets/${assetId}/price`, {

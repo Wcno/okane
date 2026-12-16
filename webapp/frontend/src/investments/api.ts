@@ -80,6 +80,14 @@ export interface ReferencePrice {
   estimated: boolean
 }
 
+/** The market close is independent of the price selected for this User. */
+export interface MarketClose {
+  date: string
+  price: string
+  value: string
+  provider: string
+}
+
 /** What the User holds of one Asset, with the Accounts that add up to it. */
 export interface Position {
   asset: Asset
@@ -87,6 +95,9 @@ export interface Position {
   cost: string
   averageCost: string
   price: ReferencePrice
+  marketClose: MarketClose | null
+  canRefresh: boolean
+  closeCurrent: boolean
   value: string
   /** A percentage with two decimals; null when the portfolio has no value to share. */
   portfolioPercent: string | null
@@ -251,6 +262,9 @@ interface PositionBody {
   cost: string
   average_cost: string
   price: ReferencePrice
+  market_close: MarketClose | null
+  can_refresh: boolean
+  close_current: boolean
   value: string
   portfolio_percent: string | null
   accounts: { account_id: number; account_name: string; units: string; cost: string; average_cost: string }[]
@@ -274,6 +288,9 @@ export async function listPositions(): Promise<Position[]> {
         cost: item.cost,
         averageCost: item.average_cost,
         price: item.price,
+        marketClose: item.market_close,
+        canRefresh: item.can_refresh,
+        closeCurrent: item.close_current,
         value: item.value,
         portfolioPercent: item.portfolio_percent,
         accounts: item.accounts.map((account) => ({

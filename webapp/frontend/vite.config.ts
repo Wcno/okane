@@ -17,6 +17,6 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   test: { setupFiles: ['./src/test/setup.ts'] },
   server: {
-    proxy: { '/auth': backend, '/api': backend, '/health': backend },
+    proxy: { '/auth': backend, '/api': backend, '/users/me': backend, '/health': backend },
   },
 })

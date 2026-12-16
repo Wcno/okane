@@ -1,5 +1,5 @@
 import { useRef, useState, type FormEvent } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { createAccount, type AccountField, type AccountType } from '../accounts/api'
 import { NAME_MAX_LENGTH, validateNewAccount } from '../accounts/form'
 import { accountsBack, accountTypeDescriptions, accountTypeLabels, accountTypes } from '../accounts/presentation'
@@ -11,7 +11,7 @@ import { TextField } from '../components/TextField'
 import { todayInPanama } from '../lib/dates'
 import { useFieldErrors } from '../lib/useFieldErrors'
 import { formatMoney } from '../lib/money'
-import type { ScreenNotice } from '../lib/notice'
+import { useNavigateWithNotice, type ScreenNotice } from '../lib/notice'
 import { useSubmission } from '../lib/useSubmission'
 import { useData } from '../state/context'
 
@@ -19,7 +19,7 @@ import { useData } from '../state/context'
 export function AccountCreate() {
   const { csrfToken } = useSignedInUser()
   const { isSubmitting, submit } = useSubmission()
-  const navigate = useNavigate()
+  const navigate = useNavigateWithNotice()
   const { announce } = useData()
   const fromDashboard = useLocation().state?.fromDashboard === true
   const back = fromDashboard ? { to: '/dashboard', label: 'Panel' } : accountsBack
@@ -194,6 +194,7 @@ export function AccountCreate() {
               id="account-opening-date"
               label="Fecha de inicio del registro"
               type="date"
+              min="0001-02-01"
               max={today}
               value={openingDate}
               onChange={(event) => {

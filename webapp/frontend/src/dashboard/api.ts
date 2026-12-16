@@ -16,6 +16,8 @@ export interface PanelAccount {
 export interface Dashboard {
   /** The calendar month, as 2026-11. */
   month: string
+  /** The last day included in the Panel, in Panama. */
+  today: string
   /** The days from today to month end, today included. */
   daysLeft: number
   available: string
@@ -26,6 +28,7 @@ export interface Dashboard {
   /** Disponible over the days left; negative when Disponible is. */
   perDay: string
   netWorth: string
+  investments: { cash: string; positionsValue: string; estimated: boolean } | null
   income: string
   expenses: string
   /** Incomes minus Expenses of the month. */
@@ -38,6 +41,7 @@ export interface Dashboard {
 
 interface DashboardBody {
   month: string
+  today: string
   days_left: number
   available: string
   spending_balance: string
@@ -45,6 +49,7 @@ interface DashboardBody {
   committed_count: number
   per_day: string
   net_worth: string
+  investments: { cash: string; positions_value: string; estimated: boolean } | null
   income: string
   expenses: string
   net_savings: string
@@ -60,6 +65,7 @@ export async function getDashboard(): Promise<Dashboard> {
   const body = await readJson<DashboardBody>('/api/dashboard', { failed: LOAD_FAILED })
   return {
     month: body.month,
+    today: body.today,
     daysLeft: body.days_left,
     available: body.available,
     spendingBalance: body.spending_balance,
@@ -67,6 +73,11 @@ export async function getDashboard(): Promise<Dashboard> {
     committedCount: body.committed_count,
     perDay: body.per_day,
     netWorth: body.net_worth,
+    investments: body.investments ? {
+      cash: body.investments.cash,
+      positionsValue: body.investments.positions_value,
+      estimated: body.investments.estimated,
+    } : null,
     income: body.income,
     expenses: body.expenses,
     netSavings: body.net_savings,

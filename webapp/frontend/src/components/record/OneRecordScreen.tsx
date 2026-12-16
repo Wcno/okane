@@ -29,7 +29,7 @@ function LoadedRecord<Entry>({
   const { state, retry } = useLoaded(async () => {
     const [record, accounts] = await Promise.all([load(recordId), listAccounts()])
     return { record, accounts }
-  }, recordId)
+  }, { scope: recordId })
 
   if (state.status === 'gone') return <NotHere {...wording.notHere} back={wording.back} />
   if (state.status !== 'ready') {

@@ -1,5 +1,6 @@
 import type { Locator, Page } from '@playwright/test'
 import { expect, expectScreenQuality, test } from './support/qa.js'
+import { createToken } from './support/ledger.js'
 import { resetLinkPathFor } from './support/mail.js'
 import { PASSWORD, signUp, uniqueEmail } from './support/session.js'
 import { openProfileLinks } from './support/navigation.js'
@@ -52,7 +53,55 @@ test('a User who forgot the password gets a link, sets a new one and signs in', 
   await expect(page).toHaveURL(/\/forgot-password$/)
 })
 
-test('a link that was never issued is explained when the password is sent', async ({ page, expectedProblems }) => {
+test('resetting the password revokes every personal token in the list of integrations', async ({ page, browser }) => {
+  const email = await signUp(page.request)
+  // The secrets are never printed nor used: calls with a revoked token count against the address's limit.
+  const names = ['Hoja de cálculo', 'Script de respaldo']
+  await createToken(page.request, names[0], ['finance:read'])
+  await createToken(page.request, names[1], ['finance:read', 'movements:create'])
+  const tokenRow = (name: string) => page.getByRole('listitem').filter({ hasText: name })
+
+  await page.goto('/settings/integrations')
+  for (const name of names) {
+    await expect(tokenRow(name)).toBeVisible()
+    await expect(tokenRow(name)).not.toContainText('Revocado el')
+    await expect(page.getByRole('button', { name: `Revocar token ${name}` })).toBeVisible()
+  }
+
+  // The User recovers access from another browser without a session.
+  const recovery = await browser.newContext()
+  const recoveryPage = await recovery.newPage()
+  await recoveryPage.goto('/forgot-password')
+  await recoveryPage.getByLabel('Correo').fill(email)
+  await recoveryPage.getByRole('button', { name: 'Enviar enlace' }).click()
+  await expect(recoveryPage.getByRole('heading', { name: 'Revisa tu correo' })).toBeVisible()
+  await recoveryPage.goto(await resetLinkPathFor(email))
+  await recoveryPage.getByLabel('Contraseña nueva').fill(NEW_PASSWORD)
+  await recoveryPage.getByRole('button', { name: 'Guardar contraseña' }).click()
+  await expect(recoveryPage.getByRole('status')).toHaveText('Tu contraseña se cambió. Inicia sesión con la nueva.')
+  await recovery.close()
+
+  // Resetting closes every session, this one included.
+  await page.goto('/settings/integrations')
+  await expect(page).toHaveURL(/\/login/)
+  await signIn(page, email, NEW_PASSWORD)
+  await expect(page).not.toHaveURL(/\/login/)
+
+  // Every token is listed as revoked and none can be revoked again.
+  await page.goto('/settings/integrations')
+  for (const name of names) {
+    await expect(tokenRow(name)).toContainText('Revocado el')
+    await expect(page.getByRole('button', { name: `Revocar token ${name}` })).toHaveCount(0)
+  }
+  const listed = (await (await page.request.get('/api/settings/tokens')).json()) as
+    | { results?: { name: string; revoked_at: string | null }[] }
+    | { name: string; revoked_at: string | null }[]
+  const tokens = Array.isArray(listed) ? listed : listed.results ?? []
+  expect(tokens.map((token) => token.name).sort()).toEqual([...names].sort())
+  expect(tokens.filter((token) => !token.revoked_at)).toEqual([])
+})
+
+test('a link that was never issued is explained when the password is sent',async ({ page, expectedProblems }) => {
   // The unknown link is answered with a 400 that the browser logs.
   expectedProblems.push(/status of 400/)
   await page.goto('/reset-password/1-abc-def')

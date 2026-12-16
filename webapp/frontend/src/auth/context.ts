@@ -8,6 +8,8 @@ export type SessionState =
 
 export interface AuthStore {
   state: SessionState
+  /** The last User signed in on this tab, kept after the session ends; null before anyone signs in. */
+  lastUserId: number | null
   /** Asks webapp again who is signed in, for instance after a failed first load. */
   reload: () => void
   /** Adopts the session returned by a login or registration. */

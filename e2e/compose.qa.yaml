@@ -1,0 +1,10 @@
+# Isolated test projects can coexist with the four named course containers.
+services:
+  webapp:
+    container_name: ${COMPOSE_PROJECT_NAME}-web
+  webapp-db:
+    container_name: ${COMPOSE_PROJECT_NAME}-web-db
+  api-service:
+    container_name: ${COMPOSE_PROJECT_NAME}-api
+  api-db:
+    container_name: ${COMPOSE_PROJECT_NAME}-api-db

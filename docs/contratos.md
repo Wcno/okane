@@ -409,8 +409,15 @@ Ampliación aprobada por el equipo el 2026-12-15 ([#88](https://github.com/Wcno/
   `GET /api/net-worth/history`: Saldos de las Cuentas que no son de inversión
   más el valor de las de inversión, archivadas incluidas; puede apoyarse en
   un precio estimado.
+- `investments` es nulo sin Cuentas de inversión. De haberlas, indica el
+  efectivo (`cash`), el valor de las Posiciones (`positions_value`) y si se
+  usó algún precio de última operación (`estimated`). El Patrimonio incluye
+  ambos importes una vez. El Saldo de una Cuenta de inversión es solo efectivo.
 - `income`, `expenses` y `net_savings`: Ingresos y Gastos con fecha del mes y su
-  diferencia (Ingresos − Gastos).
+  diferencia (Ingresos − Gastos). El Panel presenta estos tres importes juntos
+  con enlaces a los movimientos de ese tipo desde el primer día del mes hasta
+  `today`. Una falla de la serie histórica no oculta el desglose. Las reservas
+  no cuentan como Gastos hasta confirmar el pago.
 - `budgets`: una fila por Presupuesto del mes, con la forma de `GET /api/budgets`
   (mismo Restante); las Categorías sin Presupuesto no aparecen.
 - `overdue` y `upcoming`: las reservas pendientes de cualquier Cuenta, con la
@@ -537,6 +544,8 @@ Ampliación aprobada por el equipo el 2026-12-15 ([#88](https://github.com/Wcno/
 - Una comisión de compra se incorpora al costo; una de venta reduce el
   efectivo recibido. Agrupar un Activo de varias Cuentas suma unidades y
   costos, y calcula un promedio ponderado; no promedia promedios sin pesos.
+  El valor agrupado suma los valores de cada Cuenta redondeados a centavos.
+  Así la distribución coincide con `positions_value`, incluso con fracciones.
 - El porcentaje de una Posición usa como denominador el valor total de las
   Posiciones, sin efectivo. Con denominador cero el porcentaje no aplica.
   El porcentaje de Rendimiento tampoco aplica si el Aporte neto no es positivo.
@@ -560,14 +569,41 @@ Ampliación aprobada por el equipo el 2026-12-15 ([#88](https://github.com/Wcno/
   `performance` añade `positions` con ganancia contra costo. Con `from` (primer
   día del período), `performance` añade `period`: el Rendimiento acumulado al
   cierre menos el acumulado al cierre del día anterior a `from`.
-- `refresh_prices` (comando de gestión, a diario en el servicio `price-refresher`
-  de Compose) consulta una vez por Activo con operaciones, sin importar cuántos
-  Usuarios lo tengan, y guarda en `asset_quotes` el cierre con su fecha real y
-  su proveedor (`source: "provider"`, `estimated: false`). Respeta los créditos
-  del proveedor (ADR 0006), descarta fechas futuras y valores no positivos, y
-  si el servicio falla conserva el último cierre conocido con su fecha. Con la
-  misma fecha, el precio manual del Usuario gana al del proveedor y este a la
-  última operación.
+- El servicio `price-refresher` ejecuta `refresh_prices` y espera 15 minutos
+  entre rondas. Solo consulta Activos con unidades en cartera y un cierre
+  diario pendiente. Cada consulta cubre a todos sus titulares. Guarda en
+  `asset_quotes` el cierre con fecha de mercado, proveedor y verificación
+  (`source: "provider"`, `estimated: false`). La búsqueda y los dos modos
+  de actualización comparten un contador en PostgreSQL por minuto y día UTC
+  (ADR 0006). Una fecha futura o un importe no positivo se descarta. Ante un
+  fallo se conserva el último cierre válido con su fecha. En empate de fecha
+  gana el precio manual propio, seguido del cierre y de la última operación.
+- La búsqueda informa el proveedor y la moneda de cada Activo. El catálogo
+  local solo permite precios manuales o de operaciones en USD. Se excluyen de
+  las valoraciones los precios de muestra y las cotizaciones anteriores a la
+  verificación de identidad y sesión. La migración conserva las filas previas.
+  Los cierres automáticos de Twelve Data deben coincidir con símbolo, mercado,
+  moneda USD y frecuencia diaria. Un valor no finito o fuera de los límites de
+  precio se descarta sin interrumpir la actualización de los demás Activos.
+- `GET /api/investments/positions` conserva `price` y `value` para la valoración
+  efectiva. Añade `market_close` (nulo o `{date, price, value, provider}` con
+  precio por unidad y valor total de las unidades al último cierre válido del
+  corte), `can_refresh`, que requiere proveedor configurado y Activo compatible,
+  y `close_current`, que indica si el cierre ya alcanza el último día esperado.
+  El cierre sigue visible aunque una corrección manual o una operación más
+  reciente determine el valor efectivo. Posiciones suma los valores por Cuenta
+  ya redondeados a centavos. Muestra el valor sin efectivo, el costo de las
+  unidades abiertas y la diferencia, además del número de Activos con cierre.
+  Solo hay total alternativo cuando todos tienen cierre y algún precio efectivo
+  proviene de otra fuente.
+- `POST /api/investments/assets/{id}/price/refresh` no recibe importes. Requiere
+  sesión y Posición abierta del Usuario en el Activo (404 en otro caso).
+  Devuelve `status` como `updated`, `current`, `recent`, `unavailable`,
+  `rate_limited` o `unsupported`. Si el cierre ya cubre la sesión esperada,
+  responde `current` sin consultar la red. Los intentos comparten una espera
+  mínima de 15 minutos por Activo. Ante una falla se conserva el precio anterior.
+  La pantalla vuelve a consultar las Posiciones tras actualizar o encontrar
+  un cierre reciente. La compra se confirma antes de esta consulta.
 - La consulta automática guarda la fecha real del dato y su origen; una
   respuesta tardía no reemplaza un dato manual más reciente por uno anterior.
   Cada cierre histórico usa datos conocidos a esa fecha. Un respaldo estimado
@@ -601,6 +637,10 @@ Ampliación aprobada por el equipo el 2026-12-15 ([#88](https://github.com/Wcno/
   acumulado) y `estimated`. Todos los importes son cadenas decimales exactas y se
   cumple `net_worth − opening_net_worth = opening_balances_added + net_savings +
   return`.
+- El primer mes de una Cuenta nueva debe admitir un día anterior para
+  `opening_cut`. Se rechaza enero del año 1 en `opening_date`. Si ya existe
+  esa fecha, el primer corte abre con cero y se representa en el primer día
+  disponible del calendario.
 - Patrimonio al cierre = Saldos de las Cuentas que no son de inversión + valor
   de las Cuentas de inversión (efectivo y Posiciones al precio de referencia de
   ese cierre). Una Transferencia no lo cambia. `estimated` es `true` si algún
