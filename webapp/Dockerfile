@@ -1,5 +1,6 @@
 # Build the React frontend, then serve it from the Django backend.
-FROM node:26-slim AS frontend
+# Official images through the AWS public mirror; Docker Hub limits anonymous pulls from CI.
+FROM public.ecr.aws/docker/library/node:26-slim AS frontend
 
 WORKDIR /frontend
 
@@ -9,7 +10,7 @@ RUN npm ci
 COPY frontend/ ./
 RUN npm run build
 
-FROM python:3.14-slim
+FROM public.ecr.aws/docker/library/python:3.14-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \

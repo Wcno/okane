@@ -75,10 +75,11 @@ jobs:
     defaults:
       run:
         working-directory: ${{ matrix.service.directory }}
-    # Tests use PostgreSQL, the same engine as the running system.
+    # Tests use PostgreSQL, the same engine as the running system, from the AWS
+    # mirror of the official image (Docker Hub limits anonymous CI pulls).
     services:
       postgres:
-        image: postgres:17-alpine
+        image: public.ecr.aws/docker/library/postgres:17-alpine
         env:
           POSTGRES_DB: okane
           POSTGRES_USER: okane
