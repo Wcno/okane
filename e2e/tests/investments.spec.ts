@@ -103,6 +103,10 @@ for (const colorScheme of ['light', 'dark'] as const) {
       await expect(row).toContainText(PRICE_ORIGIN_LABELS[position.price.source])
     }).toPass()
     await expect(row).toContainText('100.00 %')
+    const totals = page.getByRole('region', { name: 'Valor de las posiciones' })
+    await expect(totals).toContainText('$200.00')
+    await expect(totals).toContainText('Costo de compra$200.00')
+    await expect(totals).toContainText('Sin cotizaciones de mercado')
     // The two lines under the name each fit in two lines of a phone.
     for (const line of await row.locator('p').all()) expect(await lineCount(line)).toBeLessThanOrEqual(2)
     await expectScreenQuality(page, `investments-positions-${colorScheme}`)
@@ -230,6 +234,9 @@ test('the search keeps markets apart, explains an empty result and never submits
   await expect(results.getByRole('option')).toHaveCount(2)
   await expect(results).toContainText('XNYS')
   await expect(results).toContainText('XTSE')
+  await expect(results.getByRole('option', { name: /XTSE/ })).toContainText('CAD')
+  await expect(results.getByRole('option', { name: /XNYS/ })).toContainText('USD')
+  await expect(page.getByText(/Catálogo de ejemplo/)).toBeVisible()
   await expect(page).toHaveURL(/\/transactions\/buy$/)
   await expect(page.getByText(/Escribe las unidades mayores/)).toHaveCount(0)
   await expectScreenQuality(page, 'investments-buy-search-results')
@@ -238,6 +245,120 @@ test('the search keeps markets apart, explains an empty result and never submits
   await search.press('Enter')
   await expect(page.getByText(/No encontramos Activos con esa búsqueda/)).toBeVisible()
   await expectScreenQuality(page, 'investments-buy-search-empty')
+})
+
+test('a price refresh shows the dated USD close next to a manual override and preserves it on failure', async ({ page }) => {
+  await signUp(page.request)
+  const broker = await createAccount(page.request, { name: 'Bróker', type: 'investment' })
+  const asset = await findAsset(page.request, 'aapl')
+  await recordTrade(page.request, 'buy', { account_id: broker.id, asset_id: asset.id, units: '2', unit_price: '100' })
+
+  // CI has no credentials. Only the provider-dependent part of the contract is simulated.
+  let refreshed = false
+  let requests = 0
+  await page.route('**/api/investments/positions?**', async (route) => {
+    const response = await route.fetch()
+    const body = await response.json()
+    const position = body.results[0]
+    position.asset.provider = 'twelvedata'
+    position.can_refresh = true
+    position.price = { source: 'manual', value: '100.00000000', estimated: false, date: '2026-11-16' }
+    position.market_close = refreshed
+      ? { price: '123.45000000', value: '246.90', provider: 'twelvedata', date: '2026-11-16' }
+      : null
+    await route.fulfill({ response, json: body })
+  })
+  await page.route(`**/api/investments/assets/${asset.id}/price/refresh`, async (route) => {
+    expect(route.request().method()).toBe('POST')
+    expect(route.request().headers()['x-csrftoken']).toBeTruthy()
+    requests++
+    refreshed = true
+    await route.fulfill({ json: { status: requests === 1 ? 'updated' : 'unavailable' } })
+  })
+
+  await page.goto('/investments/positions')
+  const row = page.getByRole('listitem').filter({ hasText: 'AAPL' })
+  const update = row.getByRole('button', { name: 'Actualizar cierre de AAPL' })
+  await update.click()
+  await expect(row).toContainText('Cierre de Twelve Data')
+  await expect(row).toContainText('16 nov 2026')
+  await expect(row).toContainText('$123.45')
+  await expect(row).toContainText('$246.90')
+  await expect(row).toContainText('fijado por ti')
+  await expect(row).toContainText('$200.00')
+  const totals = page.getByRole('region', { name: 'Valor de las posiciones' })
+  await expect(totals).toContainText('1 de 1')
+  await expect(totals).toContainText('Valor a precios de cierre$246.90')
+  await expectScreenQuality(page, 'positions-market-close')
+  await update.click()
+  await expect(row.getByRole('status')).toContainText('No se pudo consultar el cierre')
+  await expect(row).toContainText('$246.90')
+  await expect(row).toContainText('$200.00')
+  expect(requests).toBe(2)
+})
+
+test('a purchase confirms once before its quote arrives and keeps its value through provider failures', async ({ page }) => {
+  await signUp(page.request)
+  await createAccount(page.request, { name: 'Bróker', type: 'investment', opening_balance: '1000.00' })
+  let requests = 0
+  let buys = 0
+  let release: () => void = () => {}
+  const provider = new Promise<void>((resolve) => { release = resolve })
+  page.on('request', (request) => {
+    if (request.url().endsWith('/api/investments/transactions/buy')) buys++
+  })
+  await page.route('**/api/investments/assets/search?**', async (route) => {
+    const response = await route.fetch()
+    const body = await response.json()
+    body.results[0].provider = 'twelvedata'
+    await route.fulfill({ response, json: body })
+  })
+  await page.route('**/api/investments/positions?**', async (route) => {
+    const response = await route.fetch()
+    const body = await response.json()
+    const position = body.results[0]
+    position.asset.provider = 'twelvedata'
+    position.can_refresh = true
+    if (requests >= 3) {
+      position.close_current = true
+      position.market_close = { provider: 'twelvedata', date: panamaToday(), price: '112.00', value: '224.00' }
+      position.price = { source: 'provider', value: '112.00', date: panamaToday(), estimated: false }
+      position.value = '224.00'
+    }
+    await route.fulfill({ response, json: body })
+  })
+  await page.route('**/api/investments/assets/*/price/refresh', async (route) => {
+    requests++
+    await provider
+    await route.fulfill({ json: { status: ['rate_limited', 'recent', 'updated'][requests - 1] } })
+  })
+  await page.goto('/investments/transactions/buy')
+  await pickAsset(page, 'AAPL', /^AAPL/)
+  await fillTrade(page, '2', '100')
+  await submit(page, 'Registrar compra').click()
+  await expect(page.getByRole('status').filter({ hasText: 'Compraste' })).toContainText('$800.00')
+  const row = page.getByRole('listitem').filter({ hasText: 'AAPL' })
+  const update = row.getByRole('button', { name: 'Actualizar cierre de AAPL' })
+  try {
+    await expect(update).toBeDisabled()
+    await expect(row).toContainText('$200.00')
+    await expect.poll(() => requests).toBe(1)
+  } finally {
+    release()
+  }
+  await expect(row.getByRole('status')).toContainText('límite de consultas')
+  await expect(row).toContainText('estimado')
+  await update.click()
+  await expect(row.getByRole('status')).toContainText('15 minutos')
+  await update.click()
+  await expect(row).toContainText('Cierre de Twelve Data')
+  await expect(row).toContainText('$224.00')
+  await expect(update).toHaveCount(0)
+  await page.reload()
+  await expect(row).toContainText('$224.00')
+  await expect(page.getByText(/Compraste 2 unidades/)).toHaveCount(0)
+  expect(buys).toBe(1)
+  expect(requests).toBe(3)
 })
 
 test('a search that cannot connect says so and works again on retry', async ({ page, expectedProblems }) => {
@@ -307,6 +428,19 @@ test('without an investment Account a purchase asks for one first', async ({ pag
   await expectScreenQuality(page, 'investments-buy-needs-account')
   await page.getByRole('link', { name: 'Crear cuenta' }).click()
   await expect(page).toHaveURL(/\/accounts\/create$/)
+})
+
+test('a tab with an unavailable investment bundle can recover without signing in again', async ({ page, expectedProblems }) => {
+  await signUp(page.request)
+  // Simulate an old tab requesting a script that disappeared after a new deployment.
+  expectedProblems.push(/net::ERR_FAILED.*investmentScreens|investmentScreens.*net::ERR_FAILED/)
+  const bundle = /\/(assets\/investmentScreens-[^/]+\.js|src\/pages\/investmentScreens\.ts)(\?.*)?$/
+  await page.route(bundle, (route) => route.abort('failed'))
+  await page.goto('/investments/positions')
+  await expect(page.getByRole('alert')).toContainText('No pudimos abrir esta pantalla')
+  await page.unroute(bundle)
+  await page.getByRole('button', { name: 'Volver a cargar' }).click()
+  await expect(page.getByRole('heading', { name: 'Aún no tienes Posiciones' })).toBeVisible()
 })
 
 test('Positions that fail to load can be retried', async ({ page, expectedProblems }) => {

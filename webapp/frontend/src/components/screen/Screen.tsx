@@ -9,6 +9,18 @@ import { FormAlert } from '../FormAlert'
 
 export const cardClassName = 'rounded-card border border-line bg-surface p-5 shadow-card lg:p-6'
 
+export function ScreenUnavailable() {
+  return (
+    <div role="alert" className="space-y-3">
+      <h1 className="text-xl font-semibold">No pudimos abrir esta pantalla</h1>
+      <p className="text-ink-2">Comprueba tu conexión y vuelve a cargar la página.</p>
+      <button type="button" className={smallSecondaryButtonClassName} onClick={() => window.location.reload()}>
+        Volver a cargar
+      </button>
+    </div>
+  )
+}
+
 /** Title of a screen of a record section (Gastos, Ingresos...), with the way back to its list. */
 const primaryActionClassName =
   'inline-flex h-12 shrink-0 items-center gap-2 rounded-full bg-primary pl-4 pr-5 text-[1rem] font-semibold text-on-primary transition-transform duration-150 hover:-translate-y-px active:scale-[0.98]'

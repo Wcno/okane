@@ -1,3 +1,4 @@
+import { deferredScreen } from './components/screen/deferredScreen'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { GuestOnly, RequireSession, SessionGate } from './auth/routes'
 import { AppShell } from './components/AppShell'
@@ -14,9 +15,6 @@ import { Categories } from './pages/Categories'
 import { CategoryArchive } from './pages/CategoryArchive'
 import { CategoryCreate } from './pages/CategoryCreate'
 import { CategoryEdit } from './pages/CategoryEdit'
-import { ChangePassword } from './pages/ChangePassword'
-import { Crypto } from './pages/Crypto'
-import { UserDelete } from './pages/UserDelete'
 import { Dashboard } from './pages/Dashboard'
 import { ExpenseCreate } from './pages/ExpenseCreate'
 import { ExpenseDelete } from './pages/ExpenseDelete'
@@ -28,16 +26,11 @@ import { IncomeSourceEdit } from './pages/IncomeSourceEdit'
 import { IncomeSources } from './pages/IncomeSources'
 import { IncomeDelete } from './pages/IncomeDelete'
 import { IncomeEdit } from './pages/IncomeEdit'
-import { Integrations } from './pages/Integrations'
 import { ForgotPassword } from './pages/ForgotPassword'
 import { Login } from './pages/Login'
 import { Logout } from './pages/Logout'
 import { Menu } from './pages/Menu'
 import { Movements } from './pages/Movements'
-import { AssetPrice } from './pages/AssetPrice'
-import { InvestmentsDashboard } from './pages/InvestmentsDashboard'
-import { InvestmentsPerformance } from './pages/InvestmentsPerformance'
-import { Positions } from './pages/Positions'
 import { OccurrenceCancel } from './pages/OccurrenceCancel'
 import { OccurrenceConfirm } from './pages/OccurrenceConfirm'
 import { RecurringPaymentCreate } from './pages/RecurringPaymentCreate'
@@ -45,16 +38,29 @@ import { RecurringPaymentDelete } from './pages/RecurringPaymentDelete'
 import { RecurringPaymentEdit } from './pages/RecurringPaymentEdit'
 import { RecurringPayments } from './pages/RecurringPayments'
 import { Register } from './pages/Register'
-import { Settings } from './pages/Settings'
 import { ResetPassword } from './pages/ResetPassword'
-import { Projection } from './pages/Projection'
-import { Trade } from './pages/Trade'
 import { TransferCreate } from './pages/TransferCreate'
 import { TransferDelete } from './pages/TransferDelete'
 import { TransferEdit } from './pages/TransferEdit'
-import { TransactionDelete } from './pages/TransactionDelete'
-import { TransactionEdit } from './pages/TransactionEdit'
 import { UnderConstruction } from './pages/UnderConstruction'
+
+const investments = () => import('./pages/investmentScreens')
+const settings = () => import('./pages/settingsScreens')
+
+const AssetPrice = deferredScreen(async () => (await investments()).AssetPrice)
+const Crypto = deferredScreen(async () => (await investments()).Crypto)
+const InvestmentsDashboard = deferredScreen(async () => (await investments()).InvestmentsDashboard)
+const InvestmentsPerformance = deferredScreen(async () => (await investments()).InvestmentsPerformance)
+const Positions = deferredScreen(async () => (await investments()).Positions)
+const Projection = deferredScreen(async () => (await investments()).Projection)
+const Trade = deferredScreen(async () => (await investments()).Trade)
+const TransactionDelete = deferredScreen(async () => (await investments()).TransactionDelete)
+const TransactionEdit = deferredScreen(async () => (await investments()).TransactionEdit)
+
+const ChangePassword = deferredScreen(async () => (await settings()).ChangePassword)
+const Integrations = deferredScreen(async () => (await settings()).Integrations)
+const Settings = deferredScreen(async () => (await settings()).Settings)
+const UserDelete = deferredScreen(async () => (await settings()).UserDelete)
 
 export default function App() {
   return (

@@ -1,9 +1,11 @@
 import { Coins, Plus, TrendingDown } from 'lucide-react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { smallSecondaryButtonClassName } from '../components/buttons'
 import { BigFigure } from '../components/dashboard/BigFigure'
 import { Card } from '../components/dashboard/Card'
 import { Figure, ReturnLine } from '../components/investments/Figures'
+import { PositionPrice } from '../components/investments/PositionPrice'
 import { EmptyState, Pending, ScreenHeader } from '../components/screen/Screen'
 import { listPositions } from '../investments/api'
 import { cryptoSummary, type CryptoHolding, type CryptoSummary } from '../investments/crypto'
@@ -12,7 +14,6 @@ import {
   distributionTone,
   formatPrice,
   formatUnits,
-  priceOrigin,
   unitsPhrase,
 } from '../investments/presentation'
 import { buyPresetOf, sellPresetOf } from '../investments/tradePreset'
@@ -50,7 +51,7 @@ function SummaryCard({ summary }: { summary: CryptoSummary }) {
   )
 }
 
-function HoldingRow({ holding, tone }: { holding: CryptoHolding; tone: string }) {
+function HoldingRow({ holding, tone, onChange }: { holding: CryptoHolding; tone: string; onChange: () => void }) {
   const { position } = holding
   const { asset, accounts } = position
 
@@ -63,7 +64,7 @@ function HoldingRow({ holding, tone }: { holding: CryptoHolding; tone: string })
           <p className="mt-0.5 break-words text-[0.87rem] leading-snug text-ink-3">
             {unitsPhrase(position.units)} · costo promedio {formatPrice(position.averageCost)}
           </p>
-          <p className="break-words text-[0.87rem] leading-snug text-ink-3">{priceOrigin(position.price)}</p>
+          <PositionPrice position={position} onChange={onChange} />
           {accounts.length > 1 && (
             <p className="mt-0.5 break-words text-[0.87rem] leading-snug text-ink-3">
               En {accounts.length} Cuentas:{' '}
@@ -100,7 +101,7 @@ function HoldingRow({ holding, tone }: { holding: CryptoHolding; tone: string })
             </Link>
           </div>
         </div>
-        <div className="shrink-0 text-right">
+        <div className="max-w-[44%] wrap-anywhere text-right">
           <p className="text-[1rem] font-semibold tabular-nums">{formatMoney(position.value)}</p>
           <p className="mt-0.5 text-[0.87rem] font-semibold text-series">
             <span className="sr-only">Parte de tus criptomonedas: </span>
@@ -116,7 +117,7 @@ function HoldingRow({ holding, tone }: { holding: CryptoHolding; tone: string })
  * Each cryptocurrency held, under one segmented bar of how their value splits.
  * A cryptocurrency keeps its hue by its place in order of id, not by its rank, as in the distribution.
  */
-function HoldingsCard({ summary }: { summary: CryptoSummary }) {
+function HoldingsCard({ summary, onChange }: { summary: CryptoSummary; onChange: () => void }) {
   const { holdings } = summary
   const ids = holdings.map((holding) => holding.position.asset.id).sort((first, second) => first - second)
   const tones = holdings.map((holding) => distributionTone(ids.indexOf(holding.position.asset.id)))
@@ -137,7 +138,7 @@ function HoldingsCard({ summary }: { summary: CryptoSummary }) {
       )}
       <ul className="mt-2 divide-y divide-line">
         {holdings.map((holding, index) => (
-          <HoldingRow key={holding.position.asset.id} holding={holding} tone={tones[index]} />
+          <HoldingRow key={holding.position.asset.id} holding={holding} tone={tones[index]} onChange={onChange} />
         ))}
       </ul>
     </Card>
@@ -146,7 +147,8 @@ function HoldingsCard({ summary }: { summary: CryptoSummary }) {
 
 /** The cryptocurrencies among the Positions, apart from stocks and funds (docs/spec.md, story 80). */
 export function Crypto() {
-  const { state, retry } = useLoaded(async () => cryptoSummary(await listPositions()))
+  const [revision, setRevision] = useState(0)
+  const { state, retry } = useLoaded(async () => cryptoSummary(await listPositions()), { reloadOn: revision })
   const hasHoldings = state.status === 'ready' && state.value.holdings.length > 0
 
   return (
@@ -173,7 +175,7 @@ export function Crypto() {
             <SummaryCard summary={state.value} />
           </div>
           <div className="min-w-0 lg:col-span-7">
-            <HoldingsCard summary={state.value} />
+            <HoldingsCard summary={state.value} onChange={() => setRevision((n) => n + 1)} />
           </div>
         </div>
       )}

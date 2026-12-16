@@ -1328,6 +1328,10 @@ class StubClosings:
         self.failure = failure
         self.asked = []
 
+    @staticmethod
+    def supports(asset):
+        return asset.provider == "fake"
+
     def latest_close(self, asset):
         self.asked.append(asset.id)
         if self.failure:
@@ -1406,6 +1410,7 @@ class RefreshPricesTests(PerformanceTestCase):
     def test_a_failing_service_keeps_the_last_known_price_and_its_date(self):
         self.refresh(StubClosings({"AAPL": closing("125", "2026-11-12")}))
         QuotedPrice.objects.update(fetched_at="2026-11-15T10:00:00Z")
+        Asset.objects.update(last_quote_attempt_at="2026-11-15T10:00:00Z")
 
         report = self.refresh(StubClosings(failure=quotes.QuotesUnavailable()))
 
@@ -1443,6 +1448,7 @@ class RefreshPricesTests(PerformanceTestCase):
     def test_a_future_or_non_positive_closing_is_never_stored(self):
         for bad in (closing("125", "2026-11-17"), closing("0"), closing("-3")):
             with self.subTest(bad=bad):
+                Asset.objects.update(last_quote_attempt_at=None)
                 report = self.refresh(StubClosings({"AAPL": bad}))
                 self.assertEqual(report.failed, 1)
                 self.assertEqual(QuotedPrice.objects.count(), 0)
@@ -1488,7 +1494,7 @@ class RefreshPricesTests(PerformanceTestCase):
 
         self.assertEqual(position["price"]["source"], "last_transaction")
 
-    def test_the_sample_provider_refreshes_without_network_or_key(self):
+    def test_the_sample_catalog_never_applies_synthetic_prices_to_a_portfolio(self):
         sample = Asset.objects.create(
             provider="sample", market="XNAS", symbol="AAPL", name="Apple Inc", currency="USD"
         )
@@ -1497,9 +1503,8 @@ class RefreshPricesTests(PerformanceTestCase):
         with override_settings(QUOTES_PROVIDER="sample"):
             call_command("refresh_prices", stdout=StringIO())
 
-        quoted = QuotedPrice.objects.get(asset=sample)
-        self.assertEqual(quoted.date.isoformat(), "2026-11-16")
-        self.assertEqual(quoted.provider, "sample")
+        self.assertFalse(QuotedPrice.objects.exists())
+        self.assertEqual(self.read("dashboard")["positions_value"], "300.00")
 
     def test_without_a_service_the_command_changes_nothing(self):
         with override_settings(QUOTES_PROVIDER="twelvedata", TWELVE_DATA_API_KEY=""):
@@ -1512,6 +1517,7 @@ class TwelveDataClosingTests(InvestmentApiTestCase):
     def setUp(self):
         super().setUp()
         self.held = self.asset()
+        self.held.provider = "twelvedata"
 
     def reply(self, body):
         response = mock.MagicMock()
@@ -1519,7 +1525,11 @@ class TwelveDataClosingTests(InvestmentApiTestCase):
         return mock.patch("urllib.request.urlopen", return_value=response)
 
     def test_the_last_close_and_its_day_are_read_from_the_time_series(self):
-        body = {"values": [{"datetime": "2026-11-13", "close": "187.35000"}]}
+        body = {
+            "meta": {"symbol": "AAPL", "mic_code": "XNAS", "interval": "1day", "currency": "USD",
+                     "exchange_timezone": "America/New_York"},
+            "values": [{"datetime": "2026-11-13", "close": "187.35000"}],
+        }
 
         with self.reply(body) as urlopen:
             result = quotes.TwelveDataQuotes("secret").latest_close(self.held)

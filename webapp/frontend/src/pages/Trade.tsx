@@ -1,5 +1,5 @@
 import { Wallet } from 'lucide-react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useLocation, useNavigationType } from 'react-router-dom'
 import { listAccounts, type Account } from '../accounts/api'
 import { useSignedInUser } from '../auth/context'
 import { TradeEditor } from '../components/investments/TradeEditor'
@@ -9,7 +9,7 @@ import { tradingAccounts } from '../investments/form'
 import { positionsBack, tradeNotice } from '../investments/presentation'
 import { presetFrom, type TradePreset } from '../investments/tradePreset'
 import { todayInPanama } from '../lib/dates'
-import type { ScreenNotice } from '../lib/notice'
+import { useNavigateWithNotice, type ScreenNotice } from '../lib/notice'
 import { useLoaded } from '../lib/useLoaded'
 
 const headings: Record<TradeKind, { title: string; intro: string }> = {
@@ -34,8 +34,9 @@ const presetAccount = (accounts: Account[], preset: TradePreset | null) =>
 /** Records a purchase, a sale or a Dividend of an Asset in an investment Account. */
 export function Trade({ kind }: { kind: TradeKind }) {
   const { csrfToken } = useSignedInUser()
-  const navigate = useNavigate()
-  const preset = presetFrom(useLocation().state)
+  const navigate = useNavigateWithNotice()
+  const location = useLocation()
+  const preset = useNavigationType() === 'POP' ? null : presetFrom(location.state)
   const { state, retry } = useLoaded(async () => tradingAccounts(await listAccounts()))
 
   return (
@@ -60,6 +61,7 @@ export function Trade({ kind }: { kind: TradeKind }) {
             const account = state.value.find((candidate) => candidate.id === trade.accountId)
             const notice: ScreenNotice = {
               notice: tradeNotice('created', trade, asset, { name: account?.name ?? 'la Cuenta', balance: trade.accountBalance }),
+              refreshAssetId: kind === 'buy' ? asset.id : undefined,
             }
             navigate(positionsBack.to, { state: notice })
           }}

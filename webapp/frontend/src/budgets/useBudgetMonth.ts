@@ -5,5 +5,5 @@ import { getBudgetMonth } from './api'
 /** The Budgets of a month and its spending; loads again when an Expense changes elsewhere. */
 export function useBudgetMonth(month: string) {
   const revision = useMovementsRevision()
-  return useLoaded(() => getBudgetMonth(month), `${month}:${revision}`)
+  return useLoaded(() => getBudgetMonth(month), { reloadOn: revision, scope: month })
 }

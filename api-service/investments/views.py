@@ -10,14 +10,14 @@ from rest_framework.response import Response
 from accounts import clock, ledger
 from accounts.models import Account
 from config.rest import paginate
-from investments import quotes
+from investments import prices, quotes
 from investments.chronology import (
     DELETE_LEAVES_SALE_SHORT,
     DELETE_ORPHANS_DIVIDEND,
     first_problem,
     history,
 )
-from investments.models import Asset, InvestmentTransaction, QuotedPrice, ReferencePrice
+from investments.models import Asset, InvestmentTransaction, ReferencePrice
 from investments.performance import dashboard_of, performance_of
 from investments.projection import ProjectionSerializer, projection_of, savings_projection_of
 from investments.positions import (
@@ -73,8 +73,12 @@ def asset_search(request):
             pass
 
     matches = Asset.objects.filter(Q(symbol__icontains=query) | Q(name__icontains=query))
-    # Exact symbols first, then the rest in catalog order.
-    exact_first = sorted(matches, key=lambda asset: asset.symbol.casefold() != query.casefold())
+    # Prefer a compatible USD listing to a legacy or sample symbol without hiding old holdings.
+    def rank(asset):
+        compatible = isinstance(service, quotes.TwelveDataQuotes) and service.supports(asset)
+        return asset.symbol.casefold() != query.casefold(), not compatible, asset.provider == "sample"
+
+    exact_first = sorted(matches, key=rank)
     return Response(
         {
             "results": [represent_asset(asset) for asset in exact_first[:SEARCH_RESULT_LIMIT]],
@@ -231,6 +235,8 @@ def performance(request):
             first_day = datetime.date.fromisoformat(request.query_params["from"])
         except ValueError:
             raise exceptions.ValidationError({"from": [FROM_INVALID]}) from None
+        if first_day == datetime.date.min:
+            raise exceptions.ValidationError({"from": [FROM_INVALID]})
         if first_day > as_of:
             raise exceptions.ValidationError({"from": [FROM_AFTER_CLOSING]})
     return Response(performance_of(request.okane_user_id, as_of, first_day))
@@ -244,7 +250,7 @@ def current_price(user_id, asset):
         .order_by("-date")
         .first()
     )
-    quoted = QuotedPrice.objects.filter(asset=asset, date__lte=today).order_by("-date").first()
+    quoted = prices.market_prices().filter(asset=asset, date__lte=today).order_by("-date").first()
     last = (
         InvestmentTransaction.objects.filter(
             user_id=user_id,
@@ -264,6 +270,17 @@ def represent_asset_price(user_id, asset):
         "asset": represent_asset(asset),
         "price": None if price is None else represent_price(price),
     }
+
+
+@api_view(["POST"])
+def refresh_asset_price(request, asset_id):
+    """Look up a market close for an open Position, independently of any manual price."""
+    asset = prices.held_assets(request.okane_user_id).filter(pk=asset_id).first()
+    if asset is None:
+        raise NotFound
+    if request.data:
+        raise exceptions.ValidationError({"form": ["La actualización no admite datos adicionales."]})
+    return Response({"status": prices.refresh_asset(asset, quotes.provider())})
 
 
 @api_view(["GET", "PUT"])

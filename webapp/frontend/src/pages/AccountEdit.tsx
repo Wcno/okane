@@ -1,5 +1,5 @@
 import { useRef, useState, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { updateAccount, type Account, type AccountField } from '../accounts/api'
 import { NAME_MAX_LENGTH, ratioToPercent, validateAccountChanges } from '../accounts/form'
 import { accountsBack, accountTypeLabels } from '../accounts/presentation'
@@ -13,13 +13,13 @@ import { Money } from '../components/Money'
 import { TextField } from '../components/TextField'
 import { formatDay } from '../lib/dates'
 import { useFieldErrors } from '../lib/useFieldErrors'
-import type { ScreenNotice } from '../lib/notice'
+import { useNavigateWithNotice, type ScreenNotice } from '../lib/notice'
 import { useSubmission } from '../lib/useSubmission'
 
 function EditForm({ account }: { account: Account }) {
   const { csrfToken } = useSignedInUser()
   const { isSubmitting, submit } = useSubmission()
-  const navigate = useNavigate()
+  const navigate = useNavigateWithNotice()
   const isSavings = account.type === 'savings'
 
   const nameField = useRef<HTMLInputElement>(null)

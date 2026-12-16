@@ -27,7 +27,7 @@ const scopeLabel = (scope: TokenScope) => TOKEN_SCOPES.find((known) => known.val
 /** Integrations: the personal tokens that let the User's own scripts use `/api/v1`. */
 export function Integrations() {
   const [version, setVersion] = useState(0)
-  const { state, retry } = useLoaded(listTokens, version)
+  const { state, retry } = useLoaded(listTokens, { reloadOn: version })
   const [revealed, setRevealed] = useState<{ name: string; secret: string } | null>(null)
   const listHeading = useRef<HTMLHeadingElement>(null)
   // The control that was pressed disappears, so the keyboard continues at the list.

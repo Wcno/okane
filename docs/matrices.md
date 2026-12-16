@@ -369,7 +369,7 @@ que los reintentos no dupliquen Gastos ni repongan Presupuestos eliminados.
 |---|---|---|---|
 | Buscar un Activo en el servicio de cotizaciones | Registrar compra de activos | `GET /api/investments/assets/search` | N2 |
 | Materialización de reservas de Pagos recurrentes, sin crear Gastos | Consultas financieras y comando programable | Sin endpoint público propio | N2 |
-| Actualización automática del Precio de referencia | Automática | Sin endpoint; `api-service` consulta el servicio externo | N3 |
+| Actualización del Precio de referencia | Automática y desde Posiciones | El proceso diario y `POST /api/investments/assets/{id}/price/refresh` consultan el servicio externo | N3 |
 | Evolución mensual del Patrimonio | Consultar panel | `GET /api/net-worth/history` | N3 |
 | Registro rápido de un Gasto desde cualquier pantalla | Todas las pantallas | `POST /api/expenses` | N3 |
 | Copia de los Presupuestos del mes anterior a un mes nuevo | Automática | Sin endpoint | N3 |

@@ -1,4 +1,6 @@
+import { ChevronRight } from 'lucide-react'
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import type { Dashboard } from '../../dashboard/api'
 import { formatMoney } from '../../lib/money'
 import type { NetWorthPeriod } from '../../netWorth/api'
@@ -17,16 +19,43 @@ const VIEWS: { id: View; label: string }[] = [
   { id: 'table', label: 'Tabla' },
 ]
 
-/** The month's change split into what made it: the Ahorro neto, the Rendimiento and, apart, the Saldos iniciales that joined. */
+/** These figures and links use the same cut, even when the separate history request fails. */
+function MonthlySavings({ dashboard }: { dashboard: Dashboard }) {
+  const range = `from=${dashboard.month}-01&to=${dashboard.today}`
+  const rows = [
+    { path: '/incomes', label: 'Ingresos del mes', amount: dashboard.income },
+    { path: '/expenses', label: 'Gastos del mes', amount: `-${dashboard.expenses}` },
+  ]
+  return (
+    <dl className="mt-4 border-t border-line pt-2 text-[0.95rem]">
+      {rows.map(({ path, label, amount }) => (
+        <div key={path} className="flex flex-wrap items-center justify-between gap-x-3">
+          <dt>
+            <Link
+              to={`${path}?${range}`}
+              className="inline-flex min-h-11 items-center gap-1 rounded-md text-ink-2 hover:text-ink hover:underline lg:min-h-9"
+            >
+              {label}
+              <ChevronRight size={15} aria-hidden="true" />
+            </Link>
+          </dt>
+          <dd className="wrap-anywhere font-semibold tabular-nums"><Money amount={amount} signed /></dd>
+        </div>
+      ))}
+      <div className="mt-1 flex flex-wrap items-baseline justify-between gap-x-3 border-t border-line pt-3 font-semibold">
+        <dt>Ahorro neto</dt>
+        <dd className="wrap-anywhere tabular-nums"><Money amount={dashboard.netSavings} /></dd>
+      </div>
+    </dl>
+  )
+}
+
+/** Investment return and opening balances explain the rest of the change in net worth. */
 function Breakdown({ period }: { period: NetWorthPeriod }) {
   const added = Number(period.openingBalancesAdded) !== 0
   return (
     <>
-      <dl className="mt-5 space-y-2 border-t border-line pt-4 text-[0.95rem]">
-        <div className="flex items-baseline justify-between gap-4">
-          <dt className="text-ink-2">Ahorro neto</dt>
-          <dd className="font-semibold tabular-nums"><Money amount={period.netSavings} /></dd>
-        </div>
+      <dl className="mt-2 space-y-2 text-[0.95rem]">
         <div className="flex items-baseline justify-between gap-4">
           <dt className="text-ink-2">Rendimiento del período</dt>
           <dd className="font-semibold tabular-nums"><Money amount={period.periodReturn} signed /></dd>
@@ -57,7 +86,37 @@ export function NetWorthCard({ dashboard }: { dashboard: Dashboard }) {
   return (
     <Card id="net-worth" title="Patrimonio" link={{ to: '/accounts', text: 'Cuentas' }}>
       <BigFigure amount={dashboard.netWorth} secondary />
-      <p className="mt-3.5 text-ink-2">Tus Cuentas y tus inversiones al valor de hoy, también las archivadas.</p>
+      {dashboard.investments ? (
+        <dl className="mt-3 text-[0.95rem]">
+          <div className="flex flex-wrap items-center justify-between gap-x-3">
+            <dt>
+              <Link
+                to="/investments/positions"
+                className="inline-flex min-h-11 items-center gap-1 rounded-md text-ink-2 hover:text-ink hover:underline lg:min-h-9"
+              >
+                Valor en posiciones
+                <ChevronRight size={15} aria-hidden="true" />
+              </Link>
+            </dt>
+            <dd className="wrap-anywhere font-semibold tabular-nums">{formatMoney(dashboard.investments.positionsValue)}</dd>
+          </div>
+          <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+            <dt className="text-ink-2">Efectivo del bróker</dt>
+            <dd className="wrap-anywhere font-semibold tabular-nums"><Money amount={dashboard.investments.cash} /></dd>
+          </div>
+        </dl>
+      ) : (
+        <p className="mt-3 text-ink-2">Incluye el saldo de tus Cuentas archivadas.</p>
+      )}
+      {dashboard.investments?.estimated && (
+        <p className="mt-2 text-[0.87rem] text-ink-3">
+          Algunas inversiones se estiman con tu última operación.{' '}
+          <Link className="font-semibold text-primary underline underline-offset-2" to="/investments/positions">
+            Revisar precios
+          </Link>
+        </p>
+      )}
+      <MonthlySavings dashboard={dashboard} />
 
       {state.status === 'loading' && (
         <p role="status" className="mt-5 text-ink-3">

@@ -79,7 +79,7 @@ services:
       DATABASE_NAME: okane_api
       DATABASE_USER: okane_api
       DATABASE_PASSWORD: ${API_DB_PASSWORD:?Set API_DB_PASSWORD in .env}
-      QUOTES_PROVIDER: ${QUOTES_PROVIDER:-sample}
+      QUOTES_PROVIDER: ${QUOTES_PROVIDER:-auto}
       TWELVE_DATA_API_KEY: ${TWELVE_DATA_API_KEY:-}
     depends_on:
       api-db:
@@ -100,7 +100,7 @@ services:
       - egress
     restart: unless-stopped
 
-  # Fetches the quoted closing prices once a day (ticket #23); it serves no requests.
+  # Checks for newly completed market sessions. Current quotes spend no credits.
   price-refresher:
     build:
       context: ./api-service
@@ -108,7 +108,7 @@ services:
     command:
       - sh
       - -c
-      - "while true; do python manage.py refresh_prices; sleep 86400; done"
+      - "while true; do python manage.py refresh_prices; sleep 900; done"
     environment:
       DJANGO_SECRET_KEY: ${API_SERVICE_SECRET_KEY:?Set API_SERVICE_SECRET_KEY in .env}
       INTERNAL_SERVICE_KEY: ${INTERNAL_SERVICE_KEY:?Set INTERNAL_SERVICE_KEY in .env}
@@ -116,7 +116,7 @@ services:
       DATABASE_NAME: okane_api
       DATABASE_USER: okane_api
       DATABASE_PASSWORD: ${API_DB_PASSWORD:?Set API_DB_PASSWORD in .env}
-      QUOTES_PROVIDER: ${QUOTES_PROVIDER:-sample}
+      QUOTES_PROVIDER: ${QUOTES_PROVIDER:-auto}
       TWELVE_DATA_API_KEY: ${TWELVE_DATA_API_KEY:-}
     depends_on:
       api-service:

@@ -4,7 +4,7 @@ La [spec versionada](spec.md), revisada en el [issue #3](https://github.com/Wcno
 agrupa **25 tickets aprobados, 76 historias y 58 casos de uso** (28 originales, 24 N2 y 6 N3),
 más la [ampliación de Fuentes de ingreso](#ampliación-de-fuentes-de-ingreso) #88
 y la [sección de criptomonedas](#extensiones-pedidas-por-el-usuario) #89.
-**Estado: aprobado por el equipo el 2026-11-15. Implementado: #4. Siguiente: #5.**
+El equipo aprobó el plan inicial el 2026-11-15. Los 27 tickets de implementación y ampliación ya se integraron. La revisión [#99](https://github.com/Wcno/okane/issues/99) refuerza casos existentes.
 
 La revisión de feedback reemplaza los Gastos recurrentes automáticos por reservas
 con confirmación manual, unifica Movimientos, amplía Proyección y añade
@@ -44,6 +44,7 @@ Los números de issue son identificadores, no posiciones cronológicas.
 | 25 | [#25 — Copia de Presupuestos al cambiar de mes](https://github.com/Wcno/okane/issues/25) | #20 |
 | 26 | [#88 — Fuentes de ingreso](https://github.com/Wcno/okane/issues/88) | #15, #20, #30, #32 |
 | 27 | [#89 — Sección de criptomonedas](https://github.com/Wcno/okane/issues/89) | #11, #13, #23 |
+| 28 | [#99 — Ahorro mensual y cierres de mercado verificables](https://github.com/Wcno/okane/issues/99) | #18, #23, #24, #30 |
 
 ## Ampliación de Fuentes de ingreso
 
@@ -107,12 +108,7 @@ decisión en #3.
 
 ## Estado del plan
 
-Hay **46 dependencias técnicas nativas sin ciclos**, reflejadas en la tabla y en
-GitHub. Los 25 tickets (#4–#25 y #30–#32) están abiertos con
-`ready-for-agent`; el equipo los aprobó. El **#4** está implementado y se cierra
-al integrar su pull request.
-
-La aprobación está registrada en #3. Quedan por definir los responsables de cada
-ticket y las decisiones abiertas de [team-review.md](team-review.md). El
-siguiente ticket es **#5**, que solo dependía de #4.
+La aprobación inicial está registrada en #3. El #99 conserva las 80 historias
+y los 63 casos de uso. Precisa los importes que se muestran en el Panel y la
+procedencia de los precios en Posiciones. Sus dependencias nativas están cerradas.
 El estado operativo y las verificaciones se registran en [HANDOFF.md](../HANDOFF.md).

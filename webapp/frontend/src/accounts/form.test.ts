@@ -72,6 +72,11 @@ describe('annual rate', () => {
 })
 
 describe('validateNewAccount', () => {
+  it('requires the day before the opening month to exist', () => {
+    expect(validateNewAccount({ ...draft, openingDate: '0001-01-31' }, '2026-11-16').ok).toBe(false)
+    expect(validateNewAccount({ ...draft, openingDate: '0001-02-01' }, '2026-11-16').ok).toBe(true)
+  })
+
   it('builds the request for a spending Account', () => {
     expect(validateNewAccount(draft, '2026-11-16')).toEqual({
       ok: true,

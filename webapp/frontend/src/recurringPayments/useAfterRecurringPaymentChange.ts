@@ -1,13 +1,12 @@
 import { useCallback } from 'react'
-import { useNavigate } from 'react-router-dom'
 import { currentAccount } from '../accounts/api'
 import { announceMovementsRevision } from '../movements/revision'
-import type { ScreenNotice } from '../lib/notice'
+import { useNavigateWithNotice, type ScreenNotice } from '../lib/notice'
 import { cancelledNotice, confirmedNotice, ruleNotice, type RuleChange } from './notices'
 
 /** What every change on a full screen of Pagos recurrentes ends with: back to the list, with a notice. */
 export function useAfterRecurringPaymentChange() {
-  const navigate = useNavigate()
+  const navigate = useNavigateWithNotice()
 
   const toList = useCallback(
     (notice: string) => {

@@ -1,6 +1,7 @@
 import { Search } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { ASSET_QUERY_MAX_LENGTH, searchAssets, type Asset, type AssetSearch } from '../../investments/api'
+import { providerName } from '../../investments/presentation'
 import { useSessionEnd } from '../../lib/useSessionEnd'
 import { smallSecondaryButtonClassName } from '../buttons'
 import { TextField } from '../TextField'
@@ -20,6 +21,10 @@ const PROVIDER_DOWN =
 const SEARCH_DELAY_MS = 350
 
 const resultsCount = (count: number) => (count === 1 ? '1 resultado' : `${count} resultados`)
+
+function listing(asset: Asset) {
+  return `${asset.market} · ${asset.currency || 'Moneda sin confirmar'} · ${providerName(asset.provider)}`
+}
 
 /**
  * Picks an Asset from the catalog: the User searches by symbol or name and
@@ -87,8 +92,7 @@ export function AssetPicker({
 
   const type = (text: string) => {
     setQuery(text)
-    if (text.trim()) return
-    // An emptied field forgets the results and ignores the search still on its way.
+    // Never let Enter choose the previous symbol while the next search is debouncing.
     latestSearch.current++
     setLookup({ status: 'idle' })
     setIsOpen(false)
@@ -157,7 +161,7 @@ export function AssetPicker({
             <div className="min-w-0 flex-1" role="group" aria-labelledby={`${id}-label`}>
               <p className="break-words text-[1rem] font-semibold">{asset.symbol}</p>
               <p className="break-words text-[0.87rem] text-ink-3">
-                {asset.name} · {asset.market}
+                {asset.name} · {listing(asset)}
               </p>
             </div>
             <button
@@ -170,6 +174,11 @@ export function AssetPicker({
               Cambiar
             </button>
           </div>
+          {asset.currency !== 'USD' && (
+            <p className="mt-2 text-[0.9rem] text-ink-2">
+              Escribe los importes en USD. Okane no convierte monedas ni actualiza el precio de este Activo.
+            </p>
+          )}
           <FieldError id={`${id}-error`} errors={errors} />
         </div>
       ) : (
@@ -202,6 +211,11 @@ export function AssetPicker({
             {lookup.status === 'found' && !lookup.providerAvailable && (
               <p className="mt-2 text-[0.9rem] text-ink-2">{PROVIDER_DOWN}</p>
             )}
+            {results.length > 0 && results.every((item) => item.provider === 'sample') && (
+              <p className="mt-2 text-[0.9rem] text-ink-2">
+                Catálogo de ejemplo sin cotizaciones de mercado. Los precios se registran en USD.
+              </p>
+            )}
             {lookup.status === 'found' && lookup.assets.length === 0 && (
               <p className="mt-2 text-[0.9rem] text-ink-2">{NOT_FOUND}</p>
             )}
@@ -233,8 +247,8 @@ export function AssetPicker({
                 <span className="min-w-0 flex-1">
                   <span className="block break-words text-[1rem] font-semibold">{found.symbol}</span>
                   <span className="block break-words text-[0.87rem] text-ink-3">{found.name}</span>
+                  <span className="block break-words text-[0.87rem] text-ink-3">{listing(found)}</span>
                 </span>
-                <span className="shrink-0 text-[0.87rem] text-ink-3">{found.market}</span>
               </li>
             ))}
           </ul>

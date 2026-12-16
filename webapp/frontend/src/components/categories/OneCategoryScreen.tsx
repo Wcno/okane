@@ -26,7 +26,7 @@ function LoadedCategory({
   title: string
   children: (category: Category) => ReactNode
 }) {
-  const { state, retry } = useLoaded(() => getCategory(categoryId), categoryId)
+  const { state, retry } = useLoaded(() => getCategory(categoryId), { scope: categoryId })
 
   if (state.status === 'gone') return <NotHere {...notHere} back={categoriesBack} />
   if (state.status !== 'ready') {

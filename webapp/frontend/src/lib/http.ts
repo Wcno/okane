@@ -5,6 +5,15 @@ export const WRITE_FAILED = 'Okane no pudo guardar el cambio. Espera un momento 
 export const GONE = 'Este registro ya no existe. Vuelve a la lista para verla al día.'
 export const SESSION_ENDED = 'Tu sesión terminó. Inicia sesión de nuevo para continuar.'
 
+// Session responses can renew a cookie as well as carry private data. End
+// outstanding requests when this tab signs out or switches to another User.
+let sessionRequests = new AbortController()
+
+export function cancelSessionRequests() {
+  sessionRequests.abort()
+  sessionRequests = new AbortController()
+}
+
 /** webapp answered that nobody is signed in. */
 export class SessionEndedError extends Error {}
 
@@ -24,16 +33,23 @@ export type Outcome<T, Field extends string> =
 
 /** Reads JSON from webapp; a failure throws an error whose message can be shown. */
 export async function readJson<Body>(path: string, failure: { failed: string; gone?: string }): Promise<Body> {
+  const { signal } = sessionRequests
   let response: Response
   try {
-    response = await fetch(path, { headers: { Accept: 'application/json' } })
+    response = await fetch(path, { signal, headers: { Accept: 'application/json' } })
   } catch {
     throw new RequestError(CONNECTION_LOST)
   }
   if (response.status === 401) throw new SessionEndedError(SESSION_ENDED)
   if (response.status === 404 && failure.gone) throw new NotFoundError(failure.gone)
   if (!response.ok) throw new RequestError(failure.failed)
-  return response.json()
+  try {
+    const body = await response.json()
+    if (!signal.aborted) return body
+  } catch {
+    // An interrupted response cannot be used as a fresh list.
+  }
+  throw new RequestError(failure.failed)
 }
 
 async function readErrors<Field extends string>(
@@ -75,9 +91,11 @@ export interface WriteRequest<T, Field extends string> {
 
 /** Sends a change with the CSRF token; field errors come back keyed by the form's fields. */
 export async function write<T, Field extends string>(request: WriteRequest<T, Field>): Promise<Outcome<T, Field>> {
+  const { signal } = sessionRequests
   let response: Response
   try {
     response = await fetch(request.path, {
+      signal,
       method: request.method,
       headers: {
         Accept: 'application/json',
@@ -89,7 +107,15 @@ export async function write<T, Field extends string>(request: WriteRequest<T, Fi
   } catch {
     return { ok: false, sessionEnded: false, errors: { form: [CONNECTION_LOST] } }
   }
-  if (response.ok) return { ok: true, value: await request.read(response) }
+  if (response.ok) {
+    try {
+      const value = await request.read(response)
+      if (!signal.aborted) return { ok: true, value }
+    } catch (error) {
+      if (!signal.aborted) throw error
+    }
+    return { ok: false, sessionEnded: false, errors: { form: [CONNECTION_LOST] } }
+  }
   return {
     ok: false,
     sessionEnded: response.status === 401,

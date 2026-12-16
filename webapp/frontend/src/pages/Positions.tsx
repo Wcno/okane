@@ -1,19 +1,56 @@
 import { ChartLine, History, TrendingDown } from 'lucide-react'
-import { Link, useLocation } from 'react-router-dom'
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { smallSecondaryButtonClassName } from '../components/buttons'
+import { BigFigure } from '../components/dashboard/BigFigure'
+import { Card } from '../components/dashboard/Card'
+import { Figure, ReturnLine } from '../components/investments/Figures'
+import { PositionPrice } from '../components/investments/PositionPrice'
 import { EmptyState, NoticeBanner, Pending, ScreenHeader, cardClassName } from '../components/screen/Screen'
 import { listPositions, type Position } from '../investments/api'
-import { describeAsset, formatPrice, formatUnits, priceOrigin, unitsPhrase } from '../investments/presentation'
+import { describeAsset, formatPrice, formatUnits, performancePath, unitsPhrase } from '../investments/presentation'
 import { sellPresetOf } from '../investments/tradePreset'
+import { positionTotals } from '../investments/valuation'
 import { formatMoney } from '../lib/money'
-import { noticeFrom } from '../lib/notice'
+import { useScreenNotice } from '../lib/notice'
 import { useLoaded } from '../lib/useLoaded'
 
-function Row({ position }: { position: Position }) {
+function PositionsSummary({ positions }: { positions: Position[] }) {
+  const totals = positionTotals(positions)
+  const allAtClose = positions.every(({ price }) => price.source === 'provider')
+  return (
+    <Card summary id="positions-value" title="Valor de las posiciones" link={{ to: performancePath, text: 'Rendimiento' }}>
+      <BigFigure amount={totals.value} />
+      <div className="mt-3.5">
+        <ReturnLine value={totals.return} suffix="sobre el costo" />
+      </div>
+      <p className="mt-2 text-[0.87rem] text-ink-3">
+        {allAtClose ? 'A precios de cierre, sin el efectivo del bróker.' : 'Con tus precios de referencia, sin el efectivo del bróker.'}
+      </p>
+      <dl className="mt-5 grid grid-cols-1 gap-3">
+        <Figure label="Costo de compra">{formatMoney(totals.cost)}</Figure>
+        {totals.marketValue !== null && !allAtClose && (
+          <Figure label="Valor a precios de cierre">{formatMoney(totals.marketValue)}</Figure>
+        )}
+      </dl>
+      <p className="mt-4 text-[0.9rem] font-semibold text-ink-2">
+        {totals.marketCount
+          ? `Con cierre de mercado · ${totals.marketCount} de ${positions.length}`
+          : 'Sin cotizaciones de mercado'}
+      </p>
+      {positions.every(({ asset }) => asset.provider === 'sample') && (
+        <p className="mt-1 text-[0.87rem] text-ink-3">
+          El catálogo de ejemplo permite fijar precios en USD. Los precios estimados corresponden a tu última operación.
+        </p>
+      )}
+    </Card>
+  )
+}
+
+function Row({ position, onChange, justBought }: { position: Position; onChange: () => void; justBought: boolean }) {
   const { asset, accounts } = position
   const share = position.portfolioPercent === null ? 'No aplica' : `${position.portfolioPercent} %`
   const holding = `${unitsPhrase(position.units)} · costo promedio ${formatPrice(position.averageCost)}`
-  const price = priceOrigin(position.price)
 
   return (
     <li className="py-3.5">
@@ -21,7 +58,7 @@ function Row({ position }: { position: Position }) {
         <div className="min-w-0 flex-1">
           <h3 className="break-words text-[1.05rem] font-semibold">{describeAsset(asset)}</h3>
           <p className="mt-0.5 break-words text-[0.87rem] leading-snug text-ink-3">{holding}</p>
-          <p className="break-words text-[0.87rem] leading-snug text-ink-3">{price}</p>
+          <PositionPrice position={position} onChange={onChange} justBought={justBought} />
           {accounts.length > 1 && (
             <p className="mt-0.5 break-words text-[0.87rem] leading-snug text-ink-3">
               En {accounts.length} Cuentas:{' '}
@@ -46,7 +83,7 @@ function Row({ position }: { position: Position }) {
             </Link>
           </div>
         </div>
-        <div className="shrink-0 text-right">
+        <div className="max-w-[44%] wrap-anywhere text-right">
           <p className="text-[1rem] font-semibold tabular-nums">{formatMoney(position.value)}</p>
           <p className="mt-0.5 text-[0.87rem] font-semibold text-series">
             <span className="sr-only">Porcentaje del portafolio: </span>
@@ -60,15 +97,17 @@ function Row({ position }: { position: Position }) {
 
 /** What the User holds of each Asset, grouped across Accounts, with its cost, value and share of the portfolio. */
 export function Positions() {
-  const { state, retry } = useLoaded(listPositions)
-  const notice = noticeFrom(useLocation().state)
+  const [revision, setRevision] = useState(0)
+  const { state, retry } = useLoaded(listPositions, { reloadOn: revision })
+  const confirmation = useScreenNotice()
+  const notice = confirmation?.notice ?? null
   const hasPositions = state.status === 'ready' && state.value.length > 0
 
   return (
     <>
       <ScreenHeader
         title="Posiciones"
-        intro="Lo que tienes de cada Activo, con su costo promedio y su valor según la última operación que registraste."
+        intro="Valor en USD de tus Activos, costo promedio y fecha del precio de referencia."
         // With nothing held, the empty state already asks for the first purchase.
         action={hasPositions ? { to: '/investments/transactions/buy', label: 'Registrar compra' } : undefined}
       />
@@ -92,13 +131,23 @@ export function Positions() {
           action={{ to: '/investments/transactions/buy', label: 'Registrar tu primera compra' }}
         />
       ) : (
-        <section aria-label="Posiciones" className={`${cardClassName} max-w-[44rem]`}>
-          <ul className="divide-y divide-line">
-            {state.value.map((position) => (
-              <Row key={position.asset.id} position={position} />
-            ))}
-          </ul>
-        </section>
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-start lg:gap-5">
+          <div className="min-w-0 lg:col-span-5">
+            <PositionsSummary positions={state.value} />
+          </div>
+          <section aria-label="Posiciones" className={`${cardClassName} min-w-0 lg:col-span-7`}>
+            <ul className="divide-y divide-line">
+              {state.value.map((position) => (
+                <Row
+                  key={position.asset.id}
+                  position={position}
+                  justBought={confirmation?.refreshAssetId === position.asset.id}
+                  onChange={() => setRevision((n) => n + 1)}
+                />
+              ))}
+            </ul>
+          </section>
+        </div>
       )}
     </>
   )

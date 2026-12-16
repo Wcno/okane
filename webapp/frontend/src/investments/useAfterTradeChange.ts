@@ -1,7 +1,6 @@
 import { useCallback } from 'react'
-import { useNavigate } from 'react-router-dom'
 import { currentAccount } from '../accounts/api'
-import type { ScreenNotice } from '../lib/notice'
+import { useNavigateWithNotice, type ScreenNotice } from '../lib/notice'
 import type { Asset, Trade } from './api'
 import { transactionsBack, tradeNotice, type TradeChange } from './presentation'
 import { announceMovementsRevision } from '../movements/revision'
@@ -11,7 +10,7 @@ import { announceMovementsRevision } from '../movements/revision'
  * back to the list with a notice that names the Account's new Balance.
  */
 export function useAfterTradeChange() {
-  const navigate = useNavigate()
+  const navigate = useNavigateWithNotice()
   return useCallback(
     async (change: TradeChange, trade: Pick<Trade, 'type' | 'units' | 'cashAmount' | 'accountId'>, asset: Pick<Asset, 'symbol'>) => {
       const account = await currentAccount(trade.accountId)

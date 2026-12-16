@@ -1,4 +1,3 @@
-import { useNavigate } from 'react-router-dom'
 import { deleteAccount, type Account } from '../accounts/api'
 import { accountsBack, accountTypeLabels } from '../accounts/presentation'
 import { useSignedInUser } from '../auth/context'
@@ -7,11 +6,11 @@ import { OneAccountScreen } from '../components/accounts/OneAccountScreen'
 import { ConfirmCard, RecordSummary } from '../components/screen/ConfirmCard'
 import { ScreenHeader } from '../components/screen/Screen'
 import { formatMoney } from '../lib/money'
-import type { ScreenNotice } from '../lib/notice'
+import { useNavigateWithNotice, type ScreenNotice } from '../lib/notice'
 
 function Confirmation({ account }: { account: Account }) {
   const { csrfToken } = useSignedInUser()
-  const navigate = useNavigate()
+  const navigate = useNavigateWithNotice()
 
   const isArchived = account.archivedAt !== null
   // An Account with records is archived instead: deleting it would rewrite history.

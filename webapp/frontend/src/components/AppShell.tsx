@@ -1,5 +1,5 @@
 import { ChevronDown, Ellipsis, Plus, X } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
 import { useSignedInUser } from '../auth/context'
 import {
@@ -293,7 +293,9 @@ export function AppShell() {
           )}
           <main className="w-full px-4 pb-28 pt-2 sm:px-6 lg:px-10 lg:pb-14 lg:pt-9">
             <CatalogGate>
-              <Outlet />
+              <Suspense fallback={<p role="status" className="text-ink-2">Cargando la pantalla…</p>}>
+                <Outlet />
+              </Suspense>
             </CatalogGate>
           </main>
         </div>

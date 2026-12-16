@@ -1,23 +1,69 @@
-# La búsqueda de Activos usa Twelve Data detrás de un adaptador
+# Búsqueda de Activos y cierres diarios de Twelve Data
 
-Para elegir un Activo sin texto libre, `api-service` consulta el servicio de cotizaciones **Twelve Data** (`GET https://api.twelvedata.com/symbol_search`) y guarda lo que encuentra en un catálogo propio. La identidad de un Activo es proveedor, mercado y símbolo: el mercado es el código MIC que devuelve el proveedor (o el nombre de la bolsa cuando no existe, como en criptomonedas). El proveedor queda detrás de `investments/quotes.py`, de modo que cambiarlo no toca modelos ni pantallas, y las pruebas lo sustituyen.
+El adaptador [quotes.py](../../api-service/investments/quotes.py) busca
+Activos por [nombre o símbolo](https://twelvedata.com/docs/discovery/symbol-search)
+y los agrega al catálogo compartido de Okane. El proveedor, el mercado y el
+símbolo determinan la identidad. Para una acción se usa el código MIC cuando
+existe. Para una criptomoneda se toma el nombre de la bolsa, porque el marcador
+`DIGITAL_CURRENCY` no distingue bolsas.
 
-Verificado el 2026-11-16 en las páginas oficiales del proveedor:
+## Decisión actualizada el 16 de diciembre de 2026
 
-- **Límites del plan gratuito (Basic):** 8 créditos por minuto y 800 por día; una búsqueda cuesta 1 crédito (twelvedata.com/pricing y twelvedata.com/docs/discovery/symbol-search).
-- **Campos útiles:** `symbol`, `instrument_name`, `exchange`, `mic_code`, `instrument_type`, `country`, `currency`.
-- **Condiciones (twelvedata.com/terms):** el plan gratuito excluye el uso comercial, limita el uso a fines internos y exige autorización expresa para mostrar los datos a terceros. Okane es un proyecto del curso con uso propio de sus integrantes; antes de abrirlo al público habrá que contratar un plan o cambiar de proveedor.
-- **Clave:** se pide una clave gratuita (`TWELVE_DATA_API_KEY`). Sin clave, o si el proveedor falla o se agota el límite, la búsqueda ofrece solo los Activos que el catálogo ya conoce y la interfaz informa la indisponibilidad.
+| `QUOTES_PROVIDER` | Con `TWELVE_DATA_API_KEY` | Sin clave |
+|---|---|---|
+| `auto` (predeterminado) | Twelve Data | Catálogo de ejemplo |
+| `twelvedata` | Twelve Data | Solo Activos ya almacenados |
+| `sample` | Catálogo de ejemplo | Catálogo de ejemplo |
 
-## Considered Options
+El catálogo de ejemplo permite buscar seis Activos sin red. No genera precios.
+Al cambiar de proveedor se conservan las identidades previas y se da prioridad
+a los resultados compatibles con el mercado configurado. Las posiciones de
+ejemplo se siguen valorando por última operación o corrección manual en USD.
+
+Para el uso personal se aplica un máximo conservador de ocho consultas por
+minuto y 800 al día. El servicio de precios y todos los procesos de la API
+reservan un crédito por búsqueda o consulta en la misma fila de PostgreSQL.
+El [contador del proveedor](https://support.twelvedata.com/en/articles/5615854-credits)
+se renueva al inicio de cada minuto y a medianoche UTC. Un error 429 suspende
+las consultas del resto del minuto. Un rechazo de acceso detiene la ronda.
+La [prueba del proveedor](https://support.twelvedata.com/en/articles/5335783-trial)
+es limitada. Se deben revisar los [términos de uso](https://twelvedata.com/terms)
+y obtener los permisos aplicables antes de mostrar datos a terceros.
+
+## Alternativas consideradas
 
 - **Alpha Vantage:** devuelve la región, pero el plan gratuito permite solo 25 consultas por día, insuficiente incluso para una persona.
 - **Finnhub:** 60 consultas por minuto, pero la búsqueda no identifica el mercado de cada resultado.
 - **Yahoo Finance no oficial:** sin contrato ni garantías de estabilidad.
 
-## Consequences
+## Consecuencias
 
-- La interfaz busca al enviar la búsqueda, no en cada tecla, para respetar los 8 créditos por minuto.
-- `api-service` necesita salida a internet, que se concede con una red solo de salida; ningún puerto se publica.
-- El precio de la última operación sigue siendo el respaldo del Precio de referencia; la actualización automática de precios (#23) usa `GET /time_series` del mismo proveedor (`interval=1day`, `outputsize=1`): un crédito por Activo con operaciones, a 8 por minuto, una vez al día y sin repetirse por Usuario. Si se agotan los créditos, la ejecución se detiene y se conserva el último cierre. Limitación: solo se guarda el último cierre de cada ejecución, no una serie histórica.
-- `QUOTES_PROVIDER=sample` sirve un catálogo fijo de seis Activos, sin red ni clave, para probar la aplicación y para las pruebas de navegador; `.env.example` lo trae activo. Para Activos reales se cambia a `twelvedata` y se configura la clave.
+- La búsqueda se lanza al pulsar Buscar, al confirmar con el teclado o tras
+  una pausa al escribir. Si falla, se pueden elegir los Activos conocidos.
+  Solo `api-service` y `price-refresher` reciben la clave del servidor.
+- La compra se confirma sin esperar al proveedor. Posiciones solicita el
+  cierre si hace falta. La consulta manual exige una Posición abierta del
+  Usuario en ese Activo. El proceso automático revisa solo los Activos que
+  alguien conserva. Cada ronda espera 15 minutos antes de volver a comprobar.
+- La comprobación usa [barras diarias](https://support.twelvedata.com/en/articles/5656039-how-to-get-historical-prices)
+  con `interval=1day` y `outputsize=2` para poder descartar la sesión en curso.
+  Se valida símbolo, mercado, moneda, frecuencia y fecha. Solo se aceptan
+  importes en USD y criptomonedas con par y moneda de cotización en USD.
+  Los precios se redondean a ocho decimales y se descartan si no son finitos,
+  no resultan positivos o exceden el campo de la base de datos.
+- El [cierre diario](https://support.twelvedata.com/en/articles/6374888-why-close-and-ohlc-prices-can-differ)
+  puede diferir de un precio intradía. Para bolsas estadounidenses reconocidas
+  Okane admite el día de hoy a partir de las 16:30 de Nueva York de lunes a
+  viernes. Es un margen de la aplicación. Para cripto exige un día UTC completo.
+  En otros mercados espera al siguiente día local de la bolsa y rechaza zonas
+  desconocidas. Ningún cierre se adelanta al día contable de Panamá.
+- Se conserva el último cierre válido con su fecha real, también en festivos.
+  No se reconstruyen precios para días sin observaciones. Una consulta ya
+  cubierta no consume créditos. Los intentos comparten una espera mínima de
+  15 minutos por Activo. El proceso automático espera hasta cuatro horas si
+  no se ha completado otra sesión y el dato aún no está disponible.
+- La migración 0006 conserva las cotizaciones anteriores sin validarlas
+  retroactivamente. Quedan fuera del Patrimonio y del Rendimiento hasta
+  que se compruebe un cierre. Las operaciones y los precios manuales se
+  mantienen. Si coinciden fechas, la corrección propia gana al cierre y el
+  cierre gana a la última operación. Esta última se marca como estimación.

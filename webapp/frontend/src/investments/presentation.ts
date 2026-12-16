@@ -22,8 +22,17 @@ const PRICE_ORIGINS: Record<ReferencePrice['source'], string> = {
   last_transaction: 'de tu última operación',
 }
 
+export const providerName = (provider: string) => {
+  if (provider === 'twelvedata') return 'Twelve Data'
+  if (provider === 'sample') return 'Ejemplo'
+  return provider
+}
+
 /** Where a price comes from and its day: what every price shown on screen says. */
-export function priceOrigin(price: ReferencePrice): string {
+export function priceOrigin(price: ReferencePrice, provider?: string): string {
+  if (price.source === 'provider' && provider) {
+    return `Cierre de ${providerName(provider)} · ${formatPrice(price.value)} · ${formatDay(price.date)}`
+  }
   const origin = PRICE_ORIGINS[price.source]
   return `Precio ${formatPrice(price.value)} ${origin}, ${formatDay(price.date)}${price.estimated ? ' (estimado)' : ''}`
 }

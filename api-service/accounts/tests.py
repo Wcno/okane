@@ -122,6 +122,10 @@ class CreateAccountTests(AccountApiTestCase):
     def test_rejects_an_opening_date_in_the_future(self):
         self.assert_rejected(self.create(opening_date="2026-11-17"), "opening_date")
 
+    def test_the_first_month_needs_a_representable_opening_cut(self):
+        self.assert_rejected(self.create(opening_date="0001-01-31"), "opening_date")
+        self.assertEqual(self.create(opening_date="0001-02-01").status_code, 201)
+
     def test_requires_name_type_opening_balance_and_opening_date(self):
         response = self.call("POST", "/api/accounts", "{}")
 

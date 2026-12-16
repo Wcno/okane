@@ -31,15 +31,17 @@ export function DistributionCard({ dashboard }: { dashboard: InvestmentsDashboar
         </p>
       ) : (
         <>
-          <div aria-hidden="true" className="mt-4 flex h-2 gap-0.5 overflow-hidden rounded-full">
-            {parts.map((part) => (
-              <span
-                key={part.key}
-                className="h-full min-w-1 rounded-full"
-                style={{ flexGrow: Number(part.value) / total, flexBasis: 0, backgroundColor: part.tone }}
-              />
-            ))}
-          </div>
+          {total > 0 && (
+            <div aria-hidden="true" className="mt-4 flex h-2 gap-0.5 overflow-hidden rounded-full">
+              {parts.map((part) => (
+                <span
+                  key={part.key}
+                  className="h-full min-w-1 rounded-full"
+                  style={{ flexGrow: Number(part.value) / total, flexBasis: 0, backgroundColor: part.tone }}
+                />
+              ))}
+            </div>
+          )}
           <ul aria-label="Valor de cada Activo" className="mt-3 divide-y divide-line">
             {distribution.map((item, index) => (
               <li key={item.asset.id} className="flex items-start gap-3 py-3">
@@ -50,7 +52,7 @@ export function DistributionCard({ dashboard }: { dashboard: InvestmentsDashboar
                 />
                 <div className="min-w-0 flex-1">
                   <p className="break-words font-medium">{describeAsset(item.asset)}</p>
-                  <p className="break-words text-[0.87rem] leading-snug text-ink-3">{priceOrigin(item.price)}</p>
+                  <p className="break-words text-[0.87rem] leading-snug text-ink-3">{priceOrigin(item.price, item.asset.provider)}</p>
                   <Link
                     to={`/investments/assets/${item.asset.id}/price`}
                     className="inline-flex min-h-[44px] items-center text-[0.87rem] font-semibold text-primary underline underline-offset-2 hover:text-ink"
@@ -58,7 +60,7 @@ export function DistributionCard({ dashboard }: { dashboard: InvestmentsDashboar
                     Corregir precio de {item.asset.symbol}
                   </Link>
                 </div>
-                <div className="shrink-0 text-right">
+                <div className="max-w-[44%] wrap-anywhere text-right">
                   <p className="font-semibold tabular-nums">{formatMoney(item.value)}</p>
                   <p className="text-[0.87rem] text-ink-3">
                     <span className="sr-only">Porcentaje del portafolio: </span>
@@ -71,7 +73,7 @@ export function DistributionCard({ dashboard }: { dashboard: InvestmentsDashboar
               <li className="flex items-start gap-3 py-3">
                 <span aria-hidden="true" className="mt-1.5 size-2.5 shrink-0 rounded-full" style={{ backgroundColor: NEUTRAL }} />
                 <p className="min-w-0 flex-1 font-medium">Otros Activos</p>
-                <div className="shrink-0 text-right">
+                <div className="max-w-[44%] wrap-anywhere text-right">
                   <p className="font-semibold tabular-nums">{formatMoney(othersValue)}</p>
                   <p className="text-[0.87rem] text-ink-3">
                     <span className="sr-only">Porcentaje del portafolio: </span>

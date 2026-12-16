@@ -81,7 +81,7 @@ export function InvestmentsDashboard() {
             </div>
             {dashboard.estimated && (
               <p className="mt-2 max-w-[52ch] text-[0.87rem] text-ink-3">
-                Algunos precios son estimados: vienen de tu última operación. Corrígelos en la distribución para valorar con tu precio.
+                Algunos precios son estimados a partir de tu última operación. Revisa las fechas y los precios en Posiciones.
               </p>
             )}
             <dl className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">

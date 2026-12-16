@@ -5,6 +5,10 @@ import { AuthContext, type SessionState } from './context'
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<SessionState>({ status: 'loading' })
   const [attempt, setAttempt] = useState(0)
+  const [lastUserId, setLastUserId] = useState<number | null>(null)
+  const signedInId = state.status === 'ready' ? (state.session.user?.id ?? null) : null
+  // Adjusting state while rendering, as React documents, spares an effect and a frame with the old value.
+  if (signedInId !== null && signedInId !== lastUserId) setLastUserId(signedInId)
 
   useEffect(() => {
     let current = true
@@ -40,6 +44,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [state],
   )
 
-  const value = useMemo(() => ({ state, reload, adopt, signOut }), [state, reload, adopt, signOut])
+  const value = useMemo(
+    () => ({ state, lastUserId, reload, adopt, signOut }),
+    [state, lastUserId, reload, adopt, signOut],
+  )
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

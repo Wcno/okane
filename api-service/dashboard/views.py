@@ -11,7 +11,7 @@ from accounts.models import Account
 from budgets import remaining
 from expenses.models import Expense
 from incomes.models import Income
-from net_worth.history import net_worth_at
+from investments.performance import position_values
 from recurring_payments import reservations, schedule
 from recurring_payments.serializers import represent_occurrence
 
@@ -23,9 +23,9 @@ def total(amounts):
     return sum(amounts, ZERO)
 
 
-def month_total(model, user_id, month):
+def month_total(model, user_id, month, today):
     amounts = model.objects.filter(
-        user_id=user_id, date__gte=month, date__lte=schedule.month_end(month)
+        user_id=user_id, date__gte=month, date__lte=today
     ).values_list("amount", flat=True)
     return total(amounts)
 
@@ -33,7 +33,9 @@ def month_total(model, user_id, month):
 def daily_amount(available, today):
     """Disponible over the days from today to month end, today included; the last day divides by one."""
     days_left = (schedule.month_end(today) - today).days + 1
-    return (available / days_left).quantize(CENTS, rounding=ROUND_DOWN), days_left
+    per_day = (available / days_left).quantize(CENTS, rounding=ROUND_DOWN)
+    # Truncating less than a cent below zero leaves -0.00; zero has no sign.
+    return per_day if per_day else ZERO, days_left
 
 
 def represent_account(account, balance):
@@ -54,9 +56,22 @@ def dashboard(request):
     month = schedule.month_start(today)
     reservations.materialize(user_id)
 
-    accounts = list(Account.objects.filter(user_id=user_id))
-    balances = ledger.balances(accounts)
+    accounts = list(Account.objects.filter(user_id=user_id, opening_date__lte=today))
+    balances = ledger.balances(accounts, today)
     spending_ids = {account.id for account in accounts if account.type == Account.Type.SPENDING}
+
+    # Investment balances already include cash. Only open units are added to net worth.
+    brokers = [account.id for account in accounts if account.type == Account.Type.INVESTMENT]
+    invested = ZERO
+    investments = None
+    if brokers:
+        values, estimated = position_values(user_id, today)
+        invested = total(values.values())
+        investments = {
+            "cash": str(total(balances[account_id] for account_id in brokers)),
+            "positions_value": str(invested),
+            "estimated": bool(estimated),
+        }
 
     pending = list(reservations.committed(user_id, month).order_by("due_date", "id"))
     on_spending = [item for item in pending if item.account_id in spending_ids]
@@ -65,8 +80,8 @@ def dashboard(request):
     available = spending_balance - committed
     per_day, days_left = daily_amount(available, today)
 
-    income = month_total(Income, user_id, month)
-    expenses = month_total(Expense, user_id, month)
+    income = month_total(Income, user_id, month, today)
+    expenses = month_total(Expense, user_id, month, today)
     budgets = [row for row in remaining.represent_month(user_id, month) if row["id"] is not None]
     represented = [represent_occurrence(item) for item in pending]
 
@@ -80,7 +95,8 @@ def dashboard(request):
             "committed": str(committed),
             "committed_count": len(on_spending),
             "per_day": str(per_day),
-            "net_worth": str(net_worth_at(user_id, today)),
+            "net_worth": str(total(balances.values()) + invested),
+            "investments": investments,
             "income": str(income),
             "expenses": str(expenses),
             "net_savings": str(income - expenses),

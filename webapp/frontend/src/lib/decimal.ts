@@ -8,12 +8,15 @@ export function toCents(amount: string): bigint {
   return match[1] && cents !== 0n ? -cents : cents
 }
 
-/** Adds decimal strings in whole cents, so 0.10 + 0.20 is 0.30. */
-export const sumAmounts = (amounts: string[]) => {
-  const total = amounts.reduce((sum, amount) => sum + toCents(amount), 0n)
+/** An exact integer number of cents as a decimal string. */
+export const fromCents = (total: bigint) => {
   const absolute = total < 0n ? -total : total
   return `${total < 0n ? '-' : ''}${absolute / 100n}.${String(absolute % 100n).padStart(2, '0')}`
 }
+
+/** Adds decimal strings in whole cents, so 0.10 + 0.20 is 0.30. */
+export const sumAmounts = (amounts: string[]) =>
+  fromCents(amounts.reduce((sum, amount) => sum + toCents(amount), 0n))
 
 /** A decimal string as the number the money formatters take; for display only. */
 export const toDisplayNumber = (amount: string) => Number(toCents(amount)) / 100

@@ -1,12 +1,11 @@
 import { Tags } from 'lucide-react'
-import { useLocation } from 'react-router-dom'
 import type { Category } from '../categories/api'
 import { useCatalog } from '../categories/catalog'
 import { groupCategories } from '../categories/presentation'
 import { CategoryChip } from '../components/expenses/CategoryChip'
 import { RecordRow } from '../components/screen/RecordRow'
 import { EmptyState, NoticeBanner, ScreenHeader, cardClassName } from '../components/screen/Screen'
-import { noticeFrom } from '../lib/notice'
+import { useScreenNotice } from '../lib/notice'
 
 function Group({
   id,
@@ -47,7 +46,7 @@ const createAction = { to: '/categories/create', label: 'Nueva Categoría', shor
 /** The Categories of the User: the ones in use and the archived ones. */
 export function Categories() {
   const categories = useCatalog()
-  const notice = noticeFrom(useLocation().state)
+  const notice = useScreenNotice()?.notice ?? null
   const { active, archived } = groupCategories(categories)
 
   return (

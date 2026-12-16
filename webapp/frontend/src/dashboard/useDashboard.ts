@@ -4,5 +4,5 @@ import { getDashboard } from './api'
 
 /** The Panel's figures; they load again when a record changes elsewhere, such as in the quick form. */
 export function useDashboard() {
-  return useLoaded(getDashboard, useMovementsRevision())
+  return useLoaded(getDashboard, { reloadOn: useMovementsRevision() })
 }

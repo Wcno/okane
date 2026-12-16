@@ -1,5 +1,5 @@
 import { Archive, Plus, Wallet } from 'lucide-react'
-import { Link, useLocation } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import type { Account } from '../accounts/api'
 import { accountTypeLabels, accountTypes, formatRate } from '../accounts/presentation'
 import { useAccounts } from '../accounts/useAccounts'
@@ -11,7 +11,7 @@ import { EmptyState, NoticeBanner, Pending, ScreenHeader, cardClassName } from '
 import { smallSecondaryButtonClassName } from '../components/buttons'
 import { formatDay } from '../lib/dates'
 import { sumAmounts } from '../lib/decimal'
-import { noticeFrom } from '../lib/notice'
+import { useScreenNotice } from '../lib/notice'
 
 function Row({ account }: { account: Account }) {
   const details = [`Desde ${formatDay(account.openingDate)}`]
@@ -78,8 +78,7 @@ function Total({ accounts }: { accounts: Account[] }) {
 /** The User's Accounts with their derived Balances, grouped by type. */
 export function Accounts() {
   const { state, retry } = useAccounts()
-  const location = useLocation()
-  const notice = noticeFrom(location.state)
+  const notice = useScreenNotice()?.notice ?? null
 
   return (
     <>

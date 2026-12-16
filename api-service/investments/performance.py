@@ -32,6 +32,19 @@ def represent_return(amount, net_contribution):
 
 
 @exact
+def position_values(user_id, as_of):
+    """Value of open units by Account and the Accounts using an estimated price."""
+    values = {}
+    estimated = set()
+    for entry in held(user_id, as_of):
+        for account, holding in entry["holdings"]:
+            values[account.id] = values.get(account.id, ZERO) + value_of(holding.units, entry["price"])
+            if entry["price"]["source"] == LAST_TRANSACTION:
+                estimated.add(account.id)
+    return values, estimated
+
+
+@exact
 def account_figures(user_id, as_of):
     """Cash, Positions value, Net Contribution and Return of each investment Account, archived included."""
     # An Account that starts after the closing is not part of it yet.
@@ -43,19 +56,13 @@ def account_figures(user_id, as_of):
     cash = ledger.balances(accounts, as_of)
     contributions = ledger.net_contributions(accounts, as_of)
 
-    positions_value = dict.fromkeys(cash, ZERO)
-    estimated = set()
-    for entry in held(user_id, as_of):
-        for account, holding in entry["holdings"]:
-            positions_value[account.id] += value_of(holding.units, entry["price"])
-            if entry["price"]["source"] == LAST_TRANSACTION:
-                estimated.add(account.id)
+    positions_value, estimated = position_values(user_id, as_of)
 
     return [
         {
             "account": account,
             "cash": cash[account.id],
-            "positions_value": positions_value[account.id],
+            "positions_value": positions_value.get(account.id, ZERO),
             "net_contribution": contributions[account.id],
             "estimated": account.id in estimated,
         }

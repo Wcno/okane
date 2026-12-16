@@ -9,14 +9,22 @@ export type Loaded<T> =
   | { status: 'gone'; message: string }
   | { status: 'ready'; value: T }
 
+/** A result, including a failure, only belongs to the requested record, month or filter. */
+export function resultFor<T>(result: Loaded<T>, loadedFor: unknown, requested: unknown): Loaded<T> {
+  return Object.is(loadedFor, requested) ? result : { status: 'loading' }
+}
+
 /**
  * Loads data for a screen, and again whenever `reloadOn` changes (the id of the
  * record on screen, a counter that says something changed elsewhere). A failure
  * can be retried. A User whose session ended is sent to sign in again.
  */
-export function useLoaded<T>(load: () => Promise<T>, reloadOn?: unknown) {
+export function useLoaded<T>(
+  load: () => Promise<T>,
+  { reloadOn, scope }: { reloadOn?: unknown; scope?: unknown } = {},
+) {
   const endSession = useSessionEnd()
-  const [state, setState] = useState<Loaded<T>>({ status: 'loading' })
+  const [result, setResult] = useState<{ scope: unknown; state: Loaded<T> }>({ scope, state: { status: 'loading' } })
   const [attempt, setAttempt] = useState(0)
   const latestLoad = useRef(load)
   useEffect(() => {
@@ -26,23 +34,23 @@ export function useLoaded<T>(load: () => Promise<T>, reloadOn?: unknown) {
   useEffect(() => {
     let current = true
     latestLoad.current().then(
-      (value) => current && setState({ status: 'ready', value }),
+      (value) => current && setResult({ scope, state: { status: 'ready', value } }),
       (error: Error) => {
         if (!current) return
         if (endSession(error)) return
-        if (error instanceof NotFoundError) setState({ status: 'gone', message: error.message })
-        else setState({ status: 'failed', message: error.message })
+        const status = error instanceof NotFoundError ? 'gone' : 'failed'
+        setResult({ scope, state: { status, message: error.message } })
       },
     )
     return () => {
       current = false
     }
-  }, [reloadOn, attempt, endSession])
+  }, [reloadOn, scope, attempt, endSession])
 
   const retry = useCallback(() => {
-    setState({ status: 'loading' })
+    setResult({ scope, state: { status: 'loading' } })
     setAttempt((count) => count + 1)
-  }, [])
+  }, [scope])
 
-  return { state, retry }
+  return { state: resultFor(result.state, result.scope, scope), retry }
 }

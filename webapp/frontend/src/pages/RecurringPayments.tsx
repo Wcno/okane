@@ -1,5 +1,4 @@
 import { Repeat } from 'lucide-react'
-import { useLocation } from 'react-router-dom'
 import type { Account } from '../accounts/api'
 import { useAccounts } from '../accounts/useAccounts'
 import { CategoryChip } from '../components/expenses/CategoryChip'
@@ -8,7 +7,7 @@ import { EmptyState, NoticeBanner, Pending, ScreenHeader, cardClassName } from '
 import { offeredAccounts } from '../accounts/presentation'
 import { useMovementsRevision } from '../movements/revision'
 import { formatMoney } from '../lib/money'
-import { noticeFrom } from '../lib/notice'
+import { useScreenNotice } from '../lib/notice'
 import { useLoaded } from '../lib/useLoaded'
 import { listRecurringPayments, type RecurringPayment, type RecurringPaymentOccurrence } from '../recurringPayments/api'
 import {
@@ -141,10 +140,9 @@ function Rules({ rules, accounts }: { rules: RecurringPayment[]; accounts: Accou
 /** The User's rules and the reservations waiting for a confirmation. */
 export function RecurringPayments() {
   const revision = useMovementsRevision()
-  const { state, retry } = useLoaded(listRecurringPayments, revision)
+  const { state, retry } = useLoaded(listRecurringPayments, { reloadOn: revision })
   const accounts = useAccounts()
-  const location = useLocation()
-  const notice = noticeFrom(location.state)
+  const notice = useScreenNotice()?.notice ?? null
   const known = accounts.state.status === 'ready' ? accounts.state.value : []
   const canCreate = accounts.state.status !== 'ready' || offeredAccounts(known).length > 0
 

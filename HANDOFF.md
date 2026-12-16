@@ -1,31 +1,256 @@
 # Okane handoff
 
-## Income sources #88 (2026-12-15, Claude Opus 5.5)
+## Financial integrity and full QA (2026-12-16, Codex)
 
-Objective: implement #88. The user confirmed the team approved it with the
-Panel unchanged. Worktree ../okane-income-sources, branch feat/income-sources
-from origin/main 7ef98f9. The main checkout keeps Codex's uncommitted
-style/neutral-interior work, untouched.
+Objective: verify all 63 use cases, net savings, accurate market quotes and
+valuation. Branch fix/financial-integrity from origin/main caae933 (confirmed
+with ls-remote after resuming). Followed spec then #99, native blockers #18,
+#23, #24, #30 closed. Preserved original local main, unrelated worktrees,
+branches and handoff below. No PR, deployment or personal market key.
 
-Done: api-service app income_sources (per-User initial catalog with marker,
-CRUD, archive, month totals), optional Income.income_source (migration
-incomes/0002 leaves existing Incomes without one), income_source_id on
-Incomes, Movements and the public API, Movements filter (id or none, only
-with type=income), erasure, openapi.json. Frontend /income-sources screens,
-Income form source select, Movements `source` filter, menu entry after
-Categorías, catalog loaded in CatalogGate. Docs mark #88 approved.
+Uncommitted work: HANDOFF.md, README.md, .env.example, compose.yaml,
+docs/{spec,contratos,matrices,plan-de-trabajo,deployment,use-case-verification}.md,
+ADR 0006, api-service/{accounts,config,dashboard,erasure,investments,net_worth}
+including migrations 0005 and 0006, e2e/tests/{dashboard,investments,net-worth,
+projection,password,use-cases,filter-integrity,session-isolation} and
+webapp/frontend/{src,vite.config.ts}. All Claude Opus 5.5 high tasks finished.
 
-Checks: api-service 639 OK (check, makemigrations --check), webapp backend
-148 OK, frontend npm run check 395 OK (lint clean, build 559 kB warning), e2e
-typecheck OK, full e2e 387 passed, 3 skipped, 2 failed: password reset reads
-`docker compose logs webapp`, unavailable from Windows against the isolated
-stack (environmental). incomes.spec "list shows loading" flaked 1/8 locally
-(400 ms window). Local stack: LabDocker project okane-income on
-127.0.0.1:8195 (compose override and env in the session scratchpad); test
-PostgreSQL container okane-income-sources-pg on 55432.
+Panel now shows signed monthly income, expenses and net savings with links,
+broker cash and positions separately. Values agree per account and asset
+including fractions. Verified USD daily closes use an atomic shared quota,
+session cutoffs and deduplication. Sample and legacy unverified prices do not
+count. Confirmed AAPL XNGS and BTC/USD Binance on the public trial during
+the open US session, both dated 2026-12-15. Monthly history replays ledger
+statements once. Claude measured 34 instead of 1731 queries over 8 years
+with three accounts, 19 net_worth tests green. One earlier unexplained error
+in a combined test run did not recur in four repeats or the full API suite.
+Fixed mixed pages, stale months, saved filters and private session notices
+including Back/Forward. Split frontend bundles with a retry screen.
 
-Next: CI on the PR, then the user decides on merge. Afterwards remove the
-worktree, the okane-income stack and okane-income-sources-pg.
+LabDocker isolated QA: okane-integrity :8196 production build offline,
+okane-market-trial :8197 public trial. Vite :5197 points to :8196. WSL docker
+wait keeps lab running. Ignored logs and launch helpers in
+e2e/qa-screenshots/financial-integrity/. Smoke 10 passed, negative-control
+probes now agree on the split holding at 1.02 with no fabricated close.
+Django API 676 and webapp 148 passed, migrations clean. Frontend check 412
+passed and E2E typecheck passed. Playwright production run suite-integrated
+passed 439/442 with 3 intended device skips. Trial rebuilt and inspected
+again. AAPL and BTC/USD cache reused, all balances and 12 layouts verified.
+
+Additional session audit reproduced cross-user catalog replacement on late
+initial loads and late post-save responses in 4/4 desktop and mobile checks.
+SessionData now cancels old data requests and guards navigation and catalogs.
+Updated src/{components/CatalogGate.tsx,lib/http.ts,lib/notice.ts,state} and
+e2e/tests/session-isolation.spec.ts. Production build :8196 passed 8/8 repeats,
+frontend check 412 passed. Updated the evidence map with new coverage.
+
+Resumed 2026-12-16 by Claude Opus 5.5 after Codex hit its usage limit.
+Incident 12:04: an outside process (not this session; Codex apps were open)
+ran `git stash` ("stand"), checked out local main and merged origin/main
+into it (local main is now merge 612cc37, not pushed; left as is). The work
+was restored intact with `git stash apply` on fix/financial-integrity; the
+stash is kept and also pinned at refs/backup/financial-integrity-wip-2026-12-16
+until the work is committed. Do not drop either before that.
+Independent Claude review of the full diff: no serious defects. Applied its
+privacy nit: after an expiry, /login keeps the previous User id with `from`
+(AuthProvider.lastUserId, redirect.ts ReturnState) and another User lands
+on the Panel; same User still returns. Unit test and two E2E updated/added
+in session-isolation.spec.ts. Frontend typecheck, lint, 414 tests passed.
+
+Spec (docs/spec.md line ~205) and #99 criteria now state that rule.
+Final build :8196 (WSL VM restarts when no wsl.exe is attached; keep a
+`wsl.exe -d LabDocker -- sleep 7000` running during suites): smoke 10/10,
+Django API 676 and webapp 148 OK with no pending migrations, frontend 414
+OK, Playwright 445 passed, 3 intended device skips, 0 failed (18.3 min).
+Results recorded in docs/use-case-verification.md and comment on #99.
+
+Next: with the user's go-ahead, commit on fix/financial-integrity (user's
+identity, no AI trailers), push, open the PR closing #99, watch CI, then
+drop stash@{0} and the backup ref.
+
+## Income sources #88 merged (2026-12-15, Claude Opus 5.5)
+
+DONE. The user confirmed the team approved #88 with the Panel unchanged.
+Squash-merged PR #97 as caae933 on origin/main after all CI checks passed;
+#88 closed and labeled ready-for-agent. It merged cleanly on top of #96 and
+#98 (navigation.ts and movements.spec.ts keep both changes). Main CI
+49630729839 on caae933 passed and Deploy runs 49634191149 and 49639624102
+both succeeded (all containers healthy; migrations run in the api-service
+entrypoint). https://okane.page serves a bundle containing «Fuentes de
+ingreso». Removed the
+okane-income-sources worktree, the local and remote feat/income-sources
+branch, the LabDocker okane-income stack and okane-income-sources-pg. This
+checkout's HANDOFF.md edit belongs to the Codex entry below; nothing else of
+mine is uncommitted. No blockers. Next: none for #88; optionally sign in
+on okane.page and try the Fuentes de ingreso screen with real data.
+
+## Neutral interior deployment (2026-12-15, Codex)
+
+Objective: deploy the charcoal and ivory UI with selective icon accents and financial sign colors to https://okane.page. Preserved local main and other worktrees. Only HANDOFF.md remains uncommitted. Merged #96 as 1a0f2c9. Frontend checks passed (380 tests, lint, types, build with 547 kB warning), E2E typecheck and 62 focused browser tests passed. 60 captures across 12 sections, no horizontal overflow. Mobile login matched the previous version in both themes. No backend, calculation or data changes.
+
+Main CI 49620418413 passed on 1a0f2c9. Deploy 49624075784 failed during unauthenticated fetch from the private repository before any restart. On fix/private-deploy-fetch, fixed scripts/deploy-remote.sh and updated docs/deployment.md to use the existing job token for one GitHub HTTPS fetch. No new permissions or secrets. Verified Bash syntax, URL scope, authenticated checkout and unchanged Git config with a disposable repository. Squash-merged https://github.com/Wcno/okane/pull/98 after CI 49625021200 cleared on 70a72c4. Verified origin/main da42b7b matches the tested files exactly.
+
+DONE. Main CI 49629546571 passed (383 browser tests passed, 3 skipped). Deploy 49634191149 successfully fetched the private repository and deployed the webapp and API images tagged da42b7bb61d5e3fe235182b51d9d84444ac5dfab. Public /health and /api/health both reported service and database OK. Verified /login and /dashboard serve the exact filenames from production build 152863212761 (index-JXn4vCeQ.js and index-Dlf4GG24.css). JavaScript matched the local SHA-256. The only CSS difference was a rounding change from -.025294 to -.0252939 in the light wallet icon background. Sidebar and neutral theme colors verified. No outstanding steps for the neutral release.
+
+Separately, origin/main advanced to caae933 (#97) on top of da42b7b. The deployment script and palette remain intact there. Its own CI 49630729839 was in progress at the time of verification. Preserve the separate income sources handoff.
+
+## Visual refresh deployment (2026-12-15, Codex)
+
+Objective: deploy the refreshed UI to https://okane.page, keeping charcoal dark auth screens, a monochrome bay, slate fields and ivory buttons per the user's reference. Light mode and the signed-in sections retain the new palette. Merged #91 (7c7d38f) and #94 (06624f6). Main CI 49583654139 failed twice because the recovery test filled the previous form before the login screen appeared. Fixed the test and applied the requested dark auth styling in #95. Local frontend checks passed (380 tests, types, lint, build with 547 kB warning), E2E typecheck and ten focused recovery repeats passed. Reviewed 12 desktop/mobile captures across both themes in ignored e2e/qa-screenshots/entry-*.png.
+
+Squash-merged #95 after CI 49592144473 cleared on d89a2c3. Verified origin/main 7ef98f9 has exactly the same files. Local branch test/wait-for-login-after-recovery, only HANDOFF.md uncommitted. Preserved local main with its unrelated README commit and other worktree.
+
+DONE. Main CI 49595163423 passed on 7ef98f9 (383 browser tests passed, 3 skipped, recovery passed on desktop and mobile). Deploy 49597299246 completed successfully. Public https://okane.page/health and /api/health both reported service and database OK. The live /login assets index-IulrCfF3.css and index-D6G22giB.js matched the local production build byte for byte by SHA-256, including the requested dark auth palette and the new sidebar. No release blockers or pending steps. This supersedes earlier local-only status and access PR notes below.
+
+## Visual refresh (2026-12-15, Codex)
+
+Objective: add color and improve usability across every app section. Completed locally on feat/visual-refresh from verified origin/main 0aa4bfe, including Crypto and Category icons. Local main retains its unpublished README commit ff34cc6. Carried the existing uncommitted access/onboarding work forward and kept other branches. No commits, PRs, deployment, backend or calculation changes for this refresh.
+
+Uncommitted: DESIGN.md, .impeccable/design.json and its dashboard surface, HANDOFF.md, e2e/tests/{app-shell,movements}.spec.ts and webapp/frontend (theme, favicon, navigation, shared controls, statuses, dashboard, BudgetRow.tsx, forms and section layouts). Prior access work includes e2e/tests/{auth,dashboard,password}.spec.ts, PasswordField.tsx, panama-bay.webp and related frontend edits. Check git status before staging, especially if #91 merges.
+
+Checks on this branch: npm run check passed (380 tests, lint, types, build with Vite's 547 kB chunk warning), E2E typecheck and git diff --check passed. Final focused Chromium run passed 43 cases, 1 desktop-only case skipped on mobile, 0 failures. Light/dark visual checks at 320, 390 and 1440px included 30 integrated captures following 85 on the earlier base. Logs and combined-*.png under ignored e2e/qa-screenshots/. No horizontal overflow in the captures.
+
+Local demo: http://127.0.0.1:5193/register (Vite session 89550) with isolated LabDocker Compose project okane-visual-qa-1215 via e2e/qa-screenshots/visual.compose.yaml, :8193, migration 0004, price refresher disabled as in CI. Use test data only. Seed reference e2e/qa-screenshots/.visual-user.json is ignored. Kept this preview because the existing :5181/:8000 stack uses migration 0003 and shared quotes that change historical test figures. Stopped the extra :4197 preview. No blockers. Next: user review of the local UI.
+
+## Cryptocurrency section (2026-12-15, Claude Opus 5.5)
+
+DONE. At the user's request, squash-merged PR #92 as 35a44bf on origin/main
+after all six checks passed on head 9945797; issue #89 closed. Adds
+/investments/crypto (Criptomonedas, under Patrimonio): a frontend-only filter of
+GET /api/investments/positions on asset_type "Digital Currency", plus story 80
+and an N3 case. Counts are 80 stories / 63 cases / 27 tickets after #90 took
+stories 77-79. Removed the ../okane-crypto worktree, its stray :4180 preview
+process and the local and remote feat/crypto-section branches. Local main
+(ff34cc6, with Codex's uncommitted work) is still behind origin/main and was
+not touched apart from this file. No next step.
+
+## Category icons (2026-12-15, Claude Opus 5.5)
+
+At the user's request, squash-merged PR #93 as 0aa4bfe on origin/main
+(verified). It adds Category.icon (50 slugs in api-service categories/icons.py
+and frontend categories/icons.ts, kept in sync by a test), an icon picker on
+Create/Edit, 16 initial Categories and migration 0004, which gives the 8 new
+ones to existing Users. All 6 PR checks passed on 6f75a3d. Before merging,
+the PR was combined locally with #92 (one commit ahead): typecheck and 380
+frontend tests passed. Post-merge CI for 0aa4bfe was running; Deploy follows
+it. Removed worktree ../okane-category-icons, its :8010 stack and local
+branch. Remote branch feat/category-icons still exists. Next: confirm CI and
+Deploy for 0aa4bfe.
+
+## Access PR (2026-12-15, Codex)
+
+Objective: publish and merge only the access and first-use UI. Created
+feat/access-onboarding from origin/main e0edfdb in a temporary worktree,
+committed 16 UI and E2E files as 90d76f4 using the configured Git identity,
+pushed and opened https://github.com/Wcno/okane/pull/91. CI 49468207436
+caught a text collision in both dashboard isolation tests. Commit abde6c3
+targets the named card and also checks that the other user's amount is
+hidden. Mirrored that test fix in the main checkout. The unrelated visual
+refresh, #90 docs and the unpublished README commit are not in this PR.
+Built the isolated PR worktree and reran both dashboard isolation tests
+using the local stack. Desktop and mobile passed. On CI run 49469949395,
+frontend, api-service, webapp and conventions passed. Compose is running.
+Next: verify CI, squash-merge the reviewed head and confirm origin/main.
+Keep concurrent edits to HANDOFF.md and the frontend in place.
+
+## Local preview (2026-12-15, Codex)
+
+User requested a live preview of the access changes. Local main at ff34cc6
+is one ahead and seven behind origin/main. Started Vite at
+http://127.0.0.1:5181/login (session 55181) against the existing LabDocker
+stack on 8000, with a WSL Compose wait on webapp (session 35237).
+Login, session and API health returned HTTP 200. The browser pane was
+unavailable and automatic review blocked opening a desktop window, so use
+the local link. No app edits for this request. HANDOFF.md and the UI,
+tests and #88 documentation listed below remain uncommitted. Next: keep
+the preview running for the user's review.
+
+## Income sources spec (2026-12-14, Claude Opus 5.5)
+
+At the user's request, filed #88 "Fuentes de ingreso" (labels enhancement,
+needs-team-review). The user chose a per-user catalog of income sources over
+a new Account type. Then updated the docs on local main, uncommitted:
+docs/spec.md (stories 77–79, rules, /income-sources section, movements filter,
+public API field, counts 79 stories and 62 use cases), GLOSSARY.md,
+docs/code-language.md (IncomeSource), docs/contratos.md (new section, movements
+and public API fields, test example), docs/matrices.md (4 N3 cases, endpoints,
+income_sources table), docs/plan-de-trabajo.md (row 26 and extension note)
+and docs/team-review.md (open decision). Decision: the source is optional
+(«Sin fuente»); existing incomes stay without one; the Panel is unchanged.
+Rewrote the #88 body to match. Committed the seven docs as ef7b6ae on branch
+docs/income-sources and opened PR #90. After all six checks passed, the user
+had it squash-merged as eed493f (2026-12-15), verified on origin/main. Restored
+those seven files in this checkout to HEAD, since origin/main already has the
+same content. #88 stays open with needs-team-review.
+Conflict: PR #92 (crypto, feat/crypto-section) now conflicts with main. It also
+claimed story 77 and counts 77/59, which are now 77-79 and 79/62. It should
+rebase onto main and renumber to story 80, 63 use cases and ticket 27. The
+category-icons worktree edits the same docs. Not touched; awaiting the user.
+
+## Dependabot merges (2026-12-14, Claude Opus 5.5)
+
+At the user's request, reviewed and squash-merged the only two open PRs:
+#87 (Django 5.2.20 with security fixes, psycopg 3.3.10, both backends) as
+dbcf642 and #85 (actions/setup-node v7.2.0, pinned SHA 8fccf15) as e0edfdb.
+Both were mergeable, not behind main, and passed all five executed checks.
+Verified both on origin/main. No open PRs remain. Local main is now one
+ahead and seven behind origin/main. The access work below stays uncommitted
+and untouched.
+
+## Access and first steps (2026-12-14, Codex)
+
+Objective: improve access and first use on mobile and desktop. Local main at
+ff34cc6 is one ahead and seven behind origin/main (e0edfdb). Retained the
+unpublished README commit and concurrent notes about Dependabot and #88.
+Uncommitted: HANDOFF.md, e2e/tests/{auth,dashboard,password}.spec.ts and
+webapp/frontend/src/{components/{AppShell,AuthLayout,CredentialsForm,
+PasswordField,TextField},pages/{AccountCreate,Dashboard,ForgotPassword,
+Login,Register,ResetPassword}}.tsx plus index.css and panama-bay.webp in src/.
+The access frame, password visibility, inline error clearing and first Account
+flow are implemented. Starting from the empty Panel suggests Gastos, returns
+there on cancel or save and announces the created Account. Other entry points
+still use Cuentas. No backend, data contract, deployment or ticket changes.
+The mobile bar leaves room for keyboard focus. Visual review passed at
+320, 390, 850, 1440 and 1600px, including light and dark phone and desktop
+captures. Checked the frontend with Node 26 (370 tests, typecheck, lint
+and build passed, with warnings for the sidebar effect and JS chunk size).
+E2E typecheck and scoped git diff --check passed. Playwright on Chromium
+passed 72 distinct desktop/mobile cases across runs (56 auth/password,
+2 recovery links, 8 accounts/first-use, then 16 final checks with 10 repeats).
+The reset-link tests used Docker through WSL locally, with the temporary
+test helper edit reverted. Screenshots and the built-in ImageGen prompt for
+the bay illustration are in e2e/qa-screenshots/ (ignored, panama-bay.md).
+No blockers or remaining implementation steps. Next: review the local UI
+diff separately from concurrent changes to GLOSSARY.md and docs/ for #88.
+
+
+## Merge completion (2026-11-30, Codex)
+
+At the user's request, squash-merged #81 (HTTPX) as e077c31 and #82 (public
+deployment hostname) as 1a537ea. All five executed PR checks passed on each
+head. Verified both commits on origin/main after fetching. Post-merge CI for
+1a537ea is pending in run 46356968131. Production deployment is enabled and
+the configured public host is okane.page. Both HTTPS health endpoints passed
+before the merges. Local main still contains the unpublished README commit
+ff34cc6. It is one ahead and two behind origin/main, with only this file
+modified. No merge blockers or remaining actions for either PR.
+
+## README scope (2026-11-29, Codex)
+
+On main at c42c1a0, removed the assistant workflow section from the local README.
+AGENTS.md, CLAUDE.md and the ticket-loop runbook already document that workflow.
+Verified that the README diff removes only the 18 lines of that section and passes
+git diff --check. Committed README.md on main as ff34cc6 using the configured
+Git identity. Verified the commit contains only README.md. Only this handoff has
+local edits. The requested local commit is complete.
+
+On the same revision, inspected the Compose price refresher, its provider and
+the price storage logic to explain the app's background job. The local .env
+uses the default sample provider. No application changes were needed.
+
+The repository bot is Dependabot. Verified its weekly schedules and version
+constraints in .github/dependabot.yml and its open HTTPX update in PR #81.
+This was an explanation only. No repository settings changed.
 
 Updated: 2026-12-06, America/Panama. Assistant: Claude (Opus 5.5).
 

@@ -4,7 +4,7 @@ import { AccountIcon } from '../accounts/AccountIcon'
 import { RecordRow } from '../screen/RecordRow'
 import { Card } from './Card'
 
-/** The Saldo of each Account; their sum is the Patrimonio. */
+/** Account balances include broker cash. Net worth also includes open units. */
 export function AccountsCard({ accounts }: Pick<Dashboard, 'accounts'>) {
   return (
     <Card id="accounts" title="Cuentas" link={{ to: '/accounts', text: 'Ver todas' }}>
@@ -16,7 +16,11 @@ export function AccountsCard({ accounts }: Pick<Dashboard, 'accounts'>) {
             action="Editar Cuenta"
             icon={<AccountIcon account={account} />}
             title={account.name}
-            details={account.archived ? `${accountTypeLabels[account.type]} · Archivada` : accountTypeLabels[account.type]}
+            details={[
+              accountTypeLabels[account.type],
+              account.type === 'investment' && 'Efectivo',
+              account.archived && 'Archivada',
+            ].filter(Boolean).join(' · ')}
             amount={account.balance}
             colorAmount
           />
