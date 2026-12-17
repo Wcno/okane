@@ -1,9 +1,11 @@
 """The Panel: Disponible, Restante, Comprometido, Patrimonio and Saldos in one read."""
 
+from datetime import date
 from decimal import ROUND_DOWN, Decimal
 
 from django.db import transaction
 from rest_framework.decorators import api_view
+from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 
 from accounts import clock, ledger
@@ -54,6 +56,18 @@ def dashboard(request):
     user_id = request.okane_user_id
     today = clock.today()
     month = schedule.month_start(today)
+    if "report_month" in request.query_params:
+        try:
+            start = date.fromisoformat(request.query_params["report_month"] + "-01")
+            if start > month or start.isoformat()[:7] != request.query_params["report_month"]:
+                raise ValueError
+        except ValueError:
+            raise ValidationError({"report_month": ["Elige un mes válido hasta el actual."]}) from None
+        end = min(today, schedule.month_end(start))
+        incoming = month_total(Income, user_id, start, end)
+        outgoing = month_total(Expense, user_id, start, end)
+        return Response(dict(end=end.isoformat(), income=str(incoming), expenses=str(outgoing),
+                             netSavings=str(incoming - outgoing)))
     reservations.materialize(user_id)
 
     accounts = list(Account.objects.filter(user_id=user_id, opening_date__lte=today))

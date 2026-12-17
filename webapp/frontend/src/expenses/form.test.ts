@@ -62,15 +62,13 @@ describe('validateExpense', () => {
     expect(outcome.ok ? [] : outcome.errors.amount).toEqual([expect.stringContaining('demasiado grande')])
   })
 
-  it('refuses a date in the future, an unreadable one and one before the Account started', () => {
+  it('refuses a date in the future, an unreadable one but permits historical entries', () => {
     expect(check({ date: '2026-11-17' })).toMatchObject({ ok: false, errors: { date: [expect.any(String)] } })
     expect(check({ date: '' })).toMatchObject({ ok: false, errors: { date: [expect.any(String)] } })
   })
 
   it('names the day the Account started in the way the app writes dates', () => {
-    const early = check({ date: '2026-10-31' })
-
-    expect(early).toMatchObject({ ok: false, errors: { date: [expect.stringContaining('(1 nov 2026)')] } })
+    expect(check({ date: '2026-10-31' }).ok).toBe(true)
   })
 
   it('reads the Panama day when it validates, so a form left open past midnight follows the new day', () => {
@@ -109,4 +107,11 @@ describe('chooseDefaultAccount', () => {
   it('proposes nothing when no Account can take an Expense', () => {
     expect(chooseDefaultAccount([], 1)).toBeNull()
   })
+})
+
+it('keeps a confirmed payment within the lifetime of its account', () => {
+  expect(check({ fromReservation: true, date: '2026-10-31' })).toMatchObject({
+    ok: false, errors: { date: [expect.stringContaining('Cuenta')] },
+  })
+  expect(check({ fromReservation: true, date: '2026-11-01' }).ok).toBe(true)
 })

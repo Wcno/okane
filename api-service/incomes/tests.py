@@ -103,6 +103,7 @@ class RegisterIncomeTests(IncomeApiTestCase):
             created,
             {
                 "id": created["id"],
+                "historical": False,
                 "amount": "12.50",
                 "account_id": account["id"],
                 "income_source_id": None,
@@ -209,10 +210,14 @@ class IncomeValidationTests(IncomeApiTestCase):
 
         self.assert_rejected(self.register(account, date="2026-11-17"), "date")
 
-    def test_rejects_a_date_before_the_account_started(self):
+    def test_historical_records_do_not_change_the_balance(self):
         account = self.account(opening_date="2026-11-10")
-
-        self.assert_rejected(self.register(account, date="2026-11-09"), "date")
+        response = self.register(account, date="2026-11-09")
+        self.assertTrue(response.json()["historical"])
+        statement = self.call("GET", f"/api/accounts/{account['id']}/statement?order=asc").json()["results"]
+        self.assertIsNone(statement[0]["balance"])
+        self.assertEqual(statement[1]["kind"], "opening")
+        self.assertEqual(statement[1]["balance"], account["opening_balance"])
         self.assertEqual(self.registered(account, date="2026-11-10")["date"], "2026-11-10")
 
     def test_accepts_today_and_a_past_date(self):
@@ -486,9 +491,8 @@ class EditIncomeTests(IncomeApiTestCase):
         income = self.registered(account, date="2026-11-11")
 
         self.assert_rejected(self.put(income, date="2026-11-17"), "date")
-        self.assert_rejected(self.put(income, date="2026-11-09"), "date")
-        # The date must also follow the Account the Income moves to.
-        self.assert_rejected(self.put(income, account_id=other["id"]), "date")
+        self.assertTrue(self.put(income, date="2026-11-09").json()["historical"])
+        self.assertTrue(self.put(income, account_id=other["id"]).json()["historical"])
         self.assertEqual(self.put(income, date="2026-11-10").status_code, 200)
 
     def test_requires_the_same_fields_as_registering(self):

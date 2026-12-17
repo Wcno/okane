@@ -1,4 +1,5 @@
-import { useAccounts } from '../accounts/useAccounts'
+import { useExpenseAccounts } from '../expenses/useExpenseAccounts'
+import { chooseDefaultAccount } from '../expenses/form'
 import { useSignedInUser } from '../auth/context'
 import { RecurringPaymentEditor } from '../components/recurringPayments/RecurringPaymentEditor'
 import { NeedsAnAccountCard } from '../components/record/NeedsAnAccount'
@@ -17,7 +18,7 @@ import { useAfterRecurringPaymentChange } from '../recurringPayments/useAfterRec
 export function RecurringPaymentCreate() {
   const { csrfToken } = useSignedInUser()
   const { afterRuleChange } = useAfterRecurringPaymentChange()
-  const { state, retry } = useAccounts()
+  const { state, retry } = useExpenseAccounts()
 
   return (
     <>
@@ -28,7 +29,7 @@ export function RecurringPaymentCreate() {
       />
       {state.status !== 'ready' ? (
         <Pending state={state} retry={retry} loading="Cargando tus Cuentas…" />
-      ) : offeredAccounts(state.value).length === 0 ? (
+      ) : offeredAccounts(state.value.accounts).length === 0 ? (
         <NeedsAnAccountCard text={NEEDS_AN_ACCOUNT_FOR_RULES} />
       ) : (
         <RecurringPaymentEditor
@@ -37,11 +38,11 @@ export function RecurringPaymentCreate() {
             description: '',
             amount: '',
             categoryId: null,
-            accountId: offeredAccounts(state.value)[0].id,
+            accountId: chooseDefaultAccount(state.value.accounts, state.value.lastUsed),
             dayOfMonth: '',
             startDate: todayInPanama(),
           }}
-          accounts={offeredAccounts(state.value)}
+          accounts={offeredAccounts(state.value.accounts)}
           save={(rule) => createRecurringPayment(rule, csrfToken)}
           onSaved={(rule) => afterRuleChange('created', ruleTitle(rule), rule.amount)}
           submitLabel="Crear pago recurrente"

@@ -24,7 +24,7 @@ export function DistributionCard({ dashboard }: { dashboard: InvestmentsDashboar
   const total = parts.reduce((sum, part) => sum + Number(part.value), 0)
 
   return (
-    <Card id="distribution" title="Distribución por Activo" link={{ to: '/investments/positions', text: 'Posiciones' }}>
+    <Card id="distribution" title="Distribución por Activo" link={{ to: '/investments/dashboard?tab=activos', text: 'Posiciones' }}>
       {distribution.length === 0 ? (
         <p className="mt-3 text-ink-2">
           Aún no tienes Posiciones. Cuando registres una compra, aquí verás cómo se reparte su valor.

@@ -415,6 +415,18 @@ class ConfirmTests(RecurringPaymentApiTestCase):
 
         self.assert_rejected(self.confirm(occurrence, {"date": "2026-11-05"}), "date")
 
+    def test_editing_a_confirmed_payment_cannot_remove_it_from_cash(self):
+        account = self.account(opening_date="2026-11-10", opening_balance="200.00")
+        occurrence = self.pending_occurrence(account, start_date="2026-11-01", amount="50.00")
+        confirmed = self.confirm(occurrence).json()
+        url = f"/api/expenses/{confirmed['expense_id']}"
+        data = {"account_id": account["id"], "category_id": self.FOOD, "amount": "50.00"}
+
+        self.assert_rejected(self.call("PUT", url, dict(data, date="2026-11-09")), "date")
+        self.assertEqual(self.balance(account), "150.00")
+        self.assertEqual(self.occurrences()[0]["status"], "confirmed")
+        self.assertEqual(self.call("PUT", url, dict(data, date="2026-11-10")).status_code, 200)
+
     def test_a_negative_balance_does_not_block_the_expense(self):
         account = self.account(opening_balance="50.00")
         occurrence = self.pending_occurrence(account, amount="100.00")

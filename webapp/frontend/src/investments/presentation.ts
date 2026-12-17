@@ -3,7 +3,7 @@ import { formatDay } from '../lib/dates'
 import { formatMoney } from '../lib/money'
 import type { Asset, ReferencePrice, Trade, TradeKind, Transaction } from './api'
 
-export const positionsBack = { to: '/investments/positions', label: 'Posiciones' }
+export const positionsBack = { to: '/investments/dashboard?tab=activos', label: 'Posiciones' }
 export const performancePath = '/investments/performance'
 export const dashboardBack = { to: '/investments/dashboard', label: 'Inversiones' }
 
@@ -25,6 +25,7 @@ const PRICE_ORIGINS: Record<ReferencePrice['source'], string> = {
 export const providerName = (provider: string) => {
   if (provider === 'twelvedata') return 'Twelve Data'
   if (provider === 'sample') return 'Ejemplo'
+  if (provider === 'manual') return 'Precio manual'
   return provider
 }
 

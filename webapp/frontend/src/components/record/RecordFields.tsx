@@ -1,6 +1,6 @@
 import type { Ref } from 'react'
 import type { Account } from '../../accounts/api'
-import { todayInPanama } from '../../lib/dates'
+import { formatDay, todayInPanama } from '../../lib/dates'
 import type { FieldErrors } from '../../lib/http'
 import { borderClassName, fieldClassName } from './fieldStyles'
 import { DESCRIPTION_MAX_LENGTH, type RecordDraft, type RecordField } from '../../lib/recordForm'
@@ -123,11 +123,13 @@ export function AccountAndDateFields({
   errors,
   accounts,
   accountNote,
+  fromReservation,
 }: RecordFieldProps<'accountId' | 'date'> & {
   /** The Accounts the record may name. */
   accounts: Account[]
   /** Explains the Account when the record already lives on an archived one. */
   accountNote?: string
+  fromReservation?: boolean
 }) {
   const id = (name: string) => `${idPrefix}-${name}`
   const chosenAccount = accounts.find((account) => account.id === draft.accountId)
@@ -144,7 +146,15 @@ export function AccountAndDateFields({
           describedBy={accountNote ? id('account-note') : undefined}
           onChange={(accountId) => onChange({ accountId })}
         />
-        <DateField {...{ idPrefix, draft, onChange, errors }} min={chosenAccount?.openingDate} />
+        <DateField {...{ idPrefix, draft, onChange, errors }} />
+        {chosenAccount && draft.date && draft.date < chosenAccount.openingDate && (
+          <p role="status" className="mt-2 text-sm leading-snug text-ink-2">
+            Esta fecha es anterior al inicio de la Cuenta ({formatDay(chosenAccount.openingDate)}).
+            {fromReservation
+              ? 'Para un pago confirmado, elige una fecha desde el inicio de la Cuenta.'
+              : 'Se registrará como histórico y no cambiará el Saldo.'}
+          </p>
+        )}
       </div>
       {accountNote && (
         <p id={id('account-note')} className="-mt-1 text-[0.87rem] text-ink-3">

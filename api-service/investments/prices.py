@@ -78,7 +78,12 @@ def refresh_asset(asset, service, *, scheduled=False):
     if not claimed:
         return "recent"
     try:
-        closing = service.latest_close(asset)
+        if isinstance(service, quotes.TwelveDataQuotes):
+            bars = service.closes(asset, 260 if latest["day"] is None else 2)
+            saved = store_series(asset, bars, clock.today())
+            return "updated" if bars[0].date in saved else "unavailable"
+        else:
+            closing = service.latest_close(asset)
     except quotes.QuotaReserved:
         # No credit was spent. A click in the next minute can still succeed.
         Asset.objects.filter(pk=asset.pk, last_quote_attempt_at=now).update(last_quote_attempt_at=None)
@@ -144,7 +149,7 @@ def refresh_prices(service=None, sleep=time.sleep, max_requests=quotes.CREDITS_P
     return report
 
 
-def store(asset, closing, today):
+def normalized_price(asset, closing, today):
     """Round once to the stored precision, including the two out-of-range rounding edges."""
     value = closing.value
     if value.is_finite() and 0 < value < PRICE_LIMIT:
@@ -157,10 +162,19 @@ def store(asset, closing, today):
         or asset.currency != "USD"
     ):
         logger.warning("Ignoring an unusable closing price for asset %s.", asset.id)
-        return False
-    QuotedPrice.objects.update_or_create(
-        asset=asset,
-        date=closing.date,
-        defaults={"value": value, "provider": asset.provider, "verified": True},
+        return None
+    return QuotedPrice(asset=asset, date=closing.date, value=value, provider=asset.provider, verified=True)
+
+
+def store_series(asset, bars, today):
+    """Validate and upsert a batch in a single transaction, including repeated dates."""
+    prices = {bar.date: row for bar in bars if (row := normalized_price(asset, bar, today)) is not None}
+    QuotedPrice.objects.bulk_create(
+        list(prices.values()), batch_size=500, update_conflicts=True,
+        unique_fields=["asset", "date"], update_fields=["value", "provider", "verified", "fetched_at"],
     )
-    return True
+    return prices.keys()
+
+
+def store(asset, closing, today):
+    return bool(store_series(asset, [closing], today))

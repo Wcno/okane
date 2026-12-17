@@ -51,7 +51,7 @@ const AssetPrice = deferredScreen(async () => (await investments()).AssetPrice)
 const Crypto = deferredScreen(async () => (await investments()).Crypto)
 const InvestmentsDashboard = deferredScreen(async () => (await investments()).InvestmentsDashboard)
 const InvestmentsPerformance = deferredScreen(async () => (await investments()).InvestmentsPerformance)
-const Positions = deferredScreen(async () => (await investments()).Positions)
+const Securities = deferredScreen(async () => (await investments()).Securities)
 const Projection = deferredScreen(async () => (await investments()).Projection)
 const Trade = deferredScreen(async () => (await investments()).Trade)
 const TransactionDelete = deferredScreen(async () => (await investments()).TransactionDelete)
@@ -89,10 +89,11 @@ export default function App() {
             <Route path="/expenses/create" element={<ExpenseCreate />} />
             <Route path="/expenses/:id/edit" element={<ExpenseEdit />} />
             <Route path="/expenses/:id/delete" element={<ExpenseDelete />} />
-            <Route path="/investments/dashboard" element={<InvestmentsDashboard />} />
+            <Route path="/investments/dashboard" element={<Securities />} />
+            <Route path="/investments/summary" element={<InvestmentsDashboard />} />
             <Route path="/investments/performance" element={<InvestmentsPerformance />} />
             <Route path="/investments/assets/:id/price" element={<AssetPrice />} />
-            <Route path="/investments/positions" element={<Positions />} />
+            <Route path="/investments/positions" element={<Navigate to="/investments/dashboard?tab=activos" replace />} />
             <Route path="/investments/crypto" element={<Crypto />} />
             <Route path="/investments/transactions/buy" element={<Trade kind="buy" />} />
             <Route path="/investments/transactions/sell" element={<Trade kind="sell" />} />

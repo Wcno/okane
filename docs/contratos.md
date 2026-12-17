@@ -91,9 +91,10 @@ los Saldos iniciales y el Rendimiento mensual está en el
   de crearla. Su tipo también es inmutable: cambiarlo alteraría las reglas de
   los movimientos ya registrados. El Usuario puede corregir el nombre y la
   tasa anual de una Cuenta de ahorro.
-- Una operación debe tener fecha igual o posterior al inicio de todas las
-  Cuentas implicadas. Para cargar meses anteriores se elige esa fecha de
-  inicio al crear la Cuenta, no la fecha en que se está usando la aplicación.
+- Las Transferencias, operaciones de inversión y confirmaciones de reservas
+  requieren Cuentas abiertas en esa fecha, incluso al editar el Gasto confirmado.
+  Un Ingreso o Gasto ordinario anterior
+  al inicio se guarda como histórico y no modifica el Saldo inicial.
 - Montos de Ingresos, Gastos y Transferencias son positivos; comisiones y tasa
   de ahorro admiten cero. Saldos y resultados derivados pueden ser negativos.
   Una compra requiere unidades y precio positivos; un Dividendo, monto positivo.
@@ -697,3 +698,11 @@ Ampliación aprobada por el equipo el 2026-12-15 ([#88](https://github.com/Wcno/
 Estas pruebas se escriben en los tickets que implementan cada comportamiento,
 por la API HTTP acordada. Esta revisión documenta los criterios; no declara
 implementado el backend ni ejecutadas esas futuras pruebas.
+
+## Catálogo y portafolios (#103)
+
+El buscador devuelve catalog y admite kind=securities o kind=crypto. El alta manual en POST /api/investments/assets/manual acepta symbol, name, asset_type y currency USD. Las búsquedas, compras y precios validan el propietario. El catálogo de ejemplo no cotiza.
+
+GET /api/investments/performance/series requiere kind. Admite account y range (1M, 6M, YTD, 1Y, 5Y o MAX). Cada punto informa el valor de las posiciones de esa clase al final del día. El efectivo y los aportes corresponden a la Cuenta completa y no se suman entre clases. marks contiene las operaciones del intervalo. El cambio diario compara las unidades actuales a los dos últimos cierres verificados, redondeando por Cuenta. Sin dos cierres para cada posición se omite la variación total.
+
+Los Ingresos y Gastos anteriores a la apertura llevan historical y figuran sin saldo en el extracto. Se incluyen en el informe de su mes y en Presupuestos. Se excluyen del movimiento de efectivo y de la conciliación patrimonial. GET /api/dashboard?report_month=AAAA-MM devuelve ingresos, gastos, ahorro neto y fecha de corte del informe. Las reservas confirmadas, transferencias y operaciones de inversión siguen requiriendo una Cuenta abierta en la fecha elegida.

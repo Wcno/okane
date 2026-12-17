@@ -455,20 +455,18 @@ test.describe('on a phone', () => {
     expect((await page.getByRole('button', { name: 'Mostrar más' }).boundingBox())?.height).toBeGreaterThanOrEqual(44)
   })
 
-  test('a date before the Account started names the day the way the app writes dates', async ({ page, expectedProblems }) => {
-  // The early date is refused with a 400 that the browser logs.
-  expectedProblems.push(/status of 400/)
+  test('an expense before opening is historical', async ({ page }) => {
     await signUp(page.request)
     await createAccount(page.request, { opening_date: '2026-11-10' })
     await page.goto('/expenses/create')
-    await expect(page.getByLabel('Fecha')).toHaveAttribute('min', '2026-11-10')
+    await expect(page.getByLabel('Fecha')).not.toHaveAttribute('min', '2026-11-10')
 
     await page.getByLabel('Monto').fill('4')
     await page.getByText('Salud', { exact: true }).click()
     await page.getByLabel('Fecha').fill('2026-11-01')
+    await expect(page.getByText(/como histórico/)).toBeVisible()
     await submitButton(page).click()
-
-    await expect(page.getByText('La fecha no puede ser anterior al inicio del registro de la Cuenta (10 nov 2026).')).toBeVisible()
+    await expect(page).toHaveURL(/expenses(\?.*)?$/)
   })
 })
 

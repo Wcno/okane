@@ -172,8 +172,14 @@ export function ExpenseForm() {
   useEffect(() => {
     const element = dialog.current
     if (!element) return
-    if (isFormOpen && !element.open) element.showModal()
-    else if (!isFormOpen && element.open) element.close()
+    if (!isFormOpen) {
+      if (element.open) element.close()
+      return
+    }
+    const previous = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    if (!element.open) element.showModal()
+    return () => { document.body.style.overflow = previous }
   }, [isFormOpen])
 
   return (
@@ -184,7 +190,7 @@ export function ExpenseForm() {
         if (event.target === dialog.current) closeForm()
       }}
       aria-labelledby="expense-form-title"
-      className="sheet mx-0 mb-0 mt-auto max-h-[92dvh] w-full max-w-none overflow-y-auto rounded-t-[1.75rem] bg-surface text-ink shadow-float sm:mx-auto sm:mb-auto sm:mt-[10dvh] sm:max-h-[84dvh] sm:w-[30rem] sm:rounded-[1.75rem]"
+      className="sheet overscroll-contain mx-0 mb-0 mt-auto max-h-[92dvh] w-full max-w-none overflow-y-auto rounded-t-[1.75rem] bg-surface text-ink shadow-float sm:mx-auto sm:mb-auto sm:mt-[10dvh] sm:max-h-[84dvh] sm:w-[30rem] sm:rounded-[1.75rem]"
     >
       {isFormOpen && <QuickSheetContent />}
     </dialog>

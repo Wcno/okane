@@ -1,3 +1,4 @@
+from investments.series import performance_series
 from django.urls import path
 from django.views.decorators.http import require_safe
 
@@ -35,6 +36,7 @@ urlpatterns = [
     path("api/accounts/<int:account_id>/statement", accounts.account_statement),
     path("api/expenses", expenses.expense_collection),
     path("api/expenses/<int:expense_id>", expenses.expense_detail),
+    path("api/investments/assets/manual", investments.manual_asset),
     path("api/investments/assets/search", investments.asset_search),
     path("api/investments/transactions", investments.transaction_collection),
     path("api/investments/transactions/buy", investments.buy),
@@ -43,6 +45,7 @@ urlpatterns = [
     path("api/investments/transactions/<int:transaction_id>", investments.transaction_detail),
     path("api/investments/positions", investments.positions),
     path("api/investments/dashboard", investments.dashboard),
+    path("api/investments/performance/series", performance_series),
     path("api/investments/performance", investments.performance),
     path("api/investments/projection", investments.projection),
     path("api/savings/projection", investments.savings_projection),

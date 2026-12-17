@@ -12,6 +12,12 @@ class Asset(models.Model):
     The catalog is shared; prices and Positions belong to each User.
     """
 
+    created_by = models.PositiveBigIntegerField(null=True)
+
+    @classmethod
+    def visible(cls, user_id):
+        return cls.objects.filter(Q(created_by=None) | Q(created_by=user_id))
+
     provider = models.CharField(max_length=30)
     market = models.CharField(max_length=30)
     symbol = models.CharField(max_length=30)
@@ -25,7 +31,16 @@ class Asset(models.Model):
         ordering = ["symbol", "market", "id"]
         constraints = [
             models.UniqueConstraint(
-                fields=["provider", "market", "symbol"], name="asset_identity_unique"
+                fields=["provider", "market", "symbol"], condition=Q(created_by=None),
+                name="asset_identity_unique"
+            ),
+            models.UniqueConstraint(
+                fields=["created_by", "symbol"], name="private_asset_symbol"
+            ),
+            models.CheckConstraint(
+                condition=(Q(provider="manual", created_by__isnull=False, market="MANUAL")
+                           | (~Q(provider="manual") & Q(created_by=None))),
+                name="asset_owner_required_for_manual"
             ),
         ]
 

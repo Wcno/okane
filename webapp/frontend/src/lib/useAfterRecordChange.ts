@@ -1,3 +1,4 @@
+import { useLocation } from 'react-router-dom'
 import { useCallback } from 'react'
 import { useNavigateWithNotice, type ScreenNotice } from './notice'
 import type { RecordChange } from './recordChange'
@@ -20,13 +21,15 @@ export function useAfterRecordChange<Entry, Account>({
   notice: (change: RecordChange, entry: Entry, accounts: Array<Account | undefined>) => string
 }) {
   const navigate = useNavigateWithNotice()
+  const origin = useLocation().state?.returnTo
+  const destination = typeof origin === 'string' && /^\/(movements|expenses|incomes|transfers)(\?|$)/.test(origin) ? origin : listPath
   return useCallback(
     async (change: RecordChange, entry: Entry) => {
       const accounts = await loadAccounts(entry)
       announce()
       const state: ScreenNotice = { notice: notice(change, entry, accounts) }
-      navigate(listPath, { state })
+      navigate(destination, { state })
     },
-    [navigate, listPath, announce, loadAccounts, notice],
+    [navigate, destination, announce, loadAccounts, notice],
   )
 }

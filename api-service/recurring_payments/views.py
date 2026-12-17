@@ -148,7 +148,7 @@ def occurrence_confirm(request, occurrence_id):
             "category_id": occurrence.category_id,
             "description": occurrence.description,
         },
-        context={"user_id": request.okane_user_id},
+        context={"user_id": request.okane_user_id, "reservation": True},
     )
     serializer.is_valid(raise_exception=True)
     if serializer.validated_data["date"] < occurrence.reserved_from:

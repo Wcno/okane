@@ -55,6 +55,7 @@ class IncomeSerializer(serializers.Serializer):
         allow_null=True,
         error_messages=messages(SOURCE_INVALID, "invalid"),
     )
+    historical = serializers.BooleanField(read_only=True)
     date = serializers.DateField(
         required=False,
         error_messages=messages(DATE_INVALID, "null", "invalid", "datetime"),
@@ -97,9 +98,7 @@ class IncomeSerializer(serializers.Serializer):
             data["date"] = clock.today()
         if data["date"] > clock.today():
             raise serializers.ValidationError({"date": [DATE_IN_FUTURE]})
-        if data["date"] < account.opening_date:
-            message = DATE_BEFORE_ACCOUNT.format(opening_date=spanish_day(account.opening_date))
-            raise serializers.ValidationError({"date": [message]})
+        data["historical"] = data["date"] < account.opening_date
         data["account"] = account
         data["income_source"] = source_rules.assignable(
             self.context["user_id"],

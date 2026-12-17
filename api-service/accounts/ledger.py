@@ -206,7 +206,11 @@ def statement(account):
     }
     lines = []
     balance = Decimal(0)
-    for position, entry in enumerate([opening, *entries], start=1):
+    ordered = sorted([opening, *entries], key=lambda entry: entry["date"])
+    for position, entry in enumerate(ordered, start=1):
+        if entry["date"] < account.opening_date:
+            lines.append({**entry, "id": position, "balance": None})
+            continue
         balance += Decimal(entry["amount"])
         lines.append({**entry, "id": position, "balance": balance})
     return lines

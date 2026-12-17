@@ -109,10 +109,7 @@ test('registering shows what is wrong, clears each error on change and keeps wha
   await page.getByLabel('Fecha').fill('2026-11-01')
   await expect(page.getByLabel('Fecha')).toHaveAttribute('aria-invalid', 'false')
 
-  await submitButton(page).click()
-  await expect(
-    page.getByText('La fecha no puede ser anterior al inicio del registro de la Cuenta (10 nov 2026).'),
-  ).toBeVisible()
+  await expect(page.getByText(/como histórico/)).toBeVisible()
   await expect(page.getByLabel('Monto')).toHaveValue('8')
 })
 

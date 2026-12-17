@@ -7,8 +7,10 @@ const dayAgo = (days: number) => new Date(Date.now() - days * 86_400_000).toISOS
 const cents = (amount: string) => BigInt(amount.replace('.', ''))
 
 const purchases = [
-  { symbol: 'AAPL', market: 'XNGS', units: '2', price: '100' },
-  { symbol: 'BTC/USD', market: 'Binance', units: '0.005', price: '40000' },
+  { symbol: 'NVDA', market: 'XNGS', units: '1', price: '100' },
+  { symbol: 'GOOG', market: 'XNGS', units: '1', price: '100' },
+  { symbol: 'ETH/USD', market: 'Binance', units: '0.05', price: '2000' },
+  { symbol: 'BTC/USD', market: 'Binance', units: '0.0025', price: '40000' },
 ]
 
 async function buy(page: Page, { symbol, market, units, price }: typeof purchases[number]) {
@@ -41,15 +43,16 @@ test('real USD closes reconcile with both broker cash and net worth', async ({ p
     for (const purchase of purchases) await buy(page, purchase)
 
     const { results } = await (await api.get('/api/investments/positions')).json()
-    expect(results).toHaveLength(2)
+    expect(results).toHaveLength(purchases.length)
     let positions = 0n
     for (const { symbol, market, units } of purchases) {
       const position = results.find((item: { asset: { symbol: string } }) => item.asset.symbol === symbol)
       expect(position.asset).toMatchObject({ provider: 'twelvedata', currency: 'USD', market })
       const close = position.market_close
+      expect(position.day_change).toMatch(/^-?\d+\.\d{2}$/)
       expect(close.provider).toBe('twelvedata')
       expect(close.date >= dayAgo(7), 'Expected a recent trading session').toBe(true)
-      if (symbol === 'BTC/USD') expect(close.date < dayAgo(0)).toBe(true)
+      if (symbol.endsWith('/USD')) expect(close.date < dayAgo(0)).toBe(true)
       else {
         const ny = new Intl.DateTimeFormat('sv-SE', {
           timeZone: 'America/New_York', dateStyle: 'short', timeStyle: 'short', hourCycle: 'h23',

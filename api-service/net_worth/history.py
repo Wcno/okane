@@ -108,7 +108,7 @@ class _Replay:
         self._balances = {}
         self._contributions = {}
         for account in accounts:
-            lines = ledger.statement(account)
+            lines = [line for line in ledger.statement(account) if line["balance"] is not None]
             self._balances[account.id] = _Running((line["date"], line["amount"]) for line in lines)
             if account.type == Account.Type.INVESTMENT:
                 self._contributions[account.id] = _Running(
@@ -193,7 +193,7 @@ class _Replay:
 
 def _month_totals(model, user_id, today):
     totals = {}
-    for day, amount in model.objects.filter(user_id=user_id, date__lte=today).values_list("date", "amount"):
+    for day, amount in model.objects.filter(user_id=user_id, date__lte=today, historical=False).values_list("date", "amount"):
         month = schedule.month_start(day)
         totals[month] = totals.get(month, ZERO) + amount
     return totals

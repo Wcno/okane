@@ -153,13 +153,16 @@ class TwelveDataQuotes:
         return results
 
     def latest_close(self, asset):
-        """Read the most recent completed daily bar for this exact USD listing."""
+        return self.closes(asset, 2)[0]
+
+    def closes(self, asset, size):
+        """Validate a whole series before admitting individual closes."""
         if not self.supports(asset):
             raise QuotesUnavailable
         crypto = asset.asset_type == DIGITAL_CURRENCY
         field = "mic_code" if not crypto and MIC_CODE.fullmatch(asset.market) else "exchange"
         body = self._request(
-            "time_series", symbol=asset.symbol, interval="1day", outputsize=2,
+            "time_series", symbol=asset.symbol, interval="1day", outputsize=size,
             **{field: asset.market},
         )
         meta = body.get("meta")
@@ -187,7 +190,7 @@ class TwelveDataQuotes:
                 if day <= cutoff and (asset.market not in US_MARKETS or day.weekday() < 5):
                     candidates.append(Closing(value=Decimal(str(row["close"])), date=day))
             if candidates:
-                return max(candidates, key=lambda item: item.date)
+                return sorted(candidates, key=lambda item: item.date, reverse=True)
         except (ValueError, KeyError, TypeError, InvalidOperation):
             raise QuotesUnavailable from None
         raise QuotesUnavailable
@@ -222,6 +225,25 @@ class TwelveDataQuotes:
 
 
 SAMPLE_CATALOG = (
+    AssetCandidate("sample", "XNGS", "NVDA", "NVIDIA Corp", "Common Stock", "USD"),
+    AssetCandidate("sample", "XNGS", "GOOG", "Alphabet Inc Class C", "Common Stock", "USD"),
+    AssetCandidate("sample", "XNGS", "GOOGL", "Alphabet Inc Class A", "Common Stock", "USD"),
+    AssetCandidate("sample", "XNGS", "AMZN", "Amazon.com Inc", "Common Stock", "USD"),
+    AssetCandidate("sample", "XNGS", "META", "Meta Platforms Inc", "Common Stock", "USD"),
+    AssetCandidate("sample", "XNGS", "TSLA", "Tesla Inc", "Common Stock", "USD"),
+    AssetCandidate("sample", "XNGS", "NFLX", "Netflix Inc", "Common Stock", "USD"),
+    AssetCandidate("sample", "XNGS", "AMD", "Advanced Micro Devices Inc", "Common Stock", "USD"),
+    AssetCandidate("sample", "XNYS", "JPM", "JPMorgan Chase & Co", "Common Stock", "USD"),
+    AssetCandidate("sample", "XNYS", "KO", "Coca-Cola Co", "Common Stock", "USD"),
+    AssetCandidate("sample", "ARCX", "SPY", "SPDR S&P 500 ETF Trust", "ETF", "USD"),
+    AssetCandidate("sample", "ARCX", "IVV", "iShares Core S&P 500 ETF", "ETF", "USD"),
+    AssetCandidate("sample", "ARCX", "VTI", "Vanguard Total Stock Market ETF", "ETF", "USD"),
+    AssetCandidate("sample", "XNMS", "QQQ", "Invesco QQQ Trust", "ETF", "USD"),
+    AssetCandidate("sample", "XNMS", "IBIT", "iShares Bitcoin Trust ETF", "ETF", "USD"),
+    AssetCandidate("sample", "Binance", "ETH/USD", "Ethereum", "Digital Currency", "USD"),
+    AssetCandidate("sample", "Binance", "SOL/USD", "Solana", "Digital Currency", "USD"),
+    AssetCandidate("sample", "Binance", "XRP/USD", "XRP", "Digital Currency", "USD"),
+    AssetCandidate("sample", "Binance", "USDC/USD", "USD Coin", "Digital Currency", "USD"),
     AssetCandidate("sample", "XNAS", "AAPL", "Apple Inc", "Common Stock", "USD"),
     AssetCandidate("sample", "XNAS", "MSFT", "Microsoft Corp", "Common Stock", "USD"),
     AssetCandidate("sample", "ARCX", "VOO", "Vanguard S&P 500 ETF", "ETF", "USD"),

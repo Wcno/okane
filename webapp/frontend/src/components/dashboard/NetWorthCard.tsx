@@ -1,3 +1,5 @@
+import { readJson } from '../../lib/http'
+import { useLoaded } from '../../lib/useLoaded'
 import { ChevronRight } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -21,7 +23,22 @@ const VIEWS: { id: View; label: string }[] = [
 
 /** These figures and links use the same cut, even when the separate history request fails. */
 function MonthlySavings({ dashboard }: { dashboard: Dashboard }) {
-  const range = `from=${dashboard.month}-01&to=${dashboard.today}`
+  const [month, setMonth] = useState(dashboard.month)
+  type Report = Pick<Dashboard, 'income' | 'expenses' | 'netSavings'> & {end: string}
+  const {state,retry} = useLoaded(async () => month === dashboard.month ? {...dashboard,end:dashboard.today}
+    : readJson<Report>('/api/dashboard?report_month='+month,{failed:'No se pudo consultar este mes.'}), {scope:month})
+  const report = month === dashboard.month ? {...dashboard,end:dashboard.today} : state.status === 'ready' ? state.value : null
+  return <div className="mt-4">
+    <label className="flex flex-wrap items-center justify-between gap-2 text-sm">Mes del informe
+      <input type="month" className="min-h-11 rounded-lg border border-line bg-surface px-2" value={month} max={dashboard.month}
+        onChange={event=>{const next=event.target.value; if(next && next<=dashboard.month)setMonth(next)}}/>
+    </label>
+    {report ? <ReportRows month={month} dashboard={report}/> : state.status==='loading' ? <p>Cargando…</p> : <button onClick={retry}>Reintentar</button>}
+  </div>
+}
+
+function ReportRows({month,dashboard}:{month:string;dashboard:Pick<Dashboard,'income'|'expenses'|'netSavings'> & {end:string}}){
+  const range = 'from='+month+'-01&to='+dashboard.end
   const rows = [
     { path: '/incomes', label: 'Ingresos del mes', amount: dashboard.income },
     { path: '/expenses', label: 'Gastos del mes', amount: `-${dashboard.expenses}` },
@@ -91,7 +108,7 @@ export function NetWorthCard({ dashboard }: { dashboard: Dashboard }) {
           <div className="flex flex-wrap items-center justify-between gap-x-3">
             <dt>
               <Link
-                to="/investments/positions"
+                to="/investments/dashboard?tab=activos"
                 className="inline-flex min-h-11 items-center gap-1 rounded-md text-ink-2 hover:text-ink hover:underline lg:min-h-9"
               >
                 Valor en posiciones
@@ -111,7 +128,7 @@ export function NetWorthCard({ dashboard }: { dashboard: Dashboard }) {
       {dashboard.investments?.estimated && (
         <p className="mt-2 text-[0.87rem] text-ink-3">
           Algunas inversiones se estiman con tu última operación.{' '}
-          <Link className="font-semibold text-primary underline underline-offset-2" to="/investments/positions">
+          <Link className="font-semibold text-primary underline underline-offset-2" to="/investments/dashboard?tab=activos">
             Revisar precios
           </Link>
         </p>

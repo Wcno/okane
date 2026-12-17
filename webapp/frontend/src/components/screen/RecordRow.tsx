@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { formatMoney, moneyColor } from '../../lib/money'
 
 /**
@@ -64,6 +64,7 @@ export function RecordRow({
   const rowClassName = `-mx-2 min-h-[56px] items-center gap-x-3 rounded-xl px-2 py-3 ${
     meter ? 'grid grid-cols-[auto_minmax(0,1fr)_auto]' : 'flex'
   }`
+  const origin = useLocation()
   if (!to) {
     return (
       <li id={id} className={rowClassName}>
@@ -73,7 +74,7 @@ export function RecordRow({
   }
   return (
     <li>
-      <Link id={id} to={to} className={`${rowClassName} transition-colors duration-150 hover:bg-primary/5`}>
+      <Link id={id} to={to} state={{ returnTo: origin.pathname + origin.search }} className={`${rowClassName} transition-colors duration-150 hover:bg-primary/5`}>
         {content}
       </Link>
     </li>

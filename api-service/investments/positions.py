@@ -133,14 +133,18 @@ def held(user_id, as_of):
 
 
 @exact
-def positions_of(user_id, as_of):
+def positions_of(user_id, as_of, kind=None, account_id=None):
     """The User's Positions at the end of `as_of`, grouped by Asset and ordered by value."""
     positions = []
     service = quotes.provider()
     today = clock.today()
     now = timezone.now()
     for entry in held(user_id, as_of):
-        holdings = entry["holdings"]
+        if kind and (kind == "crypto") != (entry["asset"].asset_type == quotes.DIGITAL_CURRENCY):
+            continue
+        holdings = [(a, h) for a, h in entry["holdings"] if account_id is None or a.pk == account_id]
+        if not holdings:
+            continue
         total = Holding(
             sum((holding.units for _, holding in holdings), ZERO),
             sum((holding.cost for _, holding in holdings), ZERO),

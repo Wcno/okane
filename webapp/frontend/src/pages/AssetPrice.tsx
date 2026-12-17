@@ -15,6 +15,7 @@ function PriceEditor({ record }: { record: AssetPriceRecord }) {
   const { csrfToken } = useSignedInUser()
   const navigate = useNavigateWithNotice()
   const { asset, price } = record
+  const destination = asset.assetType === 'Digital Currency' ? '/investments/crypto?tab=activos' : positionsBack.to
   const { form, draft, change, errors, isSubmitting, submit } = useRecordForm({
     initial: { value: '', date: todayInPanama() },
     validate: (current) => {
@@ -25,7 +26,7 @@ function PriceEditor({ record }: { record: AssetPriceRecord }) {
     save: (input) => saveAssetPrice(asset.id, input, csrfToken),
     onSaved: () => {
       const notice: ScreenNotice = { notice: `Precio de ${asset.symbol} guardado.` }
-      navigate(positionsBack.to, { state: notice })
+      navigate(destination, { state: notice })
     },
   })
 
@@ -41,7 +42,7 @@ function PriceEditor({ record }: { record: AssetPriceRecord }) {
         formError={errors.form}
         submitLabel="Guardar precio"
         submittingLabel="Guardando…"
-        cancelTo={positionsBack.to}
+        cancelTo={destination}
         fields={
           <>
             <TextField
@@ -83,7 +84,7 @@ export function AssetPrice() {
     <>
       <ScreenHeader
         title="Corregir precio"
-        back={positionsBack}
+        back={state.status === 'ready' && state.value.asset.assetType === 'Digital Currency' ? {to:'/investments/crypto?tab=activos', label:'Criptomonedas'} : positionsBack}
         intro={
           state.status === 'ready'
             ? `${describeAsset(state.value.asset)}. Fija el precio que usarás para valorar este Activo.`

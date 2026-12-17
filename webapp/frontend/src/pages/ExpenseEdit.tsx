@@ -23,6 +23,7 @@ function EditForm({ expense, accounts }: { expense: Expense; accounts: Account[]
       <ExpenseEditor
         idPrefix="expense"
         initial={{
+          fromReservation: expense.recurringPaymentOccurrenceId !== null,
           amount: expense.amount,
           categoryId: expense.categoryId,
           accountId: expense.accountId,

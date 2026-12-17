@@ -153,7 +153,7 @@ class InvestmentTransactionSerializer(serializers.Serializer):
         return account
 
     def validate_asset_id(self, value):
-        asset = Asset.objects.filter(pk=value).first()
+        asset = Asset.visible(self.context["user_id"]).filter(pk=value).first()
         if asset is None:
             raise NotFound
         return asset

@@ -8,6 +8,7 @@ import { PERIOD_REVERSED } from '../components/movements/MovementFilters'
 import { RecordEditor } from '../components/record/RecordEditor'
 import { NoticeBanner, Pending, ScreenHeader } from '../components/screen/Screen'
 import { useRecordForm, type Validated } from '../lib/useRecordForm'
+import { INVESTMENTS, investmentChoice } from '../movements/views'
 import { MOVEMENT_TYPES, isMovementType } from '../movements/api'
 import { movementTypeFilterNames } from '../movements/presentation'
 import {
@@ -113,9 +114,10 @@ function PreferencesEditor({
               label="Tipo"
               value={draft.movementType ?? ''}
               errors={errors.movementType}
-              onChange={(value) => change({ movementType: isMovementType(value) ? value : null })}
+              onChange={(value) => change({ movementType: value === INVESTMENTS || isMovementType(value) ? value : null })}
             >
               <option value="">Todos los tipos</option>
+              <option value={INVESTMENTS}>{investmentChoice}</option>
               {MOVEMENT_TYPES.map((type) => (
                 <option key={type} value={type}>
                   {movementTypeFilterNames[type]}

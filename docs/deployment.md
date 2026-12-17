@@ -194,3 +194,13 @@ year and is manual. The free amounts of Azure for Students cover the VM (750 hou
 the $100 credit. The subscription has a spending limit: when the credit or
 the 12 months run out, Azure disables the resources instead of charging.
 Check Cost Management monthly.
+
+## Activación del catálogo y cierres diarios
+
+Aplica las migraciones de ambos servicios. Sin clave, QUOTES_PROVIDER=auto ofrece el catálogo de ejemplo. Para probar con una clave personal utiliza un entorno privado. Antes de habilitar cotizaciones en una instalación compartida confirma que el contrato permita mostrarlas a sus usuarios.
+
+Configura TWELVE_DATA_API_KEY solo en el entorno del servidor y usa QUOTES_PROVIDER=auto. Recrea api-service y price-refresher. Confirma que la búsqueda de NVDA devuelve catalog igual a twelvedata y comprueba el mercado y la fecha de cierre. Conserva el último precio conocido si el proveedor falla.
+
+Respalda ambas bases antes de reasignar activos. Ejecuta `docker compose exec api-service python manage.py remap_sample_assets --dry-run`. Revisa los símbolos, los mercados y los conflictos. La consulta puede consumir créditos. La simulación no mueve datos financieros. Para aplicar un destino revisado añade `--symbol NVDA --apply` en lugar de `--dry-run`. En una colisión de precios manuales del mismo usuario y día se conserva el precio del destino. Los casos ambiguos quedan pendientes. Contrasta unidades, saldos y costos y repite la simulación. Si se registraron operaciones durante el proceso, revisa las que hayan quedado en el activo de origen y repite la reasignación cuando no haya escrituras concurrentes.
+
+La primera actualización solicita hasta 260 barras diarias. Para ampliar o reponer la serie ejecuta `docker compose exec api-service python manage.py backfill_closes --symbol NVDA --outputsize 260`. Omite el símbolo para recorrer todas las posiciones abiertas. Si se agota la cuota, reanuda por símbolo tras su restablecimiento. El plan gratuito comparte la cuota entre búsquedas, botones y actualización automática.

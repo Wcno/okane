@@ -227,11 +227,20 @@ function MonthlyTable({ scenarios }: { scenarios: ProjectionResult['scenarios'] 
   )
 }
 
+function scenarioFor(accounts: Account[], selection: string) {
+  const account = accounts.find(item => selection === 'account:' + item.id)
+  const draft = defaultDraft()
+  if (account?.type === 'savings' && account.annualInterestRate) {
+    draft.ratePercent = ratioToPercent(account.annualInterestRate)
+  }
+  return draft
+}
+
 function Comparator({ accounts, initialSelection }: { accounts: Account[]; initialSelection: string }) {
   const { csrfToken } = useSignedInUser()
   const { reload } = useAuth()
   const [selectionValue, setSelectionValue] = useState(initialSelection)
-  const [drafts, setDrafts] = useState<ScenarioDraft[]>([defaultDraft()])
+  const [drafts, setDrafts] = useState<ScenarioDraft[]>([scenarioFor(accounts, initialSelection)])
   const [result, setResult] = useState<ProjectionResult | null>(null)
   const [errors, setErrors] = useState<ProjectionErrors>({})
   const [calculating, setCalculating] = useState(true)
@@ -262,12 +271,12 @@ function Comparator({ accounts, initialSelection }: { accounts: Account[]; initi
   // The first projection starts from the defaults, so the value and provenance of the selection show at once.
   const firstRun = useRef(run)
   useEffect(() => {
-    void firstRun.current(initialSelection, [defaultDraft()])
-  }, [initialSelection])
+    void firstRun.current(initialSelection, [scenarioFor(accounts, initialSelection)])
+  }, [initialSelection, accounts])
 
   // A new selection starts over with the defaults, and its value and provenance come with them.
   const select = (value: string) => {
-    const fresh = [defaultDraft()]
+    const fresh = [scenarioFor(accounts, value)]
     setSelectionValue(value)
     setDrafts(fresh)
     void run(value, fresh)
@@ -345,7 +354,7 @@ function Comparator({ accounts, initialSelection }: { accounts: Account[]; initi
           {drafts.length < SCENARIO_LIMIT && (
             <button
               type="button"
-              onClick={() => setDrafts((current) => [...current, defaultDraft()])}
+              onClick={() => setDrafts((current) => [...current, scenarioFor(accounts, selectionValue)])}
               className={`${smallSecondaryButtonClassName} h-12 shrink-0 max-[370px]:gap-1 max-[370px]:px-2 max-[370px]:text-[0.86rem] lg:h-10`}
             >
               <Plus size={17} aria-hidden="true" />
