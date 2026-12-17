@@ -92,7 +92,8 @@ los Saldos iniciales y el Rendimiento mensual está en el
   los movimientos ya registrados. El Usuario puede corregir el nombre y la
   tasa anual de una Cuenta de ahorro.
 - Las Transferencias, operaciones de inversión y confirmaciones de reservas
-  requieren Cuentas abiertas en esa fecha. Un Ingreso o Gasto ordinario anterior
+  requieren Cuentas abiertas en esa fecha, incluso al editar el Gasto confirmado.
+  Un Ingreso o Gasto ordinario anterior
   al inicio se guarda como histórico y no modifica el Saldo inicial.
 - Montos de Ingresos, Gastos y Transferencias son positivos; comisiones y tasa
   de ahorro admiten cero. Saldos y resultados derivados pueden ser negativos.

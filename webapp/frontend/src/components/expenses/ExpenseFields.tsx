@@ -44,6 +44,7 @@ export function ExpenseFields({
         errors={errors}
         accounts={accounts}
         accountNote={accountNote}
+        fromReservation={draft.fromReservation}
       />
 
       <DescriptionField

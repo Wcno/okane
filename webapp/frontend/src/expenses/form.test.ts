@@ -108,3 +108,10 @@ describe('chooseDefaultAccount', () => {
     expect(chooseDefaultAccount([], 1)).toBeNull()
   })
 })
+
+it('keeps a confirmed payment within the lifetime of its account', () => {
+  expect(check({ fromReservation: true, date: '2026-10-31' })).toMatchObject({
+    ok: false, errors: { date: [expect.stringContaining('Cuenta')] },
+  })
+  expect(check({ fromReservation: true, date: '2026-11-01' }).ok).toBe(true)
+})

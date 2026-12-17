@@ -123,11 +123,13 @@ export function AccountAndDateFields({
   errors,
   accounts,
   accountNote,
+  fromReservation,
 }: RecordFieldProps<'accountId' | 'date'> & {
   /** The Accounts the record may name. */
   accounts: Account[]
   /** Explains the Account when the record already lives on an archived one. */
   accountNote?: string
+  fromReservation?: boolean
 }) {
   const id = (name: string) => `${idPrefix}-${name}`
   const chosenAccount = accounts.find((account) => account.id === draft.accountId)
@@ -148,7 +150,9 @@ export function AccountAndDateFields({
         {chosenAccount && draft.date && draft.date < chosenAccount.openingDate && (
           <p role="status" className="mt-2 text-sm leading-snug text-ink-2">
             Esta fecha es anterior al inicio de la Cuenta ({formatDay(chosenAccount.openingDate)}).
-            Se registrará como histórico y no cambiará el Saldo.
+            {fromReservation
+              ? 'Para un pago confirmado, elige una fecha desde el inicio de la Cuenta.'
+              : 'Se registrará como histórico y no cambiará el Saldo.'}
           </p>
         )}
       </div>

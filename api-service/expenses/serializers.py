@@ -111,10 +111,20 @@ class ExpenseSerializer(serializers.Serializer):
         if data["date"] > clock.today():
             raise serializers.ValidationError({"date": [DATE_IN_FUTURE]})
         data["historical"] = data["date"] < account.opening_date
-        if data["historical"] and self.context.get("reservation"):
+        if data["historical"] and self.is_reserved_payment():
             raise serializers.ValidationError({"date": [DATE_BEFORE_ACCOUNT.format(opening_date=spanish_day(account.opening_date))]})
         data["account"] = account
         return data
+
+    def is_reserved_payment(self):
+        if self.instance is None:
+            return self.context.get("reservation", False)
+        # Edits must use the persisted link, independent of the submitted account.
+        from recurring_payments.models import RecurringPaymentOccurrence
+
+        return RecurringPaymentOccurrence.objects.filter(
+            user_id=self.context["user_id"], expense_id=self.instance.pk
+        ).exists()
 
     def create(self, validated_data):
         return Expense.objects.create(user_id=self.context["user_id"], **validated_data)
