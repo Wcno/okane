@@ -1,7 +1,6 @@
 import {
   Calculator,
   ChartLine,
-  ChartPie,
   Coins,
   HandCoins,
   House,
@@ -69,7 +68,6 @@ export const navigationGroups: NavigationGroup[] = [
         iconClassName: 'text-investment-icon',
         alsoActiveOn: ['/investments/performance', '/investments/assets'],
       },
-      { path: '/investments/positions', name: 'Posiciones', icon: ChartPie },
       { path: '/investments/crypto', name: 'Criptomonedas', icon: Coins, iconClassName: 'text-crypto-icon' },
     ],
   },

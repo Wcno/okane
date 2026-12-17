@@ -14,7 +14,7 @@ export type IncomeOutcome = { ok: true; income: IncomeInput } | { ok: false; err
 
 /** Checks what the browser can know before sending; api-service has the last word. */
 export function validateIncome(draft: IncomeDraft, context: { accounts: Account[] }): IncomeOutcome {
-  const { errors, amount, account, description } = checkRecord(draft, context.accounts, wording)
+  const { errors, amount, account, description } = checkRecord(draft, context.accounts, wording, true)
   if (Object.keys(errors).length > 0 || amount === null || account === undefined) return { ok: false, errors }
   return {
     ok: true,

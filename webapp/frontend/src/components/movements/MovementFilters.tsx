@@ -11,7 +11,7 @@ import {
   type MovementType,
 } from '../../movements/api'
 import { movementTypeFilterNames } from '../../movements/presentation'
-import { INVESTMENT_TYPES, sameTypes } from '../../movements/views'
+import { INVESTMENT_TYPES, INVESTMENTS, investmentChoice, sameTypes } from '../../movements/views'
 import { smallSecondaryButtonClassName } from '../buttons'
 import { SelectField } from '../SelectField'
 import { TextField } from '../TextField'
@@ -19,8 +19,6 @@ import { cardClassName } from '../screen/Screen'
 
 export const PERIOD_REVERSED = 'El período no puede terminar antes de empezar.'
 
-/** The choice that stands for all the investment types together. */
-const INVESTMENTS = 'investments'
 
 /** What the type select shows for the types chosen: one type, the investments or all. */
 const typeChoice = (types: MovementType[]) =>
@@ -72,7 +70,7 @@ export function MovementFilters({
               {movementTypeFilterNames[type]}
             </option>
           ))}
-          <option value={INVESTMENTS}>Compras, ventas y dividendos</option>
+          <option value={INVESTMENTS}>{investmentChoice}</option>
         </SelectField>
         <SelectField
           id="movement-account"

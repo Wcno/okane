@@ -1,5 +1,11 @@
 # Okane handoff
 
+## Investment catalog #103 · 2026-12-16 · Codex
+
+Branch feat/investment-catalog from origin/main 6450ccb. Release scope covers docs, migrations, catalog, private manual assets, daily series, historical income and expenses, portfolio UI, projection and preference fixes plus tests. User authorized commit, PR, merge after green CI and production deployment. Keep personal market credentials local.
+Checks passed with 679 API, 148 web backend, 417 frontend tests and a real market run covering NVDA, GOOG, BTC/USD and ETH/USD. Private QA at localhost port 8197 uses ignored .env credential and periodic worker. Offline QA at port 8196. Eight form and projection browser checks passed. All 22 selected desktop and mobile checks passed after the disclosure fix, including both complete user journeys and every previous failure. E2E types and git diff --check passed. No key matches in working changes. Full Playwright suite was not rerun.
+Final QA logs under e2e/qa-screenshots/financial-integrity include full103, fc4, forms105, real105 and verify105. Next open the PR for #103, monitor CI, merge on success and verify Deploy and public health checks. Before shared production activation check display rights, back up both databases, review remap_sample_assets dry run and only then apply. Do not store credentials here.
+
 ## Financial integrity and full QA (2026-12-16, Codex)
 
 Objective: verify all 63 use cases, net savings, accurate market quotes and

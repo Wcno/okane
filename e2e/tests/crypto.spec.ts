@@ -13,7 +13,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await signUp(page.request)
 
     await page.goto('/investments/crypto')
-    await expect(page.getByRole('heading', { name: 'Aún no tienes criptomonedas' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Aún no tienes Posiciones' })).toBeVisible()
     await expectScreenQuality(page, `crypto-empty-${colorScheme}`)
 
     const broker = await createAccount(page.request, { name: 'Bróker', type: 'investment', opening_balance: '5000.00' })
@@ -31,14 +31,14 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await expect(page.getByRole('heading', { level: 1, name: 'Criptomonedas' })).toBeVisible()
 
     // $700.00 of the $1,200.00 in Positions, bought for $600.00.
-    const value = page.getByRole('region', { name: 'Valor en criptomonedas' })
+    const value = page.getByRole('region', { name: 'Valor de las posiciones' })
     await expect(value).toContainText('$700.00')
     await expect(value).toContainText('+$100.00')
     await expect(value).toContainText('+16.67 %')
     await expect(value).toContainText('$600.00')
-    await expect(value).toContainText('58.33 %')
+    await expect(main(page)).toContainText('58.33 %')
 
-    const holdings = page.getByRole('region', { name: 'Tus criptomonedas' })
+    const holdings = page.getByRole('region', { name: 'Posiciones', exact:true })
     await expect(holdings).toContainText('BTC/USD')
     await expect(holdings).toContainText('100.00 %')
     await expect(holdings).toContainText('fijado por ti')
@@ -46,6 +46,8 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await expectScreenQuality(page, `crypto-holdings-${colorScheme}`)
 
     // Selling starts on the cryptocurrency and its only Account.
+    const toggle = holdings.getByRole('button', { name:'Detalles de BTC/USD' })
+    if (page.viewportSize()!.width < 768) await toggle.click()
     await holdings.getByRole('link', { name: 'Vender BTC/USD' }).click()
     await expect(page.getByRole('heading', { level: 1, name: 'Registrar venta' })).toBeVisible()
     await expect(main(page)).toContainText('BTC/USD')

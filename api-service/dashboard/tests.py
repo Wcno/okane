@@ -170,6 +170,18 @@ class CarryOverTests(DashboardApiTestCase):
 
 
 class NetWorthTests(DashboardApiTestCase):
+    def test_monthly_report_includes_history_without_changing_cash(self):
+        checking = self.account(opening_balance="500.00", opening_date="2026-11-01")
+        self.registered(checking, amount="32.00", date="2026-10-31")
+        path = DASHBOARD + "?report_month="
+        report = self.call("GET", path + "2026-10")
+        self.assertEqual(report.json(), dict(end="2026-10-31", income="0.00", expenses="32.00", netSavings="-32.00"))
+        self.assertEqual(self.panel()["net_worth"], "500.00")
+        self.assertEqual(self.panel()["net_savings"], "0.00")
+        self.assertEqual(self.call("GET", path + "2026-10", user=2).json()["expenses"], "0.00")
+        for invalid in ["2026-12", "2026-13", "2026-9", ""]:
+            self.assertEqual(self.call("GET", path + invalid).status_code, 400)
+
     def test_net_savings_is_the_months_incomes_minus_expenses(self):
         checking = self.account(opening_balance="1000.00", opening_date="2026-10-01")
         self.income(checking, "100.00")

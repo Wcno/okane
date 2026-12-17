@@ -65,13 +65,10 @@ describe('validateIncome', () => {
     expect(large.ok ? [] : large.errors.amount).toEqual([expect.stringContaining('demasiado grande')])
   })
 
-  it('refuses a future date, an unreadable one and one before the Account started', () => {
+  it('refuses a future date, an unreadable one but permits historical entries', () => {
     expect(check({ date: '2026-11-17' })).toMatchObject({ ok: false, errors: { date: [expect.any(String)] } })
     expect(check({ date: '' })).toMatchObject({ ok: false, errors: { date: ['Elige la fecha del ingreso.'] } })
-    expect(check({ date: '2026-10-31' })).toMatchObject({
-      ok: false,
-      errors: { date: [expect.stringContaining('(1 nov 2026)')] },
-    })
+    expect(check({ date: '2026-10-31' }).ok).toBe(true)
   })
 
   it('refuses a description over 140 characters', () => {

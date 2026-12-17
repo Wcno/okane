@@ -330,7 +330,7 @@ class ConcurrentRefreshTests(TransactionTestCase):
             finally:
                 connections.close_all()
 
-        with mock.patch.object(service, "latest_close", return_value=closing("100")) as lookup:
+        with mock.patch.object(service, "closes", return_value=[closing("100")]) as lookup:
             with ThreadPoolExecutor(max_workers=2) as pool:
                 outcomes = list(pool.map(lambda _: refresh(), range(2)))
             self.assertCountEqual(outcomes, ["updated", "recent"])

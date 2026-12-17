@@ -15,6 +15,7 @@ class Expense(models.Model):
     account = models.ForeignKey(Account, on_delete=models.PROTECT, related_name="expenses")
     category = models.ForeignKey("categories.Category", on_delete=models.PROTECT, related_name="+")
     amount = models.DecimalField(max_digits=14, decimal_places=2)
+    historical = models.BooleanField(default=False)
     date = models.DateField()
     description = models.CharField(max_length=DESCRIPTION_MAX_LENGTH, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)

@@ -71,12 +71,12 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await page.goto('/investments/positions')
     await expect(page.getByRole('heading', { name: 'Aún no tienes Posiciones' })).toBeVisible()
     await expectScreenQuality(page, `investments-positions-empty-${colorScheme}`)
-    // Nothing to sell yet, and the empty state already asks for the first purchase.
-    await expect(page.getByRole('link', { name: 'Registrar compra' })).toHaveCount(0)
+    // The header offers a purchase even without holdings.
+    await expect(page.getByRole('link', { name: 'Registrar compra' })).toHaveCount(1)
     await expect(page.getByRole('link', { name: /^Vender/ })).toHaveCount(0)
     await page.getByRole('link', { name: 'Registrar tu primera compra' }).click()
 
-    await expect(page).toHaveURL(/\/investments\/transactions\/buy$/)
+    await expect(page).toHaveURL(/\/investments\/transactions\/buy(\?kind=securities)?$/)
     await expect(page.getByLabel('Fecha')).toHaveValue(panamaToday())
     // The primary action stays on screen however long the form is.
     await expect(submit(page, 'Registrar compra')).toBeInViewport()
@@ -88,7 +88,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await expect(submit(page, 'Registrar compra')).toBeInViewport()
     await submit(page, 'Registrar compra').click()
 
-    await expect(page).toHaveURL(/\/investments\/positions$/)
+    await expect(page).toHaveURL(/\/investments\/dashboard\?tab=activos$/)
     await expect(page.getByRole('status').filter({ hasText: 'Compraste' })).toHaveText(
       'Compraste 2 unidades de AAPL por $200.00. Saldo de Bróker: $800.00.',
     )
@@ -111,6 +111,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
     for (const line of await row.locator('p').all()) expect(await lineCount(line)).toBeLessThanOrEqual(2)
     await expectScreenQuality(page, `investments-positions-${colorScheme}`)
 
+    if (page.viewportSize()!.width < 768) await page.getByRole('button', { name: 'Detalles de AAPL' }).click()
     await page.getByRole('link', { name: 'Vender AAPL' }).click()
     await expect(page).toHaveURL(/\/investments\/transactions\/sell$/)
     // Selling from a Position opens with its Asset already chosen.
@@ -237,7 +238,7 @@ test('the search keeps markets apart, explains an empty result and never submits
   await expect(results.getByRole('option', { name: /XTSE/ })).toContainText('CAD')
   await expect(results.getByRole('option', { name: /XNYS/ })).toContainText('USD')
   await expect(page.getByText(/Catálogo de ejemplo/)).toBeVisible()
-  await expect(page).toHaveURL(/\/transactions\/buy$/)
+  await expect(page).toHaveURL(/\/transactions\/buy(\?kind=securities)?$/)
   await expect(page.getByText(/Escribe las unidades mayores/)).toHaveCount(0)
   await expectScreenQuality(page, 'investments-buy-search-results')
 
@@ -279,6 +280,7 @@ test('a price refresh shows the dated USD close next to a manual override and pr
   await page.goto('/investments/positions')
   const row = page.getByRole('listitem').filter({ hasText: 'AAPL' })
   const update = row.getByRole('button', { name: 'Actualizar cierre de AAPL' })
+  if (page.viewportSize()!.width < 768) await page.getByRole('button', { name: 'Detalles de AAPL' }).click()
   await update.click()
   await expect(row).toContainText('Cierre de Twelve Data')
   await expect(row).toContainText('16 nov 2026')
@@ -415,7 +417,7 @@ test('each share is a portion of the portfolio value', async ({ page }) => {
   await expectScreenQuality(page, 'investments-positions-two-assets')
   // A populated screen keeps the way to register another purchase.
   await page.getByRole('link', { name: 'Registrar compra' }).click()
-  await expect(page).toHaveURL(/\/investments\/transactions\/buy$/)
+  await expect(page).toHaveURL(/\/investments\/transactions\/buy(\?kind=securities)?$/)
 })
 
 test('without an investment Account a purchase asks for one first', async ({ page }) => {
@@ -483,6 +485,7 @@ test('the controls of the purchase screen are at least 44px tall on a phone', as
   const asset = await findAsset(page.request, 'aapl')
   await recordTrade(page.request, 'buy', { account_id: account.id, asset_id: asset.id, units: '1', unit_price: '100' })
   await page.goto('/investments/positions')
+  await page.getByRole('button',{name:'Detalles de AAPL'}).click()
   for (const name of ['Registrar compra', 'Vender AAPL']) {
     const box = await page.getByRole('link', { name }).boundingBox()
     expect(box!.height).toBeGreaterThanOrEqual(44)

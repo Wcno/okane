@@ -15,6 +15,8 @@ const main = (page: Page) => page.getByRole('main')
 /** Opens the price screen of an Asset from the Positions list and saves a price for today. */
 async function setPrice(page: Page, symbol: string, value: string) {
   await page.goto('/investments/positions')
+  const toggle = page.getByRole('button', { name:'Detalles de '+symbol })
+  if (page.viewportSize()!.width < 768) await toggle.click()
   await page.getByRole('link', { name: `Corregir precio de ${symbol}` }).click()
   await page.getByLabel('Precio por unidad').fill(value)
   await main(page).getByRole('button', { name: 'Guardar precio' }).click()
@@ -27,7 +29,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme })
     await signUp(page.request)
 
-    await page.goto('/investments/dashboard')
+    await page.goto('/investments/summary')
     await expect(page.getByRole('heading', { name: 'Aún no tienes una Cuenta de inversión' })).toBeVisible()
     await expectScreenQuality(page, `investments-dashboard-empty-${colorScheme}`)
 
@@ -35,7 +37,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
     const asset = await findAsset(page.request, 'aapl')
     await recordTrade(page.request, 'buy', { account_id: broker.id, asset_id: asset.id, units: '10', unit_price: '50' })
 
-    await page.goto('/investments/dashboard')
+    await page.goto('/investments/summary')
     await expect(page.getByRole('heading', { name: 'Inversiones' })).toBeVisible()
     const value = page.getByRole('region', { name: 'Valor del portafolio' })
     await expect(value).toContainText('$1,000.00')
@@ -63,7 +65,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await setPrice(page, 'AAPL', '62.5')
     const row = page.getByRole('listitem').filter({ hasText: 'AAPL' })
     await expect(row).toContainText('fijado por ti')
-    await page.goto('/investments/dashboard')
+    await page.goto('/investments/summary')
     await expect(value).toContainText('$1,125.00')
     await expect(value).toContainText('+$125.00')
     await expect(value).toContainText('(+12.50 %)')
@@ -101,7 +103,7 @@ test('a transfer in and a withdrawal change the Net Contribution, not the Return
   await createTransfer(page.request, { source_account_id: spending.id, destination_account_id: broker.id, amount: '300.00' })
   await createTransfer(page.request, { source_account_id: broker.id, destination_account_id: spending.id, amount: '100.00' })
 
-  await page.goto('/investments/dashboard')
+  await page.goto('/investments/summary')
 
   const value = page.getByRole('region', { name: 'Valor del portafolio' })
   await expect(value).toContainText('$1,200.00')

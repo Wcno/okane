@@ -49,7 +49,7 @@ function Chip({ line }: { line: StatementLine }) {
 function BalanceFigure({ line }: { line: StatementLine }) {
   return (
     <span className="block text-[0.82rem] tabular-nums text-ink-3">
-      Saldo <Money amount={line.balance} />
+      {line.balance === null ? 'Histórico' : <>Saldo <Money amount={line.balance} /></>}
     </span>
   )
 }

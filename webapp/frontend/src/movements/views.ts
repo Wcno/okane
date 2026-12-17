@@ -148,3 +148,6 @@ export const movementViews: Record<MovementViewName, MovementView> = {
 
 export const sameTypes = (first: MovementType[], second: MovementType[]) =>
   first.length === second.length && first.every((type) => second.includes(type))
+
+export const INVESTMENTS = 'investments'
+export const investmentChoice = 'Compras, ventas y dividendos'

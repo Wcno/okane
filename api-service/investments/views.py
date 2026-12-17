@@ -2,7 +2,7 @@ import datetime
 
 from django.db import transaction
 from django.db.models import Q
-from rest_framework import exceptions
+from rest_framework import exceptions, serializers
 from rest_framework.decorators import api_view
 from rest_framework.exceptions import NotFound
 from rest_framework.response import Response
@@ -10,7 +10,7 @@ from rest_framework.response import Response
 from accounts import clock, ledger
 from accounts.models import Account
 from config.rest import paginate
-from investments import prices, quotes
+from investments import prices, quotes, series
 from investments.chronology import (
     DELETE_LEAVES_SALE_SHORT,
     DELETE_ORPHANS_DIVIDEND,
@@ -63,6 +63,9 @@ def asset_search(request):
     if len(query) > QUERY_MAX_LENGTH:
         raise exceptions.ValidationError({"q": [QUERY_TOO_LONG]})
 
+    kind = request.query_params.get("kind")
+    if kind not in (None, "crypto", "securities"):
+        raise exceptions.ValidationError({"kind": ["Selecciona Inversiones o Criptomonedas."]})
     service = quotes.provider()
     available = False
     if service is not None:
@@ -72,7 +75,11 @@ def asset_search(request):
         except quotes.QuotesUnavailable:
             pass
 
-    matches = Asset.objects.filter(Q(symbol__icontains=query) | Q(name__icontains=query))
+    matches = Asset.visible(request.okane_user_id).filter(Q(symbol__icontains=query) | Q(name__icontains=query))
+    if kind == "crypto":
+        matches = matches.filter(asset_type=quotes.DIGITAL_CURRENCY)
+    elif kind == "securities":
+        matches = matches.exclude(asset_type=quotes.DIGITAL_CURRENCY)
     # Prefer a compatible USD listing to a legacy or sample symbol without hiding old holdings.
     def rank(asset):
         compatible = isinstance(service, quotes.TwelveDataQuotes) and service.supports(asset)
@@ -83,8 +90,37 @@ def asset_search(request):
         {
             "results": [represent_asset(asset) for asset in exact_first[:SEARCH_RESULT_LIMIT]],
             "provider_available": available,
+            "catalog": ("sample" if isinstance(service, quotes.SampleQuotes)
+                        else "twelvedata" if isinstance(service, quotes.TwelveDataQuotes) else None),
         }
     )
+
+
+class ManualAssetSerializer(serializers.Serializer):
+    symbol = serializers.RegexField(r"^[A-Za-z0-9./-]{1,15}$", error_messages={
+        "invalid": "Usa hasta 15 letras, números, puntos, guiones o barras."
+    })
+    name = serializers.CharField(max_length=160)
+    asset_type = serializers.ChoiceField(choices=["Common Stock", "ETF", quotes.DIGITAL_CURRENCY])
+    currency = serializers.ChoiceField(choices=["USD"])
+
+
+@api_view(["POST"])
+def manual_asset(request):
+    serializer = ManualAssetSerializer(data=request.data)
+    serializer.is_valid(raise_exception=True)
+    fields = serializer.validated_data
+    symbol = fields.pop("symbol").upper()
+    existing = Asset.visible(request.okane_user_id).filter(symbol__iexact=symbol)
+    if existing.exists() or any(item.symbol == symbol for item in quotes.SAMPLE_CATALOG):
+        raise exceptions.ValidationError({"symbol": ["Ese símbolo ya existe. Selecciónalo en la búsqueda."]})
+    asset, created = Asset.objects.get_or_create(
+        created_by=request.okane_user_id, symbol=symbol,
+        defaults=dict(fields, provider="manual", market="MANUAL"),
+    )
+    if not created:
+        raise exceptions.ValidationError({"symbol": ["Ese símbolo ya existe. Selecciónalo en la búsqueda."]})
+    return Response(represent_asset(asset), status=201)
 
 
 def with_balance(recorded, status=200):
@@ -203,8 +239,10 @@ def requested_day(request):
 @api_view(["GET"])
 def positions(request):
     as_of = requested_day(request)
-    items, page = paginate(request, positions_of(request.okane_user_id, as_of))
-    return Response({"results": items, "as_of": as_of.isoformat(), **page})
+    rows = positions_of(request.okane_user_id, as_of, *series.filters(request))
+    totals = series.changes(rows, as_of)
+    items, page = paginate(request, rows)
+    return Response({"results": items, "as_of": as_of.isoformat(), **page, **totals})
 
 
 @api_view(["GET"])
@@ -286,7 +324,7 @@ def refresh_asset_price(request, asset_id):
 @api_view(["GET", "PUT"])
 def asset_price(request, asset_id):
     """Read or correct the User's Reference Price of an Asset; it never touches another User's."""
-    asset = Asset.objects.filter(pk=asset_id).first()
+    asset = Asset.visible(request.okane_user_id).filter(pk=asset_id).first()
     if asset is None:
         raise NotFound
     if request.method == "PUT":

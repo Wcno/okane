@@ -1,7 +1,7 @@
 from django.conf import settings
 from django.db import models
 
-MOVEMENT_TYPES = ("expense", "income", "transfer", "buy", "sell", "dividend")
+MOVEMENT_TYPES = ("expense", "income", "transfer", "buy", "sell", "dividend", "investments")
 PERIODS = ("current_month", "all", "custom")
 GROUPINGS = ("date", "type")
 # What the Panel can show, in display order (docs/contratos.md).
@@ -14,7 +14,7 @@ class UserPreferences(models.Model):
     user = models.OneToOneField(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="preferences"
     )
-    movement_type = models.CharField(max_length=8, blank=True, default="")
+    movement_type = models.CharField(max_length=12, blank=True, default="")
     # An Account of api-service: only its id is kept, checked when it is saved.
     account_id = models.PositiveBigIntegerField(null=True, blank=True)
     period = models.CharField(max_length=13, default="current_month")

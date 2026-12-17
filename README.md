@@ -125,9 +125,9 @@ entorno aislado](docs/use-case-verification.md#prueba-opcional-con-el-proveedor)
    importe usa **Corregir precio**. El precio más reciente manda y, a igualdad
    de fecha, se prefiere tu corrección. El cierre sigue visible junto a ella.
 
-Sin clave, `auto` ofrece seis Activos de ejemplo. Estos permiten practicar
+Sin clave, `auto` ofrece 25 Activos de ejemplo. Estos permiten practicar
 operaciones y fijar precios manuales. Las posiciones de ejemplo previas
-conservan su identidad y no se convierten en instrumentos del proveedor.
+conservan su identidad hasta una [reasignación explícita](docs/deployment.md#activación-del-catálogo-y-cierres-diarios).
 Al actualizar desde una versión anterior, los precios de muestra y los
 cierres sin verificación salen de los cálculos. Esto puede cambiar el
 Patrimonio y el Rendimiento que se mostraban, incluso en meses anteriores.

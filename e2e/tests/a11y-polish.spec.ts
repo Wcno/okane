@@ -57,6 +57,7 @@ test('a Position is sold with its Asset and Account already chosen', async ({ pa
   await recordTrade(page.request, 'buy', { account_id: second.id, asset_id: asset.id, units: '2', unit_price: '100' })
 
   await page.goto('/investments/positions')
+  if (page.viewportSize()!.width < 768) await page.getByRole('button', { name: 'Detalles de AAPL' }).click()
   const sell = page.getByRole('link', { name: 'Vender AAPL' })
   const fix = page.getByRole('link', { name: 'Corregir precio de AAPL' })
   const [sellBox, fixBox] = [await sell.boundingBox(), await fix.boundingBox()]

@@ -76,9 +76,9 @@ export function checkMoney(draft: MoneyDraft, involved: RecordAccount[], dateInv
 }
 
 /** The checks of a record of money that names one Account (an Expense, an Income). */
-export function checkRecord(draft: RecordDraft, accounts: RecordAccount[], wording: RecordWording): CheckedRecord {
+export function checkRecord(draft: RecordDraft, accounts: RecordAccount[], wording: RecordWording, allowHistorical = false): CheckedRecord {
   const account = accounts.find((candidate) => candidate.id === draft.accountId)
-  const { errors, ...checked } = checkMoney(draft, account ? [account] : [], wording.dateInvalid)
+  const { errors, ...checked } = checkMoney(draft, account && !allowHistorical ? [account] : [], wording.dateInvalid)
   const withAccount: FieldErrors<RecordField> = { ...errors }
   if (account === undefined) withAccount.accountId = [wording.accountRequired]
   return { ...checked, errors: withAccount, account }

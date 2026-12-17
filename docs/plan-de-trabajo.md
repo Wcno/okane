@@ -112,3 +112,7 @@ La aprobación inicial está registrada en #3. El #99 conserva las 80 historias
 y los 63 casos de uso. Precisa los importes que se muestran en el Panel y la
 procedencia de los precios en Posiciones. Sus dependencias nativas están cerradas.
 El estado operativo y las verificaciones se registran en [HANDOFF.md](../HANDOFF.md).
+
+## Ampliación de inversiones
+
+[#103](https://github.com/Wcno/okane/issues/103) amplía el catálogo y separa acciones y fondos de criptomonedas. Incluye alta privada, históricos, filtros y proyección. La activación compartida de los cierres requiere permiso de distribución y la reasignación de datos existentes requiere respaldo y revisión previa.

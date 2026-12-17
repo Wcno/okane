@@ -82,7 +82,7 @@ def represent_statement_line(line):
         "date": line["date"].isoformat(),
         "description": line["description"],
         "amount": str(line["amount"]),
-        "balance": str(line["balance"]),
+        "balance": str(line["balance"]) if line["balance"] is not None else None,
         **{name: line[name] for name in STATEMENT_FIELDS if name in line},
         **{
             name: None if line[name] is None else str(line[name])

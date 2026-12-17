@@ -34,7 +34,11 @@ export function useRecordForm<Draft extends object, Field extends string, Input,
 
   // After the errors are on screen, the keyboard goes to the first field that needs a fix.
   useEffect(() => {
-    if (attention > 0) form.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus()
+    if (attention > 0) {
+      const invalid = form.current?.querySelector<HTMLElement>('[aria-invalid="true"]')
+      invalid?.focus()
+      invalid?.scrollIntoView({ block: 'nearest' })
+    }
   }, [attention])
 
   const showErrors = (found: FieldErrors<Field>) => {

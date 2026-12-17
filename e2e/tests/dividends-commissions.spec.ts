@@ -72,7 +72,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await expect(page.getByRole('status').filter({ hasText: 'dividendo' })).toHaveText(
       'Registraste el dividendo de AAPL por $12.40. Saldo de Bróker: $810.90.',
     )
-    await expect(page).toHaveURL(/\/investments\/positions$/)
+    await expect(page).toHaveURL(/\/investments\/dashboard\?tab=activos$/)
     await page.goto('/investments/transactions')
     // The purchase row shows the cash it took, commission included, and names the commission.
     const purchaseRow = page.getByRole('link', { name: /^AAPL .*Compra/ })
@@ -85,7 +85,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
     // The cash and the Return follow: the dividend is Return, the contribution does not move.
     await page.goto('/accounts')
     await expect(accountRow(page, 'Bróker')).toContainText('$810.90')
-    await page.goto('/investments/dashboard')
+    await page.goto('/investments/summary')
     await expect(page.getByText(/10\.90/).first()).toBeVisible()
 
     // A dividend can be corrected and deleted from its own screens.

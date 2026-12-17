@@ -37,11 +37,13 @@ export function Trade({ kind }: { kind: TradeKind }) {
   const navigate = useNavigateWithNotice()
   const location = useLocation()
   const preset = useNavigationType() === 'POP' ? null : presetFrom(location.state)
+  const back = new URLSearchParams(location.search).get('kind') === 'crypto' || preset?.asset.assetType === 'Digital Currency'
+    ? { to:'/investments/crypto?tab=activos', label:'Criptomonedas' } : positionsBack
   const { state, retry } = useLoaded(async () => tradingAccounts(await listAccounts()))
 
   return (
     <>
-      <ScreenHeader title={headings[kind].title} back={positionsBack} intro={headings[kind].intro} />
+      <ScreenHeader title={headings[kind].title} back={back} intro={headings[kind].intro} />
       {state.status !== 'ready' ? (
         <Pending state={state} retry={retry} loading="Cargando tus Cuentas…" />
       ) : state.value.length === 0 ? (
@@ -53,6 +55,7 @@ export function Trade({ kind }: { kind: TradeKind }) {
         />
       ) : (
         <TradeEditor
+          cancelTo={back.to}
           kind={kind}
           initial={{ accountId: presetAccount(state.value, preset), asset: preset?.asset ?? null, units: '', unitPrice: '', commission: '', amount: '', date: todayInPanama() }}
           accounts={state.value}
@@ -63,7 +66,7 @@ export function Trade({ kind }: { kind: TradeKind }) {
               notice: tradeNotice('created', trade, asset, { name: account?.name ?? 'la Cuenta', balance: trade.accountBalance }),
               refreshAssetId: kind === 'buy' ? asset.id : undefined,
             }
-            navigate(positionsBack.to, { state: notice })
+            navigate(asset.assetType === 'Digital Currency' ? '/investments/crypto?tab=activos' : positionsBack.to, { state: notice })
           }}
         />
       )}

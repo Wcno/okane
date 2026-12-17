@@ -1,6 +1,7 @@
 import { lastDayOfMonth } from '../lib/dates'
 import { readJson, write, type FieldErrors, type Outcome } from '../lib/http'
 import { monthOf } from '../lib/months'
+import { INVESTMENTS, INVESTMENT_TYPES } from '../movements/views'
 import { isMovementType, type MovementFilter, type MovementType } from '../movements/api'
 
 export type Period = 'current_month' | 'all' | 'custom'
@@ -12,7 +13,7 @@ export type DashboardSection = (typeof DASHBOARD_SECTIONS)[number]
 
 /** The User's preferences for Movements and the Panel. */
 export interface Preferences {
-  movementType: MovementType | null
+  movementType: MovementType | typeof INVESTMENTS | null
   accountId: number | null
   period: Period
   /** The days of a custom period; empty for any other. */
@@ -59,7 +60,7 @@ const FORM_FIELDS: Record<string, PreferenceField> = {
 }
 
 const toPreferences = (body: PreferencesBody): Preferences => ({
-  movementType: isMovementType(body.movement_type) ? body.movement_type : null,
+  movementType: body.movement_type === INVESTMENTS || isMovementType(body.movement_type) ? body.movement_type : null,
   accountId: body.account_id,
   period: body.period,
   from: body.from ?? '',
@@ -107,7 +108,7 @@ export function movementFilterOf(preferences: Preferences, today: string): Movem
         ? { from: preferences.from, to: preferences.to }
         : { from: '', to: '' }
   return {
-    types: preferences.movementType === null ? [] : [preferences.movementType],
+    types: preferences.movementType === null ? [] : preferences.movementType === INVESTMENTS ? INVESTMENT_TYPES : [preferences.movementType],
     accountId: preferences.accountId,
     ...period,
     incomeSource: null,

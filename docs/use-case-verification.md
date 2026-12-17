@@ -227,8 +227,10 @@ del proveedor.
 ## Prueba opcional con el proveedor
 
 El recorrido [closing-prices.market.ts](../e2e/tests/closing-prices.market.ts)
-necesita conexión y consume créditos. La [prueba limitada de Twelve Data](https://support.twelvedata.com/en/articles/5335783-trial)
-sirve para comprobar la integración con AAPL y BTC/USD. La clave personal
+usa NVDA, GOOG, ETH/USD y BTC/USD. Requiere conexión y hasta ocho créditos
+para cuatro búsquedas y cuatro solicitudes de precios. La clave demo tiene
+cobertura limitada. Exporta TWELVE_DATA_API_KEY en la terminal mediante
+tu gestor de secretos antes de ejecutar Compose. La clave personal
 se configura solo en el servidor según el [README](../README.md#ver-el-valor-de-las-inversiones).
 El catálogo de ejemplo no proporciona cierres.
 
@@ -236,7 +238,7 @@ En un terminal con Bash, desde la raíz, estos comandos crean un proyecto
 local separado, sin usar la base de datos de la aplicación habitual.
 
 ```shell
-WEBAPP_PORT=8197 QUOTES_PROVIDER=twelvedata TWELVE_DATA_API_KEY=demo \
+WEBAPP_PORT=8197 QUOTES_PROVIDER=twelvedata \
   docker compose -p okane-market-trial --env-file .env.example \
   -f compose.yaml -f e2e/compose.qa.yaml up --build --detach --wait --scale price-refresher=0
 cd e2e

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { NotFoundError, SessionEndedError } from '../lib/http'
-import { deleteTrade, getTransaction, updateTrade } from './api'
+import { searchAssets, deleteTrade, getTransaction, updateTrade } from './api'
 
 function json(status: number, body?: unknown) {
   return new Response(body === undefined ? null : JSON.stringify(body), {
@@ -118,5 +118,17 @@ describe('deleteTrade', () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(null, { status: 204 })))
 
     await expect(deleteTrade(9, 'token')).resolves.toEqual({ ok: true, value: undefined })
+  })
+})
+
+describe('offline catalog availability', () => {
+  it.each([0, 1, 2])('preserves the catalog for %i matches', async count => {
+    const results = Array.from({length: count}, (_,index) => ({...asset,id:index+1}))
+    const fetch = vi.fn().mockResolvedValue(json(200, {results, provider_available:true, catalog:'sample'}))
+    vi.stubGlobal('fetch', fetch)
+    const found = await searchAssets('Test', 'securities')
+    expect(found.catalog).toBe('sample')
+    expect(found.assets).toHaveLength(count)
+    expect(fetch.mock.calls[0][0]).toContain('kind=securities')
   })
 })

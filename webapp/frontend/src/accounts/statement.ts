@@ -15,7 +15,7 @@ export interface StatementLine {
   /** Signed: what the movement added to or took from the Balance. */
   amount: string
   /** The Balance right after this line. */
-  balance: string
+  balance: string | null
   categoryId: number | null
   counterpartAccountId: number | null
   asset: { symbol: string; name: string } | null
@@ -32,7 +32,7 @@ interface StatementLineBody {
   date: string
   description: string
   amount: string
-  balance: string
+  balance: string | null
   category_id?: number
   counterpart_account_id?: number
   asset?: { symbol: string; name: string }

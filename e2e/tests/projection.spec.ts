@@ -39,8 +39,9 @@ for (const colorScheme of ['light', 'dark'] as const) {
     const first = scenario(page, 1)
     await expect(first.getByLabel('Aporte mensual')).toHaveValue('0')
     await expect(first.getByLabel('Plazo en meses')).toHaveValue('12')
-    await expect(first.getByLabel('Tasa anual (%)')).toHaveValue('0')
-    await expect(page.getByRole('region', { name: 'Escenario 1: 12 meses' })).toContainText('$1,000.00')
+    await expect(first.getByLabel('Tasa anual (%)')).toHaveValue('4.25')
+    await expect(first.getByLabel('Capital inicial')).toHaveValue('')
+    await expect(page.getByRole('region', { name: 'Escenario 1: 12 meses' })).toContainText('$1,043.34')
     await expectScreenQuality(page, `projection-defaults-${colorScheme}`)
 
     // The spec's example: $1,000 at 12% for one month with $100 at the close ends in $1,110.
@@ -52,7 +53,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await expect(result).toContainText('+$10.00')
     await expect(result).toContainText('Ganancia')
 
-    // The saved rate is offered, and used only when the User picks it.
+    // A custom rate can be restored to the saved rate.
     await expect(first.getByLabel('Tasa anual (%)')).toHaveValue('12')
     await first.getByRole('button', { name: 'Usar tasa guardada (4.25 %)' }).click()
     await expect(first.getByLabel('Tasa anual (%)')).toHaveValue('4.25')

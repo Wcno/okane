@@ -67,3 +67,7 @@ y obtener los permisos aplicables antes de mostrar datos a terceros.
   que se compruebe un cierre. Las operaciones y los precios manuales se
   mantienen. Si coinciden fechas, la corrección propia gana al cierre y el
   cierre gana a la última operación. Esta última se marca como estimación.
+
+## Ampliación del 16 de diciembre de 2026
+
+El catálogo local pasa a 25 instrumentos, sin precios ficticios. Los Activos manuales son privados. La reasignación de ejemplos y manuales exige una orden explícita, destino USD compatible y único y revisión previa. Se conservan los precios manuales del destino ante conflictos. La carga histórica valida cada cierre igual que la diaria. El acceso de prueba se limita al entorno de verificación. Mostrar cotizaciones a terceros requiere derechos de redistribución.

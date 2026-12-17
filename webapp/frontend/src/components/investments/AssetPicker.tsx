@@ -1,3 +1,7 @@
+import { useSearchParams } from 'react-router-dom'
+import { useSignedInUser } from '../../auth/context'
+import { SessionEndedError, write } from '../../lib/http'
+import { toAsset } from '../../investments/api'
 import { Search } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { ASSET_QUERY_MAX_LENGTH, searchAssets, type Asset, type AssetSearch } from '../../investments/api'
@@ -13,7 +17,8 @@ type Lookup =
   | { status: 'failed'; message: string }
   | ({ status: 'found' } & AssetSearch)
 
-const NOT_FOUND = 'No encontramos Activos con esa búsqueda. Prueba con el símbolo, por ejemplo AAPL, o con parte del nombre.'
+const NOT_FOUND =
+  'No encontramos Activos con esa búsqueda. Prueba con el símbolo, por ejemplo AAPL, o con parte del nombre.'
 const PROVIDER_DOWN =
   'No pudimos consultar el servicio de cotizaciones, así que solo vemos los Activos que Okane ya conoce.'
 
@@ -43,6 +48,8 @@ export function AssetPicker({
   onChange: (asset: Asset | null) => void
   errors?: string[]
 }) {
+  const rawKind = useSearchParams()[0].get('kind')
+  const kind = rawKind === 'crypto' || rawKind === 'securities' ? rawKind : undefined
   const [query, setQuery] = useState('')
   const [lookup, setLookup] = useState<Lookup>({ status: 'idle' })
   const [isOpen, setIsOpen] = useState(false)
@@ -68,7 +75,7 @@ export function AssetPicker({
       const attempt = ++latestSearch.current
       setLookup({ status: 'searching' })
       try {
-        const found = await searchAssets(text)
+        const found = await searchAssets(text, kind)
         if (attempt !== latestSearch.current) return
         setLookup({ status: 'found', ...found })
         setActive(-1)
@@ -79,7 +86,7 @@ export function AssetPicker({
         setIsOpen(false)
       }
     },
-    [endSession],
+    [endSession, kind],
   )
 
   // Searching as the User types, after a pause.
@@ -122,7 +129,9 @@ export function AssetPicker({
         event.preventDefault()
         const step = event.key === 'ArrowDown' ? 1 : -1
         setIsOpen(true)
-        setActive((current) => (current < 0 ? (step === 1 ? 0 : results.length - 1) : (current + step + results.length) % results.length))
+        setActive((current) =>
+          current < 0 ? (step === 1 ? 0 : results.length - 1) : (current + step + results.length) % results.length,
+        )
         return
       }
       case 'Enter':
@@ -211,9 +220,11 @@ export function AssetPicker({
             {lookup.status === 'found' && !lookup.providerAvailable && (
               <p className="mt-2 text-[0.9rem] text-ink-2">{PROVIDER_DOWN}</p>
             )}
-            {results.length > 0 && results.every((item) => item.provider === 'sample') && (
+            {lookup.status === 'found' && lookup.catalog === 'sample' && (
               <p className="mt-2 text-[0.9rem] text-ink-2">
                 Catálogo de ejemplo sin cotizaciones de mercado. Los precios se registran en USD.
+                {!results.length &&
+                  ' Este catálogo tiene pocos Activos. Pide a quien administra Okane que active la búsqueda completa.'}
               </p>
             )}
             {lookup.status === 'found' && lookup.assets.length === 0 && (
@@ -224,6 +235,9 @@ export function AssetPicker({
             )}
           </div>
 
+          {lookup.status === 'found' && !results.length && (
+            <ManualAsset key={query} query={query} kind={kind} choose={choose} />
+          )}
           <ul
             id={listId}
             role="listbox"
@@ -255,5 +269,98 @@ export function AssetPicker({
         </>
       )}
     </div>
+  )
+}
+
+function ManualAsset({
+  query,
+  kind,
+  choose,
+}: {
+  query: string
+  kind?: 'crypto' | 'securities'
+  choose: (asset: Asset) => void
+}) {
+  const { csrfToken } = useSignedInUser()
+  const end = useSessionEnd()
+  const [symbol, setSymbol] = useState(query.trim().toUpperCase())
+  const [name, setName] = useState('')
+  const [type, setType] = useState(kind === 'crypto' ? 'Digital Currency' : 'Common Stock')
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  const save = async () => {
+    if (!/^[A-Z0-9./-]{1,15}$/.test(symbol))
+      return setError('Revisa el símbolo. Usa hasta 15 letras, números, puntos, guiones o barras.')
+    if (!name.trim()) return setError('Escribe el nombre del Activo.')
+    setBusy(true)
+    const result = await write<Asset, 'symbol' | 'name'>({
+      path: '/api/investments/assets/manual',
+      method: 'POST',
+      csrfToken,
+      fields: { symbol: 'symbol', name: 'name' },
+      body: { symbol, name: name.trim(), asset_type: type, currency: 'USD' },
+      read: async (response) => toAsset(await response.json()),
+    })
+    setBusy(false)
+    if (result.ok) choose(result.value)
+    else if (result.sessionEnded) end(new SessionEndedError())
+    else setError(Object.values(result.errors).flat()[0] ?? 'No se pudo guardar el Activo.')
+  }
+  return (
+    <details className="mt-3 rounded-xl border border-line p-4">
+      <summary className="cursor-pointer break-words font-semibold text-primary">Agregar «{query}» a mano</summary>
+      <fieldset
+        className="mt-3 grid gap-3"
+        disabled={busy}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter') {
+            event.preventDefault()
+            void save()
+          }
+        }}
+      >
+        <p>Solo tú verás este Activo. Usaremos tu precio manual o el de la última operación.</p>
+        <TextField
+          id="manual-symbol"
+          label="Símbolo"
+          value={symbol}
+          onChange={(e) => setSymbol(e.target.value.toUpperCase())}
+          maxLength={15}
+        />
+        <TextField
+          id="manual-name"
+          label="Nombre del Activo"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          maxLength={160}
+        />
+        <label>
+          Tipo de Activo
+          <select
+            className="block min-h-11 w-full rounded-xl bg-surface-2 px-3"
+            value={type}
+            onChange={(e) => setType(e.target.value)}
+          >
+            {kind !== 'crypto' && <option value="Common Stock">Acción</option>}
+            {kind !== 'crypto' && <option value="ETF">ETF</option>}
+            {kind !== 'securities' && <option value="Digital Currency">Criptomoneda</option>}
+          </select>
+        </label>
+        <label>
+          Moneda{' '}
+          <select disabled className="bg-surface">
+            <option>USD</option>
+          </select>
+        </label>
+        {error && (
+          <p role="alert" className="text-critical">
+            {error}
+          </p>
+        )}
+        <button type="button" onClick={save} className={smallSecondaryButtonClassName}>
+          Guardar Activo
+        </button>
+      </fieldset>
+    </details>
   )
 }

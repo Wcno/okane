@@ -14,6 +14,7 @@ export interface Asset {
 export interface AssetSearch {
   assets: Asset[]
   /** False when the quotes service did not answer: only known Assets are listed. */
+  catalog: 'sample' | 'twelvedata' | null
   providerAvailable: boolean
 }
 
@@ -98,6 +99,8 @@ export interface Position {
   marketClose: MarketClose | null
   canRefresh: boolean
   closeCurrent: boolean
+  dayChange?: string | null
+  dayChangePercent?: string | null
   value: string
   /** A percentage with two decimals; null when the portfolio has no value to share. */
   portfolioPercent: string | null
@@ -136,12 +139,12 @@ export const toAsset = (body: AssetBody): Asset => ({
   currency: body.currency,
 })
 
-export async function searchAssets(query: string): Promise<AssetSearch> {
-  const body = await readJson<{ results: AssetBody[]; provider_available: boolean }>(
-    `/api/investments/assets/search?q=${encodeURIComponent(query)}`,
+export async function searchAssets(query: string, kind?: 'crypto' | 'securities'): Promise<AssetSearch> {
+  const body = await readJson<{ results: AssetBody[]; provider_available: boolean; catalog: AssetSearch['catalog'] }>(
+    `/api/investments/assets/search?q=${encodeURIComponent(query)}${kind ? '&kind=' + kind : ''}`,
     { failed: SEARCH_FAILED },
   )
-  return { assets: body.results.map(toAsset), providerAvailable: body.provider_available }
+  return { assets: body.results.map(toAsset), providerAvailable: body.provider_available, catalog: body.catalog ?? null }
 }
 
 interface TradeBody {
@@ -265,6 +268,8 @@ interface PositionBody {
   market_close: MarketClose | null
   can_refresh: boolean
   close_current: boolean
+  day_change?: string | null
+  day_change_percent?: string | null
   value: string
   portfolio_percent: string | null
   accounts: { account_id: number; account_name: string; units: string; cost: string; average_cost: string }[]
@@ -273,12 +278,12 @@ interface PositionBody {
 const POSITIONS_PAGE_SIZE = 200
 
 /** The User's Positions, grouped by Asset; api-service pages them, so the list is read whole. */
-export async function listPositions(): Promise<Position[]> {
+export async function listPositions(kind?: 'crypto' | 'securities', account?: number): Promise<Position[]> {
   const positions: Position[] = []
   let page: number | null = 1
   while (page !== null) {
     const body: { results: PositionBody[]; next_page: number | null } = await readJson(
-      `/api/investments/positions?page_size=${POSITIONS_PAGE_SIZE}&page=${page}`,
+      `/api/investments/positions?page_size=${POSITIONS_PAGE_SIZE}&page=${page}${kind ? '&kind=' + kind : ''}${account ? '&account=' + account : ''}`,
       { failed: POSITIONS_FAILED },
     )
     for (const item of body.results) {
@@ -291,6 +296,8 @@ export async function listPositions(): Promise<Position[]> {
         marketClose: item.market_close,
         canRefresh: item.can_refresh,
         closeCurrent: item.close_current,
+        dayChange: item.day_change,
+        dayChangePercent: item.day_change_percent,
         value: item.value,
         portfolioPercent: item.portfolio_percent,
         accounts: item.accounts.map((account) => ({
