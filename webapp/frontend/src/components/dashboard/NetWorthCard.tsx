@@ -1,5 +1,6 @@
 import { readJson } from '../../lib/http'
 import { useLoaded } from '../../lib/useLoaded'
+import { ExcelButton } from '../ExcelButton'
 import { ChevronRight } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -24,21 +25,54 @@ const VIEWS: { id: View; label: string }[] = [
 /** These figures and links use the same cut, even when the separate history request fails. */
 function MonthlySavings({ dashboard }: { dashboard: Dashboard }) {
   const [month, setMonth] = useState(dashboard.month)
-  type Report = Pick<Dashboard, 'income' | 'expenses' | 'netSavings'> & {end: string}
-  const {state,retry} = useLoaded(async () => month === dashboard.month ? {...dashboard,end:dashboard.today}
-    : readJson<Report>('/api/dashboard?report_month='+month,{failed:'No se pudo consultar este mes.'}), {scope:month})
-  const report = month === dashboard.month ? {...dashboard,end:dashboard.today} : state.status === 'ready' ? state.value : null
-  return <div className="mt-4">
-    <label className="flex flex-wrap items-center justify-between gap-2 text-sm">Mes del informe
-      <input type="month" className="min-h-11 rounded-lg border border-line bg-surface px-2" value={month} max={dashboard.month}
-        onChange={event=>{const next=event.target.value; if(next && next<=dashboard.month)setMonth(next)}}/>
-    </label>
-    {report ? <ReportRows month={month} dashboard={report}/> : state.status==='loading' ? <p>Cargando…</p> : <button onClick={retry}>Reintentar</button>}
-  </div>
+  type Report = Pick<Dashboard, 'income' | 'expenses' | 'netSavings'> & { end: string }
+  const { state, retry } = useLoaded(
+    async () =>
+      month === dashboard.month
+        ? { ...dashboard, end: dashboard.today }
+        : readJson<Report>('/api/dashboard?report_month=' + month, { failed: 'No se pudo consultar este mes.' }),
+    { scope: month },
+  )
+  const report =
+    month === dashboard.month
+      ? { ...dashboard, end: dashboard.today }
+      : state.status === 'ready'
+        ? state.value
+        : null
+  return (
+    <div className="mt-4">
+      <label className="flex flex-wrap items-center justify-between gap-2 text-sm">
+        Mes del informe
+        <input
+          type="month"
+          className="min-h-11 rounded-lg border border-line bg-surface px-2"
+          value={month}
+          max={dashboard.month}
+          onChange={(event) => {
+            const next = event.target.value
+            if (next && next <= dashboard.month) setMonth(next)
+          }}
+        />
+      </label>
+      {report ? (
+        <ReportRows month={month} dashboard={report} />
+      ) : state.status === 'loading' ? (
+        <p>Cargando…</p>
+      ) : (
+        <button onClick={retry}>Reintentar</button>
+      )}
+    </div>
+  )
 }
 
-function ReportRows({month,dashboard}:{month:string;dashboard:Pick<Dashboard,'income'|'expenses'|'netSavings'> & {end:string}}){
-  const range = 'from='+month+'-01&to='+dashboard.end
+function ReportRows({
+  month,
+  dashboard,
+}: {
+  month: string
+  dashboard: Pick<Dashboard, 'income' | 'expenses' | 'netSavings'> & { end: string }
+}) {
+  const range = 'from=' + month + '-01&to=' + dashboard.end
   const rows = [
     { path: '/incomes', label: 'Ingresos del mes', amount: dashboard.income },
     { path: '/expenses', label: 'Gastos del mes', amount: `-${dashboard.expenses}` },
@@ -56,12 +90,16 @@ function ReportRows({month,dashboard}:{month:string;dashboard:Pick<Dashboard,'in
               <ChevronRight size={15} aria-hidden="true" />
             </Link>
           </dt>
-          <dd className="wrap-anywhere font-semibold tabular-nums"><Money amount={amount} signed /></dd>
+          <dd className="wrap-anywhere font-semibold tabular-nums">
+            <Money amount={amount} signed />
+          </dd>
         </div>
       ))}
       <div className="mt-1 flex flex-wrap items-baseline justify-between gap-x-3 border-t border-line pt-3 font-semibold">
         <dt>Ahorro neto</dt>
-        <dd className="wrap-anywhere tabular-nums"><Money amount={dashboard.netSavings} /></dd>
+        <dd className="wrap-anywhere tabular-nums">
+          <Money amount={dashboard.netSavings} />
+        </dd>
       </div>
     </dl>
   )
@@ -75,12 +113,16 @@ function Breakdown({ period }: { period: NetWorthPeriod }) {
       <dl className="mt-2 space-y-2 text-[0.95rem]">
         <div className="flex items-baseline justify-between gap-4">
           <dt className="text-ink-2">Rendimiento del período</dt>
-          <dd className="font-semibold tabular-nums"><Money amount={period.periodReturn} signed /></dd>
+          <dd className="font-semibold tabular-nums">
+            <Money amount={period.periodReturn} signed />
+          </dd>
         </div>
         {added && (
           <div className="flex items-baseline justify-between gap-4 border-t border-line pt-2">
             <dt className="text-ink-2">Saldos iniciales incorporados</dt>
-            <dd className="font-semibold tabular-nums">{formatMoney(period.openingBalancesAdded, { sign: true })}</dd>
+            <dd className="font-semibold tabular-nums">
+              {formatMoney(period.openingBalancesAdded, { sign: true })}
+            </dd>
           </div>
         )}
       </dl>
@@ -108,18 +150,22 @@ export function NetWorthCard({ dashboard }: { dashboard: Dashboard }) {
           <div className="flex flex-wrap items-center justify-between gap-x-3">
             <dt>
               <Link
-                to="/investments/dashboard?tab=activos"
+                to="/investments/dashboard"
                 className="inline-flex min-h-11 items-center gap-1 rounded-md text-ink-2 hover:text-ink hover:underline lg:min-h-9"
               >
                 Valor en posiciones
                 <ChevronRight size={15} aria-hidden="true" />
               </Link>
             </dt>
-            <dd className="wrap-anywhere font-semibold tabular-nums">{formatMoney(dashboard.investments.positionsValue)}</dd>
+            <dd className="wrap-anywhere font-semibold tabular-nums">
+              {formatMoney(dashboard.investments.positionsValue)}
+            </dd>
           </div>
           <div className="flex flex-wrap items-baseline justify-between gap-x-3">
             <dt className="text-ink-2">Efectivo del bróker</dt>
-            <dd className="wrap-anywhere font-semibold tabular-nums"><Money amount={dashboard.investments.cash} /></dd>
+            <dd className="wrap-anywhere font-semibold tabular-nums">
+              <Money amount={dashboard.investments.cash} />
+            </dd>
           </div>
         </dl>
       ) : (
@@ -128,7 +174,7 @@ export function NetWorthCard({ dashboard }: { dashboard: Dashboard }) {
       {dashboard.investments?.estimated && (
         <p className="mt-2 text-[0.87rem] text-ink-3">
           Algunas inversiones se estiman con tu última operación.{' '}
-          <Link className="font-semibold text-primary underline underline-offset-2" to="/investments/dashboard?tab=activos">
+          <Link className="font-semibold text-primary underline underline-offset-2" to="/investments/dashboard">
             Revisar precios
           </Link>
         </p>
@@ -154,7 +200,39 @@ export function NetWorthCard({ dashboard }: { dashboard: Dashboard }) {
           <div className="mt-5 border-t border-line pt-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-[0.95rem] font-medium text-ink-2">Evolución mensual</h3>
-              <div className="inline-flex rounded-full bg-surface-2 p-1" role="group" aria-label="Vista de la evolución">
+              <ExcelButton
+                filename={'patrimonio-' + current.closingCut}
+                sheets={() => [
+                  {
+                    name: 'Patrimonio',
+                    headers: [
+                      'Mes',
+                      'Cierre',
+                      'Patrimonio inicial (USD)',
+                      'Saldos iniciales añadidos (USD)',
+                      'Ahorro neto (USD)',
+                      'Rendimiento (USD)',
+                      'Patrimonio final (USD)',
+                      'Precios estimados',
+                    ],
+                    rows: periods.map((p) => [
+                      p.month,
+                      p.closingCut,
+                      Number(p.openingNetWorth),
+                      Number(p.openingBalancesAdded),
+                      Number(p.netSavings),
+                      Number(p.periodReturn),
+                      Number(p.netWorth),
+                      p.estimated ? 'Sí' : 'No',
+                    ]),
+                  },
+                ]}
+              />
+              <div
+                className="inline-flex rounded-full bg-surface-2 p-1"
+                role="group"
+                aria-label="Vista de la evolución"
+              >
                 {VIEWS.map(({ id, label }) => (
                   <button
                     key={id}

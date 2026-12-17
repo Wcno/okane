@@ -59,3 +59,34 @@ class CatalogTests(InvestmentApiTestCase):
         self.assertEqual(len(result["marks"]), 1)
         self.assertEqual(result["purchases"][0]["gain"], "74.00")
         self.assertEqual(self.call("GET", url, user=2).json()["marks"], [])
+
+    def test_short_ranges_and_consolidated_cash(self):
+        broker = self.investment_account(opening_balance="1000.00")
+        wallet = self.investment_account(name="Wallet", opening_balance="200.00")
+        self.lookup("NVDA")
+        self.lookup("ETH", "crypto")
+        self.bought(broker, Asset.objects.get(symbol="NVDA"), "2", "100", commission="1")
+        self.bought(wallet, Asset.objects.get(symbol="ETH/USD"), "0.01", "1000")
+        base = "/api/investments/performance/series?kind="
+        for kind, value in [("all", "1199.00"), ("securities", "200.00"), ("crypto", "10.00")]:
+            for span, days in [("1D", 2), ("1W", 7)]:
+                body = self.call("GET", f"{base}{kind}&range={span}").json()
+                points = body["points"]
+                self.assertEqual(len(points), days)
+                self.assertEqual(points[0]["date"], (TODAY - timedelta(days=days - 1)).isoformat())
+                self.assertEqual(points[-1]["date"], TODAY.isoformat())
+                self.assertEqual(points[-1]["value"], value)
+                if kind == "all":
+                    self.assertEqual(points[0]["value"], "1200.00")
+                    self.assertEqual(points[-1]["cash"], "989.00")
+                    self.assertEqual(points[-1]["positions_value"], "210.00")
+                    self.assertEqual(points[-1]["value"], self.call("GET", "/api/investments/dashboard").json()["value"])
+        prior = (TODAY - timedelta(days=12)).isoformat()
+        self.bought(broker, Asset.objects.get(symbol="NVDA"), "1", "90", date=prior)
+        short = self.call("GET", base + "securities&range=1D").json()
+        self.assertEqual(len(short["marks"]), 1)
+        self.assertEqual([item["date"] for item in short["history"]], [prior, TODAY.isoformat()])
+        scoped = f"{base}all&range=1D&account={broker['id']}"
+        self.assertEqual(self.call("GET", scoped).json()["points"][-1]["value"], "1009.00")
+        self.assertEqual(self.call("GET", scoped, user=2).status_code, 404)
+        self.assertEqual(self.call("GET", base + "all&range=1H").status_code, 400)

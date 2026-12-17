@@ -22,8 +22,9 @@ DAY = timedelta(days=1)
 
 def filters(request, required=False):
     kind = request.query_params.get("kind")
-    if kind not in ("crypto", "securities") and (required or kind is not None):
-        raise ValidationError({"kind": ["Selecciona Inversiones o Criptomonedas."]})
+    allowed = ("crypto", "securities", "all") if required else ("crypto", "securities", None)
+    if kind not in allowed:
+        raise ValidationError({"kind": ["Selecciona Inversiones, Bolsa de valores o Criptomonedas."]})
     raw = request.query_params.get("account")
     account = None
     if raw is not None:
@@ -37,6 +38,8 @@ def filters(request, required=False):
 
 def start_day(today, span, first):
     months = {"1M": 1, "6M": 6, "1Y": 12, "5Y": 60}
+    if span in ("1D", "1W"):
+        return today - DAY * (1 if span == "1D" else 6)
     if span == "MAX":
         return first
     if span == "YTD":
@@ -63,14 +66,16 @@ def performance_series(request):
     trades = InvestmentTransaction.objects.filter(account__in=accounts, user_id=user, date__lte=today)
     if kind == "crypto":
         trades = trades.filter(asset__asset_type=DIGITAL_CURRENCY)
-    else:
+    elif kind == "securities":
         trades = trades.exclude(asset__asset_type=DIGITAL_CURRENCY)
     trades = list(trades.select_related("asset").order_by("date", "id"))
     ids = {trade.asset_id for trade in trades}
     quotes = list(market_prices().filter(asset_id__in=ids, date__lte=today))
     manual = list(ReferencePrice.objects.filter(user_id=user, asset_id__in=ids, date__lte=today))
-    start = start_day(today, request.query_params.get("range", "1M"),
-                      trades[0].date if trades else today)
+    first = trades[0].date if trades else today
+    if kind == "all":
+        first = min((broker.opening_date for broker in accounts), default=today)
+    start = start_day(today, request.query_params.get("range", "1M"), first)
     # Include edits, erasures and prices in the cache revision, even across workers.
     revision = sha256(repr((lines, [vars(t) | {"_state": None, "symbol": t.asset.symbol} for t in trades],
                             [(q.asset_id, q.date, q.value) for q in quotes + manual], len(quotes))).encode()).hexdigest()
@@ -85,7 +90,7 @@ def performance_series(request):
             events.setdefault(day, []).append((group, item))
     cash = contribution = Decimal(0)
     holdings, last, closes, own = {}, {}, {}, {}
-    points, marks, purchases = [], [], []
+    points, history, purchases = [], [], []
     estimated = False
     # Visit events before the range once. Only emit days inside the requested range.
     days = sorted(d for d in events if d < start)
@@ -97,16 +102,16 @@ def performance_series(request):
                 if item["kind"] in ("opening", "transfer_in", "transfer_out"):
                     contribution += Decimal(item["amount"])
             elif group == 1:
-                if day >= start or item.type == "buy":
-                    mark = dict(id=item.id, date=day.isoformat(), type=item.type,
-                                      symbol=item.asset.symbol, asset_id=item.asset_id, account_id=item.account_id,
-                                      units=str(item.units) if item.units else None,
-                                      unit_price=str(item.unit_price) if item.unit_price else None,
-                                      commission=money(item.commission), cash_amount=money(item.cash_amount))
-                    if day >= start:
-                        marks.append(mark)
-                    if item.type == "buy":
-                        purchases.append((mark, item))
+                mark = dict(
+                    id=item.id, date=day.isoformat(), type=item.type, symbol=item.asset.symbol,
+                    asset_id=item.asset_id, account_id=item.account_id,
+                    units=str(item.units) if item.units else None,
+                    unit_price=str(item.unit_price) if item.unit_price else None,
+                    commission=money(item.commission), cash_amount=money(item.cash_amount),
+                )
+                history.append(mark)
+                if item.type == "buy":
+                    purchases.append((mark, item))
                 if item.type != "dividend":
                     pair = (item.account_id, item.asset_id)
                     holdings[pair] = holdings.get(pair, Holding()).apply(
@@ -122,7 +127,8 @@ def performance_series(request):
                 price = reference_price(last[asset], own.get(asset), closes.get(asset))
                 estimated |= price["source"] == "last_transaction"
                 value += value_of(holding.units, price)
-        points.append(dict(date=day.isoformat(), value=money(value), positions_value=money(value),
+        total = value + cash if kind == "all" else value
+        points.append(dict(date=day.isoformat(), value=money(total), positions_value=money(value),
                            cash=money(cash), net_contribution=money(contribution)))
     lots = []
     for mark, trade in purchases:
@@ -130,7 +136,8 @@ def performance_series(request):
         price = reference_price(last[asset], own.get(asset), closes.get(asset))
         gain = value_of(trade.units, price) - trade.cash_amount - trade.commission
         lots.append(dict(mark, gain=money(gain)))
-    result = dict(points=points, marks=marks, purchases=lots, estimated=estimated)
+    marks = [mark for mark in history if mark["date"] >= start.isoformat()]
+    result = dict(points=points, marks=marks, history=history, purchases=lots, estimated=estimated)
     if len(points) <= 4000:
         cache.set(key, result, timeout=600)
     return Response(result)

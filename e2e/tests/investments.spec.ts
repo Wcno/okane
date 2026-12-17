@@ -88,7 +88,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await expect(submit(page, 'Registrar compra')).toBeInViewport()
     await submit(page, 'Registrar compra').click()
 
-    await expect(page).toHaveURL(/\/investments\/dashboard\?tab=activos$/)
+    await expect(page).toHaveURL(/\/investments\/securities\?tab=activos$/)
     await expect(page.getByRole('status').filter({ hasText: 'Compraste' })).toHaveText(
       'Compraste 2 unidades de AAPL por $200.00. Saldo de Bróker: $800.00.',
     )

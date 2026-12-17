@@ -163,6 +163,7 @@ export function AssetPicker({
     <div>
       {asset ? (
         <div>
+          <input type="hidden" id={id} name="asset_id" value={asset.id} />
           <p id={`${id}-label`} className="text-[0.9rem] font-medium text-ink-2">
             Activo
           </p>
@@ -195,6 +196,7 @@ export function AssetPicker({
           <TextField
             ref={input}
             id={`${id}-query`}
+            name="asset_query"
             label="Activo"
             value={query}
             onChange={(event) => type(event.target.value)}
@@ -322,6 +324,7 @@ function ManualAsset({
         <p>Solo tú verás este Activo. Usaremos tu precio manual o el de la última operación.</p>
         <TextField
           id="manual-symbol"
+          name="symbol"
           label="Símbolo"
           value={symbol}
           onChange={(e) => setSymbol(e.target.value.toUpperCase())}
@@ -329,6 +332,7 @@ function ManualAsset({
         />
         <TextField
           id="manual-name"
+          name="asset_name"
           label="Nombre del Activo"
           value={name}
           onChange={(e) => setName(e.target.value)}
@@ -337,6 +341,8 @@ function ManualAsset({
         <label>
           Tipo de Activo
           <select
+            id="manual-type"
+            name="asset_type"
             className="block min-h-11 w-full rounded-xl bg-surface-2 px-3"
             value={type}
             onChange={(e) => setType(e.target.value)}
@@ -348,7 +354,7 @@ function ManualAsset({
         </label>
         <label>
           Moneda{' '}
-          <select disabled className="bg-surface">
+          <select id="manual-currency" name="currency" disabled className="bg-surface">
             <option>USD</option>
           </select>
         </label>

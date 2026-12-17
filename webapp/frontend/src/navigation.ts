@@ -1,6 +1,7 @@
 import {
   Calculator,
   ChartLine,
+  BriefcaseBusiness,
   Coins,
   HandCoins,
   House,
@@ -64,9 +65,16 @@ export const navigationGroups: NavigationGroup[] = [
       {
         path: '/investments/dashboard',
         name: 'Inversiones',
+        icon: BriefcaseBusiness,
+        iconClassName: 'text-investment-icon',
+        alsoActiveOn: ['/investments/performance', '/investments/summary'],
+      },
+      {
+        path: '/investments/securities',
+        name: 'Bolsa de valores',
         icon: ChartLine,
         iconClassName: 'text-investment-icon',
-        alsoActiveOn: ['/investments/performance', '/investments/assets'],
+        alsoActiveOn: ['/investments/assets'],
       },
       { path: '/investments/crypto', name: 'Criptomonedas', icon: Coins, iconClassName: 'text-crypto-icon' },
     ],

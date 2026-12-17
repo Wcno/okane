@@ -5,6 +5,7 @@ import type { Account } from '../accounts/api'
 import { useAccounts } from '../accounts/useAccounts'
 import { useAuth, useSignedInUser } from '../auth/context'
 import { Card } from '../components/dashboard/Card'
+import { ExcelButton } from '../components/ExcelButton'
 import { FormAlert } from '../components/FormAlert'
 import { primaryButtonClassName, smallSecondaryButtonClassName } from '../components/buttons'
 import { Figure } from '../components/investments/Figures'
@@ -21,6 +22,7 @@ import {
   type ProjectionErrors,
   type ProjectionSelection,
 } from '../investments/projection'
+import { projectionSheets } from '../investments/projectionExport'
 import { defaultDraft, ratioToPercent, validateScenarios, type ScenarioDraft } from '../investments/projectionForm'
 import { trendOf } from '../investments/presentation'
 import { scenarioName, scenarioTone } from '../investments/projectionPresentation'
@@ -367,6 +369,8 @@ function Comparator({ accounts, initialSelection }: { accounts: Account[]; initi
       <div className="min-w-0 space-y-4 lg:col-span-5 lg:space-y-5">
         {result && (
           <>
+            {/* The scenarios of the last projection shown, not the fields being edited. */}
+            <ExcelButton filename="proyeccion" sheets={() => projectionSheets(result)} />
             {result.scenarios.map((scenario, position) => (
               <ResultCard key={position} position={position} scenario={scenario} />
             ))}

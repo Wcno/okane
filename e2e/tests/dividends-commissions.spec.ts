@@ -72,7 +72,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await expect(page.getByRole('status').filter({ hasText: 'dividendo' })).toHaveText(
       'Registraste el dividendo de AAPL por $12.40. Saldo de Bróker: $810.90.',
     )
-    await expect(page).toHaveURL(/\/investments\/dashboard\?tab=activos$/)
+    await expect(page).toHaveURL(/\/investments\/securities\?tab=activos$/)
     await page.goto('/investments/transactions')
     // The purchase row shows the cash it took, commission included, and names the commission.
     const purchaseRow = page.getByRole('link', { name: /^AAPL .*Compra/ })

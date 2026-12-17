@@ -285,7 +285,7 @@ test('a row is one link that keeps the whole name and Account, and nothing else 
   const row = incomeRow(page, 'Pago de la consultoría de noviembre')
   await expect(row).toContainText('Cuenta corriente del hogar')
   await expect(row).toHaveAccessibleName(/^Pago de la consultoría de noviembre .*Cuenta corriente del hogar .*\$1,234\.50 \. Editar ingreso$/)
-  await expect(page.getByRole('main').getByRole('button')).toHaveCount(0)
+  await expect(page.getByRole('main').getByRole('button')).toHaveAccessibleName('Exportar a Excel')
   const clipped = await row.evaluate((link) =>
     [...link.querySelectorAll('span:not(.sr-only)')].some((span) => span.scrollWidth > span.clientWidth + 1),
   )

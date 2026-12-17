@@ -392,7 +392,7 @@ test.describe('on a phone', () => {
     await expect(row).toContainText('Supermercado de la esquina grande')
     await expect(row).toContainText('Alimentación · Cuenta corriente del hogar')
     await expect(row).toHaveAccessibleName(/^Supermercado de la esquina grande .*Cuenta corriente del hogar .*\$1,234\.50 \. Editar gasto$/)
-    await expect(page.getByRole('main').getByRole('button')).toHaveCount(0)
+    await expect(page.getByRole('main').getByRole('button')).toHaveAccessibleName('Exportar a Excel')
     expect((await row.boundingBox())?.height).toBeGreaterThanOrEqual(44)
     // The details wrap instead of being cut: every line of text fits its box.
     const clipped = await row.evaluate((link) =>

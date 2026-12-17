@@ -78,8 +78,11 @@ describe('validateIncome', () => {
 })
 
 describe('defaultAccountId', () => {
-  it('starts on the first Account offered, or on none', () => {
+  it('prefers spending accounts and falls back to the first offered account', () => {
     expect(defaultAccountId([account({ id: 4 }), account({ id: 5 })])).toBe(4)
+    const savings = account({ id: 2, type: 'savings' })
+    expect(defaultAccountId([savings, account({id:3})])).toBe(3)
+    expect(defaultAccountId([savings])).toBe(2)
     expect(defaultAccountId([])).toBeNull()
   })
 })

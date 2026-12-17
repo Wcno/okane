@@ -1,5 +1,5 @@
 import { deferredScreen } from './components/screen/deferredScreen'
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { GuestOnly, RequireSession, SessionGate } from './auth/routes'
 import { AppShell } from './components/AppShell'
 import { AccountCreate } from './pages/AccountCreate'
@@ -51,6 +51,14 @@ const AssetPrice = deferredScreen(async () => (await investments()).AssetPrice)
 const Crypto = deferredScreen(async () => (await investments()).Crypto)
 const InvestmentsDashboard = deferredScreen(async () => (await investments()).InvestmentsDashboard)
 const InvestmentsPerformance = deferredScreen(async () => (await investments()).InvestmentsPerformance)
+function InvestmentEntry() {
+  const { search } = useLocation()
+  const params = new URLSearchParams(search)
+  return params.has('tab') || params.has('range')
+    ? <Navigate to={'/investments/securities' + search} replace />
+    : <InvestmentsDashboard />
+}
+
 const Securities = deferredScreen(async () => (await investments()).Securities)
 const Projection = deferredScreen(async () => (await investments()).Projection)
 const Trade = deferredScreen(async () => (await investments()).Trade)
@@ -89,11 +97,12 @@ export default function App() {
             <Route path="/expenses/create" element={<ExpenseCreate />} />
             <Route path="/expenses/:id/edit" element={<ExpenseEdit />} />
             <Route path="/expenses/:id/delete" element={<ExpenseDelete />} />
-            <Route path="/investments/dashboard" element={<Securities />} />
+            <Route path="/investments/dashboard" element={<InvestmentEntry />} />
+            <Route path="/investments/securities" element={<Securities />} />
             <Route path="/investments/summary" element={<InvestmentsDashboard />} />
             <Route path="/investments/performance" element={<InvestmentsPerformance />} />
             <Route path="/investments/assets/:id/price" element={<AssetPrice />} />
-            <Route path="/investments/positions" element={<Navigate to="/investments/dashboard?tab=activos" replace />} />
+            <Route path="/investments/positions" element={<Navigate to="/investments/securities?tab=activos" replace />} />
             <Route path="/investments/crypto" element={<Crypto />} />
             <Route path="/investments/transactions/buy" element={<Trade kind="buy" />} />
             <Route path="/investments/transactions/sell" element={<Trade kind="sell" />} />
