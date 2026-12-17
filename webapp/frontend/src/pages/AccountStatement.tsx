@@ -10,6 +10,8 @@ import {
 } from '../accounts/statementPresentation'
 import { accountsBack } from '../accounts/presentation'
 import { useAccounts } from '../accounts/useAccounts'
+import { exportStatement, statementFilename } from '../accounts/statementExport'
+import { ExcelButton } from '../components/ExcelButton'
 import { OneAccountScreen } from '../components/accounts/OneAccountScreen'
 import { CategoryChip } from '../components/expenses/CategoryChip'
 import { IncomeChip } from '../components/incomes/IncomeChip'
@@ -117,13 +119,19 @@ function Statement({ account }: { account: Account }) {
       {state.status !== 'ready' ? (
         <Pending state={state} retry={retry} loading="Cargando el estado de cuenta…" />
       ) : (
-        <DayFeed
-          feed={state.value}
-          showMore={showMore}
-          rowId={rowId}
-          row={(line) => <Row key={line.id} line={line} accounts={byId} />}
-          countText={(shown, total) => `Mostrando ${shown} de ${total} líneas.`}
-        />
+        <>
+          <div className="mb-3 max-w-[44rem]">
+            {/* Every line of the Statement, not only the pages shown. */}
+            <ExcelButton filename={statementFilename(account)} sheets={() => exportStatement(account, byId)} />
+          </div>
+          <DayFeed
+            feed={state.value}
+            showMore={showMore}
+            rowId={rowId}
+            row={(line) => <Row key={line.id} line={line} accounts={byId} />}
+            countText={(shown, total) => `Mostrando ${shown} de ${total} líneas.`}
+          />
+        </>
       )}
     </>
   )

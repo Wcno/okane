@@ -22,5 +22,6 @@ export function validateIncome(draft: IncomeDraft, context: { accounts: Account[
   }
 }
 
-/** The Account a new Income starts on: the first one offered, which is where the User most likely is paid. */
-export const defaultAccountId = (offered: Account[]): number | null => offered[0]?.id ?? null
+/** Prefer a spending account over savings, matching quick expenses. */
+export const defaultAccountId = (offered: Account[]): number | null =>
+  (offered.find((account) => account.type === 'spending') ?? offered[0])?.id ?? null

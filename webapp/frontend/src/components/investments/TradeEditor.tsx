@@ -48,7 +48,13 @@ export function TradeEditor({
   /** Content below the buttons, such as the way to the delete screen. */
   children?: ReactNode
 }) {
-  const { form, draft, change, errors, isSubmitting, submit } = useTradeForm({ kind, initial, accounts, save, onSaved })
+  const { form, draft, change, errors, isSubmitting, submit } = useTradeForm({
+    kind,
+    initial,
+    accounts,
+    save,
+    onSaved,
+  })
   const id = (name: string) => `${kind}-${name}`
   const account = accounts.find((candidate) => candidate.id === draft.accountId)
   const isDividend = kind === 'dividend'
@@ -76,6 +82,7 @@ export function TradeEditor({
             </label>
             <select
               id={id('account')}
+              name="account_id"
               value={draft.accountId ?? ''}
               onChange={(event) => change({ accountId: Number(event.target.value) })}
               aria-invalid={Boolean(errors.accountId)}
@@ -92,12 +99,19 @@ export function TradeEditor({
             <FieldError id={id('account-error')} errors={errors.accountId} />
           </div>
 
-          <AssetPicker id={id('asset')} asset={draft.asset} onChange={(asset) => change({ asset })} errors={errors.assetId} />
+          <AssetPicker
+            id={id('asset')}
+            asset={draft.asset}
+            onChange={(asset) => change({ asset })}
+            errors={errors.assetId}
+          />
 
           {isDividend ? (
             <TextField
               id={id('amount')}
+              name="amount"
               label="Importe del dividendo"
+              hint="Escribe el importe neto acreditado por el bróker después de retenciones."
               inputMode="decimal"
               autoComplete="off"
               placeholder="12.40"
@@ -110,6 +124,7 @@ export function TradeEditor({
               <div className="grid grid-cols-1 items-start gap-5 min-[420px]:grid-cols-2 min-[420px]:gap-3">
                 <TextField
                   id={id('units')}
+                  name="units"
                   label="Unidades"
                   inputMode="decimal"
                   autoComplete="off"
@@ -120,6 +135,7 @@ export function TradeEditor({
                 />
                 <TextField
                   id={id('price')}
+                  name="unit_price"
                   label="Precio por unidad"
                   inputMode="decimal"
                   autoComplete="off"
@@ -131,6 +147,7 @@ export function TradeEditor({
               </div>
               <TextField
                 id={id('commission')}
+                name="commission"
                 label="Comisión (opcional)"
                 inputMode="decimal"
                 autoComplete="off"
@@ -153,14 +170,15 @@ export function TradeEditor({
             {warnAboutCash && account && (
               <p className="mt-2 flex scroll-mb-40 items-start gap-2.5 rounded-2xl bg-surface-2 p-3.5 text-[0.95rem]">
                 <TriangleAlert size={18} className="mt-0.5 shrink-0 text-critical" aria-hidden="true" />
-                Esta compra supera el efectivo de {account.name} ({formatMoney(account.balance)}). Se registra igual y el
-                Saldo quedará en negativo.
+                Esta compra supera el efectivo de {account.name} ({formatMoney(account.balance)}). Se registra
+                igual y el Saldo quedará en negativo.
               </p>
             )}
           </div>
 
           <TextField
             id={id('date')}
+            name="date"
             label="Fecha"
             type="date"
             value={draft.date}

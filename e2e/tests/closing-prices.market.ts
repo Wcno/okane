@@ -72,6 +72,9 @@ test('real USD closes reconcile with both broker cash and net worth', async ({ p
     const portfolio = await (await api.get('/api/investments/dashboard')).json()
     const panel = await (await api.get('/api/dashboard')).json()
     const history = await (await api.get('/api/net-worth/history')).json()
+    const series = await (await api.get('/api/investments/performance/series?kind=all&range=1W')).json()
+    expect(series.points).toHaveLength(7)
+    expect(series.points.at(-1).value).toBe(portfolio.value)
     expect(cents(portfolio.positions_value)).toBe(positions)
     expect(cents(portfolio.value)).toBe(positions + 60_000n)
     expect(panel).toMatchObject({

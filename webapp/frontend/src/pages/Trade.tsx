@@ -15,15 +15,18 @@ import { useLoaded } from '../lib/useLoaded'
 const headings: Record<TradeKind, { title: string; intro: string }> = {
   buy: {
     title: 'Registrar compra',
-    intro: 'Anota lo que compraste. El importe sale del efectivo de la Cuenta de inversión, aunque la deje en negativo.',
+    intro:
+      'Anota lo que compraste. El importe sale del efectivo de la Cuenta de inversión, aunque la deje en negativo.',
   },
   sell: {
     title: 'Registrar venta',
-    intro: 'Anota lo que vendiste. El importe vuelve al efectivo de la Cuenta y no puede superar las unidades que tienes.',
+    intro:
+      'Anota lo que vendiste. El importe vuelve al efectivo de la Cuenta y no puede superar las unidades que tienes.',
   },
   dividend: {
     title: 'Registrar dividendo',
-    intro: 'Anota el efectivo que te pagó un Activo que tienes. Entra en la Cuenta de inversión y cuenta como Rendimiento, no como Aporte.',
+    intro:
+      'Anota el efectivo que te pagó un Activo que tienes. Entra en la Cuenta de inversión y cuenta como Rendimiento, no como Aporte.',
   },
 }
 
@@ -37,8 +40,13 @@ export function Trade({ kind }: { kind: TradeKind }) {
   const navigate = useNavigateWithNotice()
   const location = useLocation()
   const preset = useNavigationType() === 'POP' ? null : presetFrom(location.state)
-  const back = new URLSearchParams(location.search).get('kind') === 'crypto' || preset?.asset.assetType === 'Digital Currency'
-    ? { to:'/investments/crypto?tab=activos', label:'Criptomonedas' } : positionsBack
+  const source = new URLSearchParams(location.search).get('kind')
+  const events = kind === 'dividend' && source === 'securities'
+  const back = events
+    ? { to: '/investments/securities?tab=eventos', label: 'Eventos' }
+    : source === 'crypto' || preset?.asset.assetType === 'Digital Currency'
+      ? { to: '/investments/crypto?tab=activos', label: 'Criptomonedas' }
+      : positionsBack
   const { state, retry } = useLoaded(async () => tradingAccounts(await listAccounts()))
 
   return (
@@ -57,16 +65,34 @@ export function Trade({ kind }: { kind: TradeKind }) {
         <TradeEditor
           cancelTo={back.to}
           kind={kind}
-          initial={{ accountId: presetAccount(state.value, preset), asset: preset?.asset ?? null, units: '', unitPrice: '', commission: '', amount: '', date: todayInPanama() }}
+          initial={{
+            accountId: presetAccount(state.value, preset),
+            asset: preset?.asset ?? null,
+            units: '',
+            unitPrice: '',
+            commission: '',
+            amount: '',
+            date: todayInPanama(),
+          }}
           accounts={state.value}
           save={(trade) => recordTrade(kind, trade, csrfToken)}
           onSaved={(trade, asset) => {
             const account = state.value.find((candidate) => candidate.id === trade.accountId)
             const notice: ScreenNotice = {
-              notice: tradeNotice('created', trade, asset, { name: account?.name ?? 'la Cuenta', balance: trade.accountBalance }),
+              notice: tradeNotice('created', trade, asset, {
+                name: account?.name ?? 'la Cuenta',
+                balance: trade.accountBalance,
+              }),
               refreshAssetId: kind === 'buy' ? asset.id : undefined,
             }
-            navigate(asset.assetType === 'Digital Currency' ? '/investments/crypto?tab=activos' : positionsBack.to, { state: notice })
+            navigate(
+              asset.assetType === 'Digital Currency'
+                ? '/investments/crypto?tab=activos'
+                : events
+                  ? back.to
+                  : positionsBack.to,
+              { state: notice },
+            )
           }}
         />
       )}

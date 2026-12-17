@@ -1,11 +1,13 @@
 import { PiggyBank } from 'lucide-react'
 import { useSearchParams } from 'react-router-dom'
 import { hasBudget, type Budget, type BudgetLine } from '../budgets/api'
+import { budgetSheets } from '../budgets/export'
 import { unbudgetedWithSpending } from '../budgets/presentation'
 import { useBudgetMonth } from '../budgets/useBudgetMonth'
 import { BudgetRow } from '../components/budgets/BudgetRow'
 import { MonthSwitcher } from '../components/budgets/MonthSwitcher'
 import { CategoryChip } from '../components/expenses/CategoryChip'
+import { ExcelButton } from '../components/ExcelButton'
 import { Money } from '../components/Money'
 import { RecordRow } from '../components/screen/RecordRow'
 import { EmptyState, NoticeBanner, Pending, ScreenHeader, cardClassName } from '../components/screen/Screen'
@@ -112,6 +114,7 @@ export function Budgets() {
   const budgets = state.status === 'ready' ? state.value.lines.filter(hasBudget) : []
   const unbudgeted = state.status === 'ready' ? unbudgetedWithSpending(state.value.lines) : []
   const isPopulated = budgets.length > 0 || unbudgeted.length > 0
+  const lines = state.status === 'ready' ? state.value.lines : []
 
   return (
     <>
@@ -127,7 +130,14 @@ export function Budgets() {
       {state.status !== 'ready' ? (
         <Pending state={state} retry={retry} loading="Cargando tus Presupuestos…" />
       ) : (
-        <Loaded budgets={budgets} unbudgeted={unbudgeted} month={month} />
+        <>
+          {isPopulated && (
+            <div className="mb-4 max-w-[44rem]">
+              <ExcelButton filename={`presupuestos-${month}`} sheets={() => budgetSheets(month, lines)} />
+            </div>
+          )}
+          <Loaded budgets={budgets} unbudgeted={unbudgeted} month={month} />
+        </>
       )}
     </>
   )

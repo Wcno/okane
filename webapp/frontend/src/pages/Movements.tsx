@@ -4,6 +4,7 @@ import type { Account } from '../accounts/api'
 import { offeredAccounts } from '../accounts/presentation'
 import { useAccounts } from '../accounts/useAccounts'
 import { smallSecondaryButtonClassName } from '../components/buttons'
+import { ExcelButton } from '../components/ExcelButton'
 import { CategoryChip } from '../components/expenses/CategoryChip'
 import { IncomeChipOf } from '../components/incomeSources/IncomeSourceChip'
 import { TradeChip } from '../components/investments/TradeChip'
@@ -16,6 +17,7 @@ import { TransferChip } from '../components/transfers/TransferChip'
 import { todayInPanama } from '../lib/dates'
 import { useScreenNotice } from '../lib/notice'
 import { useRecordFeed } from '../lib/useRecordFeed'
+import { exportMovements } from '../movements/export'
 import { MOVEMENT_TYPES, listMovements, movementKey, onlyIncomes, type Movement, type MovementFilter } from '../movements/api'
 import { describeMovement, movementTypeFilterNames } from '../movements/presentation'
 import { useMovementsRevision } from '../movements/revision'
@@ -58,6 +60,15 @@ function Row({ movement, accounts }: { movement: Movement; accounts: Map<number,
 const isReversed = (filter: MovementFilter) => filter.from !== '' && filter.to !== '' && filter.from > filter.to
 
 const EMPTY_PAGE = { records: [], total: 0, nextPage: null }
+
+/** "transacciones-de-inversion": the title of the view as a file name. */
+const exportFilename = (title: string) =>
+  title
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
 
 /** The records split under one heading per type, in the order the filter lists the types. */
 function groupByType(movements: Movement[]): FeedGroup<Movement>[] {
@@ -182,14 +193,20 @@ function MovementsView({ view, preferences }: { view: MovementViewName; preferen
             action={{ to: first.to, label: first.label }}
           />
         ) : (
-          <DayFeed
-            feed={state.value}
-            showMore={showMore}
-            rowId={rowId}
-            row={(movement) => <Row key={movementKey(movement)} movement={movement} accounts={byId} />}
-            countText={(shown, total) => `Mostrando ${shown} de ${total} ${preset.noun}.`}
-            groupBy={preferences?.grouping === 'type' ? groupByType : undefined}
-          />
+          <div className="min-w-0">
+            <div className="mb-3">
+              {/* Every page the filter matches, not only the ones shown. */}
+              <ExcelButton filename={exportFilename(preset.title)} sheets={() => exportMovements(filter, byId)} />
+            </div>
+            <DayFeed
+              feed={state.value}
+              showMore={showMore}
+              rowId={rowId}
+              row={(movement) => <Row key={movementKey(movement)} movement={movement} accounts={byId} />}
+              countText={(shown, total) => `Mostrando ${shown} de ${total} ${preset.noun}.`}
+              groupBy={preferences?.grouping === 'type' ? groupByType : undefined}
+            />
+          </div>
         )}
       </div>
     </>

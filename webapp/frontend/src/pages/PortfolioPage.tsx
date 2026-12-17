@@ -7,7 +7,7 @@ import { BigFigure } from '../components/dashboard/BigFigure'
 import { Figure, ReturnLine } from '../components/investments/Figures'
 import { EmptyState, Pending, ScreenHeader, NoticeBanner, cardClassName } from '../components/screen/Screen'
 import { smallSecondaryButtonClassName } from '../components/buttons'
-import { listPositions, type Position, type TradeKind } from '../investments/api'
+import { listPositions, type Position } from '../investments/api'
 import {
   describeAsset,
   performancePath,
@@ -23,24 +23,11 @@ import { formatDay } from '../lib/dates'
 import { toCents, sumAmounts } from '../lib/decimal'
 import { useScreenNotice } from '../lib/notice'
 import { useLoaded } from '../lib/useLoaded'
-import { readJson } from '../lib/http'
+import { choice, names, ranges, loadSeries, type Kind, type Mark } from '../investments/history'
+import { PortfolioHistory } from '../components/investments/PortfolioHistory'
+import { ExcelButton } from '../components/ExcelButton'
+import { portfolioSheets, transactionSheet } from '../investments/reports'
 
-type Kind = 'crypto' | 'securities'
-type Mark = {
-  id: number
-  asset_id: number
-  date: string
-  type: TradeKind
-  symbol: string
-  units: string | null
-  unit_price: string | null
-  gain?: string
-  cash_amount: string
-  commission: string
-}
-type Series = { purchases: Mark[]; points: { date: string; value: string }[]; marks: Mark[]; estimated: boolean }
-const names = { buy: 'Compra', sell: 'Venta', dividend: 'Dividendo' }
-const ranges = { '1M': '1M', '6M': '6M', YTD: 'YTD', '1Y': '1A', '5Y': '5A', MAX: 'MÁX' }
 const tabs = {
   activos: 'Activos',
   estadisticas: 'Estadísticas',
@@ -49,9 +36,6 @@ const tabs = {
 }
 const link =
   'inline-flex items-center min-h-11 text-sm font-semibold text-primary underline-offset-4 hover:underline'
-const choice =
-  'shrink-0 rounded-full px-3 min-h-11 text-sm font-semibold hover:bg-surface-2 aria-pressed:bg-primary aria-pressed:text-on-primary'
-
 function Change({ amount, percent }: { amount?: string | null; percent?: string | null }) {
   if (amount == null) return <span aria-label="Cambio no disponible">—</span>
   return (
@@ -59,92 +43,6 @@ function Change({ amount, percent }: { amount?: string | null; percent?: string 
       {Number(amount) > 0 ? '↗ ' : Number(amount) < 0 ? '↘ ' : ''}
       {formatMoney(amount, { sign: true })} {percent != null && '(' + formatPercent(percent) + ')'}
     </span>
-  )
-}
-
-function PortfolioChart({ points, marks }: Series) {
-  const [cursor, setCursor] = useState<number | null>(null)
-  if (!points.length) return null
-  const selected = cursor == null ? points.length - 1 : Math.min(points.length - 1, cursor)
-  const values = points.map((p) => Number(p.value))
-  const min = values.reduce((a, b) => Math.min(a, b))
-  const max = values.reduce((a, b) => Math.max(a, b))
-  const x = (i: number) => (points.length === 1 ? 500 : (i * 1000) / (points.length - 1))
-  const y = (i: number) => (max === min ? 104 : 192 - (176 * (values[i] - min)) / (max - min))
-  const path = points.map((_, i) => (i ? 'L' : 'M') + x(i) + ' ' + y(i)).join(' ')
-  const dates = new Map(points.map((p, i) => [p.date, i]))
-  const describe = (mark: Mark) =>
-    [names[mark.type], mark.symbol, mark.units && formatUnits(mark.units), formatMoney(mark.cash_amount)]
-      .filter(Boolean)
-      .join(' · ')
-  const previous = Math.max(0, points.length - 2)
-  return (
-    <div className="mt-4">
-      <div aria-live="polite" className="min-h-12 text-sm text-ink-2">
-        {formatDay(points[selected].date)} · <strong>{formatMoney(points[selected].value)}</strong>
-        {marks
-          .filter((m) => m.date === points[selected].date)
-          .map((m) => (
-            <span className="ml-2 inline-block" key={m.id}>
-              {describe(m)}
-            </span>
-          ))}
-      </div>
-      <svg
-        viewBox="0 0 1000 208"
-        preserveAspectRatio="none"
-        role="img"
-        aria-label="Evolución diaria del valor de las posiciones en USD"
-        className={'h-48 w-full touch-pan-y ' + (values.at(-1)! < values[0] ? 'text-critical' : 'text-good')}
-        onPointerMove={(e) => {
-          const box = e.currentTarget.getBoundingClientRect()
-          setCursor(
-            Math.max(
-              0,
-              Math.min(points.length - 1, Math.round(((e.clientX - box.left) * (points.length - 1)) / box.width)),
-            ),
-          )
-        }}
-        onPointerLeave={() => setCursor(null)}
-      >
-        <defs>
-          <linearGradient id="portfolio-area" x2="0" y2="1">
-            <stop stopColor="currentColor" stopOpacity=".22" />
-            <stop offset="1" stopColor="currentColor" stopOpacity=".015" />
-          </linearGradient>
-        </defs>
-        {[16, 104, 192].map((n) => (
-          <path key={n} d={'M0 ' + n + 'H1000'} stroke="currentColor" opacity=".16" />
-        ))}
-        <path d={path + ' L1000 208 H0 Z'} fill="url(#portfolio-area)" />
-        <path d={'M0 ' + y(previous) + 'H1000'} stroke="currentColor" strokeDasharray="6 6" opacity=".6" />
-        <path d={path} fill="none" stroke="currentColor" vectorEffect="non-scaling-stroke" strokeWidth="2.5" />
-        {marks.map((m) => {
-          const i = dates.get(m.date)
-          return i === undefined ? null : (
-            <circle key={m.id} cx={x(i)} cy={y(i)} r="6" fill="currentColor">
-              <title>{describe(m)}</title>
-            </circle>
-          )
-        })}
-        <path d={'M' + x(selected) + ' 0V208'} stroke="currentColor" opacity=".5" />
-        <circle cx={x(selected)} cy={y(selected)} r="7" fill="currentColor" />
-      </svg>
-      <input
-        type="range"
-        min={0}
-        max={points.length - 1}
-        value={selected}
-        onChange={(e) => setCursor(Number(e.target.value))}
-        className="sr-only focus:not-sr-only focus:w-full"
-        aria-label="Explorar fechas del gráfico"
-        aria-valuetext={formatDay(points[selected].date) + ' ' + formatMoney(points[selected].value)}
-      />
-      <div className="mt-2 flex justify-between text-xs text-ink-3">
-        <span>{formatDay(points[0].date)}</span>
-        {points.length > 1 && <span>{formatDay(points.at(-1)!.date)}</span>}
-      </div>
-    </div>
   )
 }
 
@@ -184,6 +82,7 @@ function TransactionsTab({ marks, lots = false }: { marks: Mark[]; lots?: boolea
               </option>
             ))}
           </select>
+          {!!visible.length && <ExcelButton filename="transacciones" sheets={() => [transactionSheet(visible)]} />}
         </div>
       )}
       {!visible.length && <p>No hay operaciones en esta selección.</p>}
@@ -308,8 +207,8 @@ function PositionsSummary({ positions }: { positions: Position[] }) {
       </p>
       {positions.length > 0 && positions.every(({ asset }) => asset.provider === 'sample') && (
         <p className="mt-1 text-[0.87rem] text-ink-3">
-          El catálogo de ejemplo permite fijar precios en USD. Los precios estimados corresponden a tu última
-          operación.
+          Estos activos de ejemplo no reciben cierres automáticos. Si el precio es estimado, usamos tu última
+          operación. Puedes actualizarlo en «Corregir precio».
         </p>
       )}
     </Card>
@@ -341,7 +240,8 @@ function Row({
         onClick={() => setExpanded(!expanded)}
       >
         <b>
-          <span className="sr-only">Detalles de </span>{asset.symbol} <span aria-hidden="true">{expanded ? '▴' : '▾'}</span>
+          <span className="sr-only">Detalles de </span>
+          {asset.symbol} <span aria-hidden="true">{expanded ? '▴' : '▾'}</span>
         </b>
         <span className="text-right">
           <strong>{formatMoney(position.value)}</strong>
@@ -371,6 +271,16 @@ function Row({
                 <TrendingDown size={17} aria-hidden="true" />
                 Vender
               </Link>
+              {asset.assetType !== 'Digital Currency' && (
+                <Link
+                  to="/investments/transactions/dividend?kind=securities"
+                  state={sellPresetOf(position)}
+                  aria-label={`Registrar dividendo de ${asset.symbol}`}
+                  className={smallSecondaryButtonClassName}
+                >
+                  Registrar dividendo
+                </Link>
+              )}
               <Link
                 to={`/investments/assets/${asset.id}/price`}
                 className="inline-flex min-h-[44px] items-center text-[0.87rem] font-semibold text-primary underline underline-offset-2 hover:text-ink"
@@ -421,6 +331,7 @@ function PortfolioPage({ kind }: { kind: Kind }) {
     next.set(key, value)
     setParams(next)
   }
+  const availableTabs = Object.entries(tabs).filter(([k]) => !crypto || k !== 'eventos')
   const buy = '/investments/transactions/buy?kind=' + kind
   const { state, retry } = useLoaded(
     async () => {
@@ -429,13 +340,9 @@ function PortfolioPage({ kind }: { kind: Kind }) {
         hour: '2-digit',
         minute: '2-digit',
       }).format(new Date())
-      const history = (span: string) =>
-        readJson<Series>('/api/investments/performance/series?kind=' + kind + '&range=' + span, {
-          failed: 'No se pudo cargar la evolución.',
-        })
       const [positions, series, all] = await Promise.all([
         listPositions(kind),
-        history(range),
+        loadSeries(kind, range),
         crypto ? listPositions() : [],
       ])
       return { positions, series, all, loadedAt }
@@ -453,14 +360,14 @@ function PortfolioPage({ kind }: { kind: Kind }) {
   return (
     <>
       <ScreenHeader
-        title={crypto ? 'Criptomonedas' : 'Inversiones'}
+        title={crypto ? 'Criptomonedas' : 'Bolsa de valores'}
         intro={crypto ? 'Monedas digitales en USD' : 'Acciones y fondos en USD'}
         action={{ to: buy, label: 'Registrar compra' }}
       />
       <NoticeBanner notice={confirmation?.notice ?? null} />
       <nav className="mb-4 flex flex-wrap gap-x-5" aria-label="Herramientas de inversión">
-        <Link className={link} to="/investments/summary">
-          Resumen global
+        <Link className={link} to="/investments/dashboard">
+          Inversiones
         </Link>
         <Link className={link} to={performancePath}>
           Rendimiento
@@ -468,9 +375,15 @@ function PortfolioPage({ kind }: { kind: Kind }) {
         <Link className={link} to="/investments/transactions">
           Ver transacciones
         </Link>
-        <Link className={link} to={crypto ? '/investments/dashboard' : '/investments/crypto'}>
-          {crypto ? 'Inversiones' : 'Criptomonedas'}
+        <Link className={link} to={crypto ? '/investments/securities' : '/investments/crypto'}>
+          {crypto ? 'Bolsa de valores' : 'Criptomonedas'}
         </Link>
+        {state.status === 'ready' && tab !== 'transacciones' && tab !== 'eventos' && (
+          <ExcelButton
+            filename={(crypto ? 'cripto' : 'bolsa') + '-' + range}
+            sheets={() => portfolioSheets(positions, state.value.series)}
+          />
+        )}
       </nav>
       {state.status !== 'ready' ? (
         <Pending state={state} retry={retry} loading="Cargando tus Posiciones…" />
@@ -499,72 +412,115 @@ function PortfolioPage({ kind }: { kind: Kind }) {
                 )}
               </div>
               <div className="min-w-0">
-                <div className="flex flex-wrap gap-1">
-                  {Object.entries(ranges).map(([k, v]) => (
-                    <button
-                      key={k}
-                      className={choice}
-                      aria-pressed={range === k}
-                      onClick={() => choose('range', k)}
-                    >
-                      {v}
-                    </button>
-                  ))}
-                </div>
-                <PortfolioChart key={range} {...state.value.series} />
-                {state.value.series.estimated && (
-                  <p className="mt-2 text-xs text-ink-3">
-                    Serie estimada en las fechas sin cotización, según la última operación.
-                  </p>
-                )}
+                <PortfolioHistory
+                  range={range}
+                  series={state.value.series}
+                  onSelect={(value) => choose('range', value)}
+                />
               </div>
             </div>
           </section>
-          <div className="my-4 flex flex-wrap gap-1">
-            {Object.entries(tabs)
-              .filter(([k]) => !crypto || k !== 'eventos')
-              .map(([k, v]) => (
-                <button key={k} className={choice} aria-pressed={tab === k} onClick={() => choose('tab', k)}>
-                  {v}
-                </button>
-              ))}
+          <div role="tablist" aria-label="Vistas de la cartera" className="my-4 flex flex-wrap gap-1">
+            {availableTabs.map(([k, v], index) => (
+              <button
+                key={k}
+                role="tab"
+                id={'tab-' + k}
+                aria-selected={tab === k}
+                aria-controls={'panel-' + k}
+                tabIndex={tab === k ? 0 : -1}
+                className={choice}
+                onClick={() => choose('tab', k)}
+                onKeyDown={(event) => {
+                  const count = availableTabs.length
+                  const next = new Map([
+                    ['ArrowRight', (index + 1) % count],
+                    ['ArrowLeft', (index + count - 1) % count],
+                    ['Home', 0],
+                    ['End', count - 1],
+                  ]).get(event.key)
+                  if (next === undefined) return
+                  event.preventDefault()
+                  const key = availableTabs[next][0]
+                  document.getElementById('tab-' + key)?.focus()
+                  choose('tab', key)
+                }}
+              >
+                {v}
+              </button>
+            ))}
           </div>
-          <section className={cardClassName} aria-label="Posiciones">
-            {tab === 'activos' &&
-              (positions.length ? (
-                <ul className="divide-y divide-line">
-                  {positions.map((position) => (
-                    <Row
-                      key={position.asset.id}
-                      position={position}
-                      justBought={confirmation?.refreshAssetId === position.asset.id}
-                      onChange={() => setRevision((n) => n + 1)}
-                      marks={state.value.series.purchases}
+          {availableTabs
+            .filter(([k]) => k !== tab)
+            .map(([k]) => (
+              <div key={k} role="tabpanel" id={'panel-' + k} aria-labelledby={'tab-' + k} hidden />
+            ))}
+          <div
+            role="tabpanel"
+            tabIndex={0}
+            id={'panel-' + tab}
+            aria-labelledby={'tab-' + tab}
+            className={cardClassName}
+          >
+            <section aria-label={tab === 'activos' ? 'Posiciones' : undefined}>
+              {tab === 'activos' &&
+                (positions.length ? (
+                  <ul className="divide-y divide-line">
+                    {positions.map((position) => (
+                      <Row
+                        key={position.asset.id}
+                        position={position}
+                        justBought={confirmation?.refreshAssetId === position.asset.id}
+                        onChange={() => setRevision((n) => n + 1)}
+                        marks={state.value.series.purchases}
+                      />
+                    ))}
+                  </ul>
+                ) : (
+                  <EmptyState
+                    icon={ChartLine}
+                    title="Aún no tienes Posiciones"
+                    text="Registra una compra en tu Cuenta de inversión para ver aquí su valor."
+                    action={{ to: buy, label: 'Registrar tu primera compra' }}
+                  />
+                ))}
+              {tab === 'activos' && positions.length > 0 && (
+                <Link className={link} to={buy}>
+                  Registrar otra compra
+                </Link>
+              )}
+              {tab === 'estadisticas' && <Statistics positions={positions} />}
+              {tab === 'transacciones' && (
+                <>
+                  <p className="mb-4 text-sm text-ink-2">
+                    Todo el historial de la cartera, independiente del rango del gráfico.
+                  </p>
+                  <TransactionsTab marks={state.value.series.history} />
+                </>
+              )}
+              {tab === 'eventos' && (
+                <>
+                  <h2 className="mb-3 font-semibold">Dividendos registrados</h2>
+                  <p className="mb-2 text-sm text-ink-2">
+                    Historial completo de cobros. Los dividendos no se importan automáticamente. Usa el importe
+                    neto de tu extracto.
+                  </p>
+                  <Link className={link} to="/investments/transactions/dividend?kind=securities">
+                    Registrar dividendo
+                  </Link>
+                  {state.value.series.history.some((m) => m.type === 'dividend') && (
+                    <ExcelButton
+                      filename="dividendos"
+                      sheets={() => [
+                        transactionSheet(state.value.series.history.filter((m) => m.type === 'dividend')),
+                      ]}
                     />
-                  ))}
-                </ul>
-              ) : (
-                <EmptyState
-                  icon={ChartLine}
-                  title="Aún no tienes Posiciones"
-                  text="Registra una compra en tu Cuenta de inversión para ver aquí su valor."
-                  action={{ to: buy, label: 'Registrar tu primera compra' }}
-                />
-              ))}
-            {tab === 'activos' && positions.length > 0 && (
-              <Link className={link} to={buy}>
-                Registrar otra compra
-              </Link>
-            )}
-            {tab === 'estadisticas' && <Statistics positions={positions} />}
-            {tab === 'transacciones' && <TransactionsTab key={range} marks={state.value.series.marks} />}
-            {tab === 'eventos' && (
-              <>
-                <h2 className="mb-3 font-semibold">Dividendos registrados en el periodo</h2>
-                <TransactionsTab lots marks={state.value.series.marks.filter((m) => m.type === 'dividend')} />
-              </>
-            )}
-          </section>
+                  )}
+                  <TransactionsTab lots marks={state.value.series.history.filter((m) => m.type === 'dividend')} />
+                </>
+              )}
+            </section>
+          </div>
         </>
       )}
     </>

@@ -96,7 +96,7 @@ export function InvestmentsPerformance() {
         </div>
 
         <div className="min-w-0 lg:col-span-5">
-          <Card id="return-by-position" title="Por Posición" link={{ to: '/investments/dashboard?tab=activos', text: 'Posiciones' }}>
+          <Card id="return-by-position" title="Por Posición" link={{ to: '/investments/dashboard', text: 'Posiciones' }}>
             {performance.positions.length === 0 ? (
               <p className="mt-3 text-ink-2">Aún no tienes Posiciones abiertas.</p>
             ) : (

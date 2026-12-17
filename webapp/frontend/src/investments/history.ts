@@ -1,0 +1,43 @@
+import { readJson } from '../lib/http'
+import type { TradeKind } from './api'
+
+export type Kind = 'crypto' | 'securities'
+export type Mark = {
+  id: number
+  asset_id: number
+  date: string
+  type: TradeKind
+  symbol: string
+  units: string | null
+  unit_price: string | null
+  gain?: string
+  cash_amount: string
+  commission: string
+}
+export type Series = {
+  history: Mark[]
+  purchases: Mark[]
+  points: { date: string; value: string; cash: string; positions_value: string; net_contribution: string }[]
+  marks: Mark[]
+  estimated: boolean
+}
+export const names = { buy: 'Compra', sell: 'Venta', dividend: 'Dividendo' }
+export const ranges = {
+  '1D': '1D',
+  '1W': '1W',
+  '1M': '1M',
+  '6M': '6M',
+  YTD: 'YTD',
+  '1Y': '1A',
+  '5Y': '5A',
+  MAX: 'MÁX',
+}
+
+export const choice =
+  'shrink-0 rounded-full px-3 min-h-11 text-sm font-semibold hover:bg-surface-2 aria-selected:bg-primary aria-selected:text-on-primary aria-pressed:bg-primary aria-pressed:text-on-primary'
+
+export function loadSeries(kind: Kind | 'all', range: string) {
+  return readJson<Series>('/api/investments/performance/series?kind=' + kind + '&range=' + range, {
+    failed: 'No se pudo cargar la evolución.',
+  })
+}
