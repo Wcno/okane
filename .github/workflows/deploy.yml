@@ -23,6 +23,7 @@ jobs:
   images:
     name: images
     if: >-
+      github.ref == 'refs/heads/main' &&
       vars.DEPLOY_ENABLED == 'true' &&
       (github.event_name == 'workflow_dispatch' ||
        (github.event.workflow_run.conclusion == 'success' &&
@@ -102,6 +103,8 @@ jobs:
 
       - name: Pull the images and restart the stack on the VM
         env:
+          TWELVE_DATA_API_KEY: ${{ secrets.TWELVE_DATA_API_KEY }}
+          LINK_SAMPLE_HOLDINGS: ${{ vars.LINK_SAMPLE_HOLDINGS }}
           HOST: ${{ vars.DEPLOY_HOST }}
           OKANE_TAG: ${{ needs.images.outputs.tag }}
           GHCR_USER: ${{ github.actor }}
@@ -109,6 +112,9 @@ jobs:
         run: |
           {
             printf 'export OKANE_TAG=%q GHCR_USER=%q GHCR_TOKEN=%q\n' "$OKANE_TAG" "$GHCR_USER" "$GHCR_TOKEN"
+            if [[ -n "$TWELVE_DATA_API_KEY" ]]; then
+              printf 'export TWELVE_DATA_API_KEY=%q QUOTES_PROVIDER=auto LINK_SAMPLE_HOLDINGS=%q\n' "$TWELVE_DATA_API_KEY" "$LINK_SAMPLE_HOLDINGS"
+            fi
             cat scripts/deploy-remote.sh
           } | ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes "deploy@$HOST" 'bash -s'
 

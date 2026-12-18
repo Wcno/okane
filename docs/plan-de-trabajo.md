@@ -118,3 +118,5 @@ El estado operativo y las verificaciones se registran en [HANDOFF.md](../HANDOFF
 [#103](https://github.com/Wcno/okane/issues/103) amplía el catálogo y separa acciones y fondos de criptomonedas. Incluye alta privada, históricos, filtros y proyección. La activación compartida de los cierres requiere permiso de distribución y la reasignación de datos existentes requiere respaldo y revisión previa.
 
 [#105](https://github.com/Wcno/okane/issues/105) separa Bolsa de valores del resumen global, incluye periodos cortos y permite exportar informes a Excel. Parte de #103, integrado en #104.
+
+- #107 · Cotizaciones para uso interno, escala de la cartera y correcciones de formularios. Sin dependencias pendientes.

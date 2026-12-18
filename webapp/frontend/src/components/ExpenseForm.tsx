@@ -1,5 +1,5 @@
 import { X } from 'lucide-react'
-import { useEffect, useRef } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { currentAccount, type Account } from '../accounts/api'
 import { useSignedInUser } from '../auth/context'
 import { getBudgetMonth } from '../budgets/api'
@@ -7,6 +7,7 @@ import { confirmationText, previewText, remainingAfter, remainingNow } from '../
 import { useBudgetMonth } from '../budgets/useBudgetMonth'
 import { categoryById } from '../categories/catalog'
 import { createExpense, type Expense } from '../expenses/api'
+import type { ExpenseDraft } from '../expenses/form'
 import { chooseDefaultAccount } from '../expenses/form'
 import { typedAmount } from '../lib/amount'
 import { balanceSentence } from '../accounts/presentation'
@@ -68,23 +69,49 @@ function SheetTitle({ onClose }: { onClose: () => void }) {
   )
 }
 
-function QuickForm({ accounts, lastUsed }: { accounts: Account[]; lastUsed: number | null }) {
+/**
+ * Asked by the sheet before a close the person may not have meant: a tap on the backdrop or Escape.
+ * Returns true when the form keeps the sheet open to confirm, false when nothing would be lost.
+ */
+type CloseGuard = () => boolean
+type RegisterCloseGuard = (guard: CloseGuard | null) => void
+
+/** Whether the person has typed or chosen anything that closing the sheet would throw away. */
+const hasChanges = (draft: ExpenseDraft, initial: ExpenseDraft) =>
+  draft.amount.trim() !== '' ||
+  draft.description.trim() !== '' ||
+  draft.categoryId !== initial.categoryId ||
+  draft.accountId !== initial.accountId ||
+  draft.date !== initial.date
+
+function QuickForm({
+  accounts,
+  lastUsed,
+  registerCloseGuard,
+}: {
+  accounts: Account[]
+  lastUsed: number | null
+  registerCloseGuard: RegisterCloseGuard
+}) {
   const { csrfToken } = useSignedInUser()
   const { announce, closeForm } = useData()
   const amountField = useRef<HTMLInputElement>(null)
+  const keepEditingButton = useRef<HTMLButtonElement>(null)
+  const [confirmingDiscard, setConfirmingDiscard] = useState(false)
+  const [initial] = useState<ExpenseDraft>(() => ({
+    amount: '',
+    categoryId: null,
+    accountId: chooseDefaultAccount(accounts, lastUsed),
+    date: todayInPanama(),
+    description: '',
+  }))
 
   useEffect(() => {
     amountField.current?.focus()
   }, [])
 
   const { form, draft, change, errors, isSubmitting, submit } = useExpenseForm({
-    initial: {
-      amount: '',
-      categoryId: null,
-      accountId: chooseDefaultAccount(accounts, lastUsed),
-      date: todayInPanama(),
-      description: '',
-    },
+    initial,
     accounts,
     save: (expense) => createExpense(expense, csrfToken),
     onSaved: async (expense) => {
@@ -100,6 +127,25 @@ function QuickForm({ accounts, lastUsed }: { accounts: Account[]; lastUsed: numb
   })
 
   const amount = typedAmount(draft.amount)
+  const changed = hasChanges(draft, initial)
+
+  useEffect(() => {
+    registerCloseGuard(() => {
+      if (!changed) return false
+      setConfirmingDiscard(true)
+      return true
+    })
+    return () => registerCloseGuard(null)
+  }, [registerCloseGuard, changed])
+
+  useEffect(() => {
+    if (confirmingDiscard) keepEditingButton.current?.focus()
+  }, [confirmingDiscard])
+
+  const keepEditing = () => {
+    setConfirmingDiscard(false)
+    amountField.current?.focus()
+  }
 
   return (
     <form ref={form} onSubmit={submit} noValidate className="px-5 pt-5 sm:px-7 sm:pt-6">
@@ -117,31 +163,50 @@ function QuickForm({ accounts, lastUsed }: { accounts: Account[]; lastUsed: numb
         />
       </div>
       {/* Stays at the foot of the sheet while the fields scroll, so the action is never below the fold. */}
-      <div className="sticky bottom-0 -mx-5 mt-5 flex gap-3 border-t border-line bg-surface px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 sm:-mx-7 sm:px-7 sm:pb-5">
-        <button type="button" onClick={closeForm} className={`${secondaryButtonClassName} flex-1`}>
-          Cancelar
-        </button>
-        <button type="submit" disabled={isSubmitting} className={`${primaryButtonClassName} flex-[1.6]`}>
-          {isSubmitting ? 'Registrando…' : 'Registrar gasto'}
-          {!isSubmitting && amount !== null && draft.categoryId !== null && (
-            <span className="sr-only">
-              {' '}
-              de {formatMoney(amount)} en {categoryById(draft.categoryId).name}
-            </span>
-          )}
-        </button>
+      <div className="sticky bottom-0 -mx-5 mt-5 border-t border-line bg-surface px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 sm:-mx-7 sm:px-7 sm:pb-5">
+        {confirmingDiscard ? (
+          // Asked only after a tap on the backdrop or Escape; Cancelar and Cerrar still close at once.
+          <div role="group" aria-labelledby="expense-discard-question" className="space-y-3">
+            <p id="expense-discard-question" className="text-[0.95rem] font-medium">
+              ¿Descartar este gasto? Perderás lo que escribiste.
+            </p>
+            <div className="flex gap-3">
+              <button ref={keepEditingButton} type="button" onClick={keepEditing} className={`${secondaryButtonClassName} flex-1`}>
+                Seguir editando
+              </button>
+              <button type="button" onClick={closeForm} className={`${primaryButtonClassName} flex-1`}>
+                Descartar
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="flex gap-3">
+            <button type="button" onClick={closeForm} className={`${secondaryButtonClassName} flex-1`}>
+              Cancelar
+            </button>
+            <button type="submit" disabled={isSubmitting} className={`${primaryButtonClassName} flex-[1.6]`}>
+              {isSubmitting ? 'Registrando…' : 'Registrar gasto'}
+              {!isSubmitting && amount !== null && draft.categoryId !== null && (
+                <span className="sr-only">
+                  {' '}
+                  de {formatMoney(amount)} en {categoryById(draft.categoryId).name}
+                </span>
+              )}
+            </button>
+          </div>
+        )}
       </div>
     </form>
   )
 }
 
 /** Loads what the form needs: the Accounts that can take an Expense and the last one used. */
-function QuickSheetContent() {
+function QuickSheetContent({ registerCloseGuard }: { registerCloseGuard: RegisterCloseGuard }) {
   const { closeForm } = useData()
   const { state, retry } = useExpenseAccounts()
 
   if (state.status === 'ready' && state.value.accounts.length > 0) {
-    return <QuickForm accounts={state.value.accounts} lastUsed={state.value.lastUsed} />
+    return <QuickForm accounts={state.value.accounts} lastUsed={state.value.lastUsed} registerCloseGuard={registerCloseGuard} />
   }
   return (
     <div className="space-y-4 px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-5 sm:px-7 sm:pb-7 sm:pt-6">
@@ -168,6 +233,14 @@ function QuickSheetContent() {
 export function ExpenseForm() {
   const { isFormOpen, closeForm } = useData()
   const dialog = useRef<HTMLDialogElement>(null)
+  const closeGuard = useRef<CloseGuard | null>(null)
+  const registerCloseGuard = useCallback<RegisterCloseGuard>((guard) => {
+    closeGuard.current = guard
+  }, [])
+  /** A close the person may not have meant waits for the form to confirm it when something was typed. */
+  const requestClose = () => {
+    if (!closeGuard.current?.()) closeForm()
+  }
 
   useEffect(() => {
     const element = dialog.current
@@ -186,13 +259,24 @@ export function ExpenseForm() {
     <dialog
       ref={dialog}
       onClose={closeForm}
+      onKeyDown={(event) => {
+        // Handled here so the browser's own Escape close never discards what was typed.
+        if (event.key !== 'Escape' || event.defaultPrevented) return
+        event.preventDefault()
+        requestClose()
+      }}
+      onCancel={(event) => {
+        // A cancel the key handler did not catch (another close request) is guarded the same way.
+        event.preventDefault()
+        requestClose()
+      }}
       onClick={(event) => {
-        if (event.target === dialog.current) closeForm()
+        if (event.target === dialog.current) requestClose()
       }}
       aria-labelledby="expense-form-title"
       className="sheet overscroll-contain mx-0 mb-0 mt-auto max-h-[92dvh] w-full max-w-none overflow-y-auto rounded-t-[1.75rem] bg-surface text-ink shadow-float sm:mx-auto sm:mb-auto sm:mt-[10dvh] sm:max-h-[84dvh] sm:w-[30rem] sm:rounded-[1.75rem]"
     >
-      {isFormOpen && <QuickSheetContent />}
+      {isFormOpen && <QuickSheetContent registerCloseGuard={registerCloseGuard} />}
     </dialog>
   )
 }

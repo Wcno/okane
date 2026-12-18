@@ -75,6 +75,11 @@ test('real USD closes reconcile with both broker cash and net worth', async ({ p
     const series = await (await api.get('/api/investments/performance/series?kind=all&range=1W')).json()
     expect(series.points).toHaveLength(7)
     expect(series.points.at(-1).value).toBe(portfolio.value)
+    await page.goto('/investments/dashboard')
+    for (const [name, max] of [['1D', '1'], ['1W', '6']]) {
+      await page.getByRole('button', { name, exact: true }).click()
+      await expect(page.getByRole('slider')).toHaveAttribute('max', max)
+    }
     expect(cents(portfolio.positions_value)).toBe(positions)
     expect(cents(portfolio.value)).toBe(positions + 60_000n)
     expect(panel).toMatchObject({

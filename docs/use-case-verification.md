@@ -175,10 +175,14 @@ El segundo se usó únicamente para contrastar cierres reales.
 
 ## Proyección
 
+La interfaz retiró Proyección y sus exportaciones (#107). Los enlaces antiguos
+llevan a Cuentas o Inversiones y el menú ya no la ofrece. La API conserva el
+cálculo por compatibilidad y sus pruebas siguen vigentes.
+
 | # | Caso de uso | Qué se prueba | Vía | Pruebas |
 |---|---|---|---|---|
-| 44 | Proyectar saldo de ahorro | Escenarios con la tasa guardada de la Cuenta, tres resultados, límites del plazo y del importe, sin cambios en el Saldo | Navegador | [projection](../e2e/tests/projection.spec.ts) `savings and investment scenarios compare without changing anything`, `three scenarios compare with coherent figures and no fourth one is offered`, `the term stops at 600 months and a result past the largest amount is refused` |
-| 45 | Proyectar inversión y comparar escenarios | Proyección del portafolio, comparación en gráfico y tabla, tasa negativa y tasa fuera de rango. La API acepta hasta tres escenarios y rechaza el cuarto | Navegador | [projection](../e2e/tests/projection.spec.ts) `savings and investment scenarios compare without changing anything`, `the investment entry projects the portfolio and accepts a loss`, `the projection API compares up to three scenarios and checks each limit on its own` |
+| 44 | Proyectar saldo de ahorro | Retirado de la interfaz: `/savings/projection` lleva a Cuentas y el menú no ofrece Proyección. La API conserva los límites del plazo y del importe, rechaza tasas negativas en ahorro y no cambia el Saldo | API y Navegador | [projection](../e2e/tests/projection.spec.ts) `the old /savings/projection link opens /accounts`, `the projection API compares up to three scenarios and checks each limit on its own` |
+| 45 | Proyectar inversión y comparar escenarios | Retirado de la interfaz: `/investments/projection` lleva a Inversiones. La API acepta hasta tres escenarios y rechaza el cuarto | API y Navegador | [projection](../e2e/tests/projection.spec.ts) `the old /investments/projection link opens /investments/dashboard`, `the projection API compares up to three scenarios and checks each limit on its own` |
 
 ## Portafolio de inversión
 

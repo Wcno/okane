@@ -156,6 +156,8 @@ class InvestmentTransactionSerializer(serializers.Serializer):
         asset = Asset.visible(self.context["user_id"]).filter(pk=value).first()
         if asset is None:
             raise NotFound
+        if self.context["type"] == InvestmentTransaction.Type.DIVIDEND and asset.asset_type == "Digital Currency":
+            raise serializers.ValidationError("Las criptomonedas no admiten dividendos.")
         return asset
 
     def validate(self, data):

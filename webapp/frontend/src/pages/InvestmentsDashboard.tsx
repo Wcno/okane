@@ -2,7 +2,7 @@ import { ChartLine, Coins, ChevronRight } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { ExcelButton } from '../components/ExcelButton'
 import { PortfolioHistory } from '../components/investments/PortfolioHistory'
-import { loadSeries, ranges } from '../investments/history'
+import { chartRange, loadSeries, ranges } from '../investments/history'
 import { listPositions } from '../investments/api'
 import { isCrypto } from '../investments/crypto'
 import { portfolioSheets } from '../investments/reports'
@@ -49,17 +49,18 @@ function AccountRows({ dashboard }: { dashboard: Dashboard }) {
 /** The portfolio at a glance: what it is worth, what the User put in, what it earned and how it splits. */
 export function InvestmentsDashboard() {
   const [params, setParams] = useSearchParams()
-  const range = Object.keys(ranges).find((key) => key === params.get('period')) ?? '1M'
+  const requested = Object.keys(ranges).find((key) => key === params.get('period')) ?? '1M'
   const { state, retry } = useLoaded(
     async () => {
-      const [dashboard, positions, series] = await Promise.all([
-        getDashboard(),
-        listPositions(),
-        loadSeries('all', range),
-      ])
-      return { dashboard, positions, series }
+      const [dashboard, positions] = await Promise.all([getDashboard(), listPositions()])
+      const range = chartRange(
+        requested,
+        positions.some((p) => p.marketClose !== null),
+      )
+      const series = await loadSeries('all', range)
+      return { dashboard, positions, series, range }
     },
-    { scope: range },
+    { scope: requested },
   )
 
   if (state.status !== 'ready') {
@@ -71,7 +72,7 @@ export function InvestmentsDashboard() {
     )
   }
 
-  const { dashboard, positions, series } = state.value
+  const { dashboard, positions, series, range } = state.value
   if (dashboard.accounts.length === 0) {
     return (
       <>
@@ -160,6 +161,7 @@ export function InvestmentsDashboard() {
               Incluye el efectivo de los brókeres y el valor de ambas carteras.
             </p>
             <PortfolioHistory
+              hasCloses={positions.some((p) => p.marketClose !== null)}
               global
               series={series}
               range={range}

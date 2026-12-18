@@ -64,10 +64,12 @@ test('an empty offline search allows a private purchase', async ({ page }) => {
 test('historical expenses are reported without reducing opening cash twice', async ({ page }) => {
   await signUp(page.request)
   const bank = await createAccount(page.request, { opening_date: '2026-12-01', opening_balance: '500.00' })
-  await createExpense(page.request, { account_id: bank.id, amount: '32.00', date: '2026-11-30' })
+  const expense = await createExpense(page.request, { account_id: bank.id, amount: '32.00', date: '2026-11-30' })
   const panel = await (await page.request.get('/api/dashboard')).json()
   expect(panel.available).toBe('500.00')
   await page.goto('/dashboard')
   await page.getByLabel('Mes del informe').fill('2026-11')
   await expect(page.getByText('Gastos del mes').locator('../..')).toContainText('$32.00')
+  await page.goto('/expenses/' + expense.id + '/delete')
+  await expect(page.getByText(/El saldo de la cuenta no cambiará/)).toBeVisible()
 })

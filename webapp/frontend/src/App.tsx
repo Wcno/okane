@@ -60,7 +60,6 @@ function InvestmentEntry() {
 }
 
 const Securities = deferredScreen(async () => (await investments()).Securities)
-const Projection = deferredScreen(async () => (await investments()).Projection)
 const Trade = deferredScreen(async () => (await investments()).Trade)
 const TransactionDelete = deferredScreen(async () => (await investments()).TransactionDelete)
 const TransactionEdit = deferredScreen(async () => (await investments()).TransactionEdit)
@@ -107,8 +106,8 @@ export default function App() {
             <Route path="/investments/transactions/buy" element={<Trade kind="buy" />} />
             <Route path="/investments/transactions/sell" element={<Trade kind="sell" />} />
             <Route path="/investments/transactions/dividend" element={<Trade kind="dividend" />} />
-            <Route path="/savings/projection" element={<Projection />} />
-            <Route path="/investments/projection" element={<Projection />} />
+            <Route path="/savings/projection" element={<Navigate to="/accounts" replace />} />
+            <Route path="/investments/projection" element={<Navigate to="/investments/dashboard" replace />} />
             <Route path="/transfers" element={<Movements view="transfer" />} />
             <Route path="/transfers/create" element={<TransferCreate />} />
             <Route path="/transfers/:id/edit" element={<TransferEdit />} />

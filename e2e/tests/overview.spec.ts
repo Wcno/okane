@@ -34,13 +34,10 @@ test('overview reconciles both portfolios and the chart never hides older trades
   })
   await recordTrade(api, 'buy', { account_id: broker.id, asset_id: btc.id, units: '0.01', unit_price: '10000' })
   await page.goto('/investments/dashboard')
-  for (const [name, max] of [
-    ['1D', '1'],
-    ['1W', '6'],
-  ]) {
-    await page.getByRole('button', { name, exact: true }).click()
-    await expect(page.getByRole('slider')).toHaveAttribute('max', max)
+  for (const name of ['1D', '1W']) {
+    await expect(page.getByRole('button', { name, exact: true })).toBeDisabled()
   }
+  await expect(page.getByText(/se habilitan al recibir cierres/)).toBeVisible()
   const summary = await workbook(page, 'Evolución')
   for (const value of [999, 699, 300]) expect(summary).toContain(`<v>${value}</v>`)
   await page.goto('/investments/dashboard?range=1D&tab=activos')
@@ -95,8 +92,6 @@ test('income prefers spending and the exported reports keep amounts numeric and 
   expect(await workbook(page, 'Estado de cuenta')).toContain('<v>987.66</v>')
   await page.goto('/budgets')
   expect(await workbook(page, 'Presupuestos')).toContain('<v>12.34</v>')
-  await page.goto('/savings/projection')
-  await workbook(page, 'Escenarios')
   await page.goto('/dashboard')
   await workbook(page, 'Patrimonio')
 })

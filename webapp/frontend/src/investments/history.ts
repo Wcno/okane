@@ -4,6 +4,7 @@ import type { TradeKind } from './api'
 export type Kind = 'crypto' | 'securities'
 export type Mark = {
   id: number
+  account_id: number
   asset_id: number
   date: string
   type: TradeKind
@@ -35,6 +36,10 @@ export const ranges = {
 
 export const choice =
   'shrink-0 rounded-full px-3 min-h-11 text-sm font-semibold hover:bg-surface-2 aria-selected:bg-primary aria-selected:text-on-primary aria-pressed:bg-primary aria-pressed:text-on-primary'
+
+export const shortRange = (range: string) => range === '1D' || range === '1W'
+export const chartRange = (requested: string, hasCloses: boolean) =>
+  !hasCloses && shortRange(requested) ? '1M' : requested
 
 export function loadSeries(kind: Kind | 'all', range: string) {
   return readJson<Series>('/api/investments/performance/series?kind=' + kind + '&range=' + range, {
