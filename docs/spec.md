@@ -320,3 +320,5 @@ La interfaz retira Proyección y sus exportaciones. Los enlaces antiguos vuelven
 El gasto rápido protege cambios al cerrar accidentalmente. El aviso se pausa con foco o puntero. El saldo inicial se distingue de su ejemplo.
 
 En Movimientos, por debajo de 640 px los filtros empiezan plegados con un resumen de tipo, cuenta, fuente y fechas. Desplegar o plegar no cambia la consulta ni la exportación. Un periodo inválido deja los campos accesibles. En escritorio permanecen visibles.
+
+El CI conserva la compilación de producción y las pruebas del sistema. Se retira la preparación y publicación de la demo estática en GitHub Pages. El despliegue sigue en Azure.
