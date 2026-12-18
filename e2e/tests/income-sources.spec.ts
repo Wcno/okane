@@ -1,3 +1,4 @@
+import { openMovementFilters } from './support/filters.js'
 import type { Page } from '@playwright/test'
 import { expect, expectScreenQuality, test } from './support/qa.js'
 import { createAccount, createIncome, incomeSourceIdOf } from './support/ledger.js'
@@ -63,6 +64,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
 
     // Movements filters Incomes by Source, «Sin fuente» included.
     await page.goto('/movements?type=income')
+    await openMovementFilters(page)
     const filter = page.getByLabel('Fuente de ingreso')
     await filter.selectOption({ label: 'Sin fuente' })
     await expect(page).toHaveURL(/source=none/)

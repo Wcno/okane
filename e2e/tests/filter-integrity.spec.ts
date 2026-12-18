@@ -1,3 +1,4 @@
+import { openMovementFilters } from './support/filters.js'
 import type { Page, Route } from '@playwright/test'
 import { createAccount, createBudget, createExpense, createIncome, savePreferences } from './support/ledger.js'
 import { expect, test } from './support/qa.js'
@@ -54,6 +55,7 @@ test.describe('an explicit choice of every value prevails over the saved filters
     await seed(page)
 
     await page.goto('/movements')
+    await openMovementFilters(page)
     await expect(rows(page)).toHaveCount(2)
     await page.getByLabel('Desde').fill('')
     await expect(rows(page)).toHaveCount(3)
@@ -65,6 +67,7 @@ test.describe('an explicit choice of every value prevails over the saved filters
 
     // The address keeps the choice, so a reload or a shared link shows the same.
     await page.reload()
+    await openMovementFilters(page)
     await expect(rows(page)).toHaveCount(3)
     await expect(page.getByLabel('Desde')).toHaveValue('')
 
@@ -79,6 +82,7 @@ test.describe('an explicit choice of every value prevails over the saved filters
     await savePreferences(page.request, { movement_type: 'expense', period: 'all' })
 
     await page.goto('/movements')
+    await openMovementFilters(page)
     await expect(rows(page)).toHaveCount(2)
     await expect(page.getByLabel('Tipo')).toHaveValue('expense')
     await page.getByLabel('Tipo').selectOption('')
@@ -95,6 +99,7 @@ test.describe('an explicit choice of every value prevails over the saved filters
     await savePreferences(page.request, { account_id: savings.id, period: 'all' })
 
     await page.goto('/movements')
+    await openMovementFilters(page)
     await expect(rows(page)).toHaveCount(1)
     await page.getByLabel('Cuenta').selectOption('')
     await expect(page.getByLabel('Cuenta')).toHaveValue('')
@@ -128,6 +133,7 @@ test.describe('a new filter never shows the records of the previous one', () => 
     })
 
     await page.goto('/movements')
+    await openMovementFilters(page)
     await expect(rows(page)).toHaveCount(3)
     await page.getByLabel('Tipo').selectOption('income')
     await expect(page.getByText('Cargando tus movimientos…')).toBeVisible()
@@ -155,6 +161,7 @@ test.describe('a new filter never shows the records of the previous one', () => 
     })
 
     await page.goto('/movements')
+    await openMovementFilters(page)
     await expect(rows(page)).toHaveCount(1)
     await expect(page.getByText('Mostrando 1 de 3 movimientos.')).toBeVisible()
 

@@ -1,3 +1,4 @@
+import { openMovementFilters } from './support/filters.js'
 import type { Page } from '@playwright/test'
 import {
   createAccount,
@@ -129,6 +130,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await expect(rows(page)).toHaveCount(1)
     await expect(registerExpense(page)).toHaveCount(1)
     await page.goto('/movements')
+    await openMovementFilters(page)
     await expect(rows(page)).toHaveCount(6)
 
     // Filter by type; the address keeps the filter.
@@ -187,4 +189,27 @@ test('the address filters the view and an Account of someone else is not found',
 
   await page.goto('/movements?account=999999')
   await expect(page.getByText('La Cuenta o la Fuente de ingreso elegida ya no existe. Elige otra o quita el filtro.')).toBeVisible()
+})
+
+test('a narrow screen shows the first movement and keeps the applied filter when collapsed', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 })
+  await signUp(page.request)
+  const bank = await createAccount(page.request, { name: 'Banco General' })
+  await createExpense(page.request, { account_id: bank.id, description: 'Compra del día' })
+  await page.goto('/movements')
+  const toggle = page.getByRole('button', { name: /^Filtros/ })
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+  await expect(toggle).toContainText('Este mes')
+  const first = page.getByRole('link', { name: /^Compra del día/ })
+  await expect(first).toBeInViewport()
+  expect((await first.boundingBox())!.y).toBeLessThan(575)
+  await toggle.click()
+  await page.getByLabel('Cuenta', { exact: true }).selectOption(String(bank.id))
+  await expect(toggle).toContainText('Banco General')
+  const filtered = page.url()
+  await toggle.click()
+  await expect(page.getByLabel('Tipo')).toBeHidden()
+  await expect(page).toHaveURL(filtered)
+  await expect(first).toBeVisible()
+  await expectScreenQuality(page, 'movements-compact-320')
 })

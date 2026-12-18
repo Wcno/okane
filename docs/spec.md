@@ -318,3 +318,5 @@ La instancia interna puede activar Twelve Data desde un secreto de producción. 
 La interfaz retira Proyección y sus exportaciones. Los enlaces antiguos vuelven a Cuentas o Inversiones. La API mantiene compatibilidad.
 
 El gasto rápido protege cambios al cerrar accidentalmente. El aviso se pausa con foco o puntero. El saldo inicial se distingue de su ejemplo.
+
+En Movimientos, por debajo de 640 px los filtros empiezan plegados con un resumen de tipo, cuenta, fuente y fechas. Desplegar o plegar no cambia la consulta ni la exportación. Un periodo inválido deja los campos accesibles. En escritorio permanecen visibles.
