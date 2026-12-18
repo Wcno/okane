@@ -120,3 +120,5 @@ El estado operativo y las verificaciones se registran en [HANDOFF.md](../HANDOFF
 [#105](https://github.com/Wcno/okane/issues/105) separa Bolsa de valores del resumen global, incluye periodos cortos y permite exportar informes a Excel. Parte de #103, integrado en #104.
 
 - #107 · Cotizaciones para uso interno, escala de la cartera y correcciones de formularios. Sin dependencias pendientes.
+
+- #109 · Confirmar la activación del proveedor y la ejecución completa del despliegue por SSH. Sin dependencias pendientes.
