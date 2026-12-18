@@ -110,13 +110,21 @@ jobs:
           GHCR_USER: ${{ github.actor }}
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          set -o pipefail
           {
             printf 'export OKANE_TAG=%q GHCR_USER=%q GHCR_TOKEN=%q\n' "$OKANE_TAG" "$GHCR_USER" "$GHCR_TOKEN"
             if [[ -n "$TWELVE_DATA_API_KEY" ]]; then
               printf 'export TWELVE_DATA_API_KEY=%q QUOTES_PROVIDER=auto LINK_SAMPLE_HOLDINGS=%q\n' "$TWELVE_DATA_API_KEY" "$LINK_SAMPLE_HOLDINGS"
             fi
+            # Parse the whole script before starting any child process over SSH.
+            printf '{\n'
             cat scripts/deploy-remote.sh
-          } | ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes "deploy@$HOST" 'bash -s'
+            printf '\n} </dev/null\n'
+          } | ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes "deploy@$HOST" 'bash -s' | tee "$RUNNER_TEMP/deploy.log"
+          grep -Fxq "Deployed $OKANE_TAG" "$RUNNER_TEMP/deploy.log"
+          if [[ "$LINK_SAMPLE_HOLDINGS" == true ]]; then
+            grep -q '^Market enabled\.' "$RUNNER_TEMP/deploy.log"
+          fi
 
       - name: Check the public address
         env:

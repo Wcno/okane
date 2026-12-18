@@ -3,7 +3,7 @@ from decimal import Decimal
 from io import StringIO
 from unittest.mock import patch
 
-from django.core.management import call_command
+from django.core.management import CommandError, call_command
 from django.test import override_settings
 
 from investments import quotes
@@ -48,3 +48,14 @@ class ActivationTests(InvestmentApiTestCase):
                              {"account_id": account["id"], "asset_id": asset.id, "amount": "10"})
         self.assertEqual(response.status_code, 400)
         self.assertIn("asset_id", response.json().get("errors", response.json()))
+
+    @patch.object(quotes.TwelveDataQuotes, "closes")
+    def test_deploy_verifies_live_access_even_when_there_is_nothing_to_move(self, closes):
+        closes.return_value = [quotes.Closing(Decimal("100"), TODAY)] * 2
+        with self.assertRaises(CommandError):
+            call_command("activate_market", verify_provider=True, stdout=StringIO())
+        closes.return_value.append(quotes.Closing(Decimal("105"), TODAY - timedelta(days=1)))
+        report = StringIO()
+        call_command("activate_market", verify_provider=True, stdout=report)
+        self.assertIn("Provider verified", report.getvalue())
+        self.assertFalse(Asset.objects.exists())

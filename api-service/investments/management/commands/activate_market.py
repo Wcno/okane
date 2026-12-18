@@ -36,6 +36,9 @@ def activate(source, candidate, bars):
 class Command(BaseCommand):
     help = "Link exact USD sample matches after verifying at least two market closes."
 
+    def add_arguments(self, parser):
+        parser.add_argument("--verify-provider", action="store_true")
+
     def handle(self, **options):
         service = quotes.provider()
         if not isinstance(service, quotes.TwelveDataQuotes):
@@ -58,5 +61,14 @@ class Command(BaseCommand):
                 break
             except quotes.QuotesUnavailable:
                 continue
+        if options["verify_provider"] and not verified:
+            probe = quotes.AssetCandidate(quotes.TWELVE_DATA, "XNGS", "NVDA", "NVIDIA", "Common Stock", "USD")
+            try:
+                bars = service.closes(probe, 5)
+            except quotes.QuotesUnavailable:
+                raise CommandError("Market verification failed. Check access and quota.") from None
+            if len({bar.date for bar in bars if bar.value > 0}) < 2:
+                raise CommandError("Market verification requires two distinct closes.")
+            self.stdout.write("Provider verified using two or more USD closes.")
         remaining = prices.held_assets().filter(provider="sample").count()
         self.stdout.write(f"Market enabled. Verified listings={verified}, remaining sample listings={remaining}.")
