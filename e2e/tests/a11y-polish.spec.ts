@@ -1,3 +1,4 @@
+import { openMovementFilters } from './support/filters.js'
 import type { Page } from '@playwright/test'
 import {
   createAccount,
@@ -110,6 +111,7 @@ test('the sidebar marks only Integraciones on its screen, and its back link leav
 test('clearing the filters moves the keyboard to the first filter', async ({ page }) => {
   await signUp(page.request)
   await page.goto('/movements?type=expense')
+  await openMovementFilters(page)
   await page.getByRole('button', { name: 'Quitar filtros' }).click()
   await expect(page.getByRole('combobox', { name: 'Tipo' })).toBeFocused()
 })

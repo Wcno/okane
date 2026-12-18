@@ -26,8 +26,6 @@ need an answer:
 - Assign an owner to each ticket and record the owners in issue #3.
 - Choose whether to require branch protection and reviewer approvals for future
   changes. The existing CI checks are `frontend` and `conventions`.
-- Decide whether to enable the public demo deployment in GitHub Pages. The
-  workflow remains opt-in through `PAGES_ENABLED=true`.
 
 ## Decisions taken while implementing #4
 

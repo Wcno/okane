@@ -39,17 +39,22 @@ function listing(asset: Asset) {
  */
 export function AssetPicker({
   id,
+  dividend,
+  eligible,
   asset,
   onChange,
   errors,
 }: {
   id: string
+  dividend?: boolean
+  eligible?: number[]
   asset: Asset | null
   onChange: (asset: Asset | null) => void
   errors?: string[]
 }) {
   const rawKind = useSearchParams()[0].get('kind')
-  const kind = rawKind === 'crypto' || rawKind === 'securities' ? rawKind : undefined
+  const allowed = eligible?.join(',')
+  const kind = dividend ? 'securities' : rawKind === 'crypto' || rawKind === 'securities' ? rawKind : undefined
   const [query, setQuery] = useState('')
   const [lookup, setLookup] = useState<Lookup>({ status: 'idle' })
   const [isOpen, setIsOpen] = useState(false)
@@ -76,6 +81,10 @@ export function AssetPicker({
       setLookup({ status: 'searching' })
       try {
         const found = await searchAssets(text, kind)
+        if (allowed !== undefined) {
+          const ids = new Set(allowed.split(',').map(Number))
+          found.assets = found.assets.filter((a) => ids.has(a.id))
+        }
         if (attempt !== latestSearch.current) return
         setLookup({ status: 'found', ...found })
         setActive(-1)
@@ -86,7 +95,7 @@ export function AssetPicker({
         setIsOpen(false)
       }
     },
-    [endSession, kind],
+    [endSession, kind, allowed],
   )
 
   // Searching as the User types, after a pause.
@@ -230,14 +239,16 @@ export function AssetPicker({
               </p>
             )}
             {lookup.status === 'found' && lookup.assets.length === 0 && (
-              <p className="mt-2 text-[0.9rem] text-ink-2">{NOT_FOUND}</p>
+              <p className="mt-2 text-[0.9rem] text-ink-2">
+                {dividend ? 'No hay compras de ese valor en esta cuenta.' : NOT_FOUND}
+              </p>
             )}
             {lookup.status === 'found' && lookup.assets.length > 0 && (
               <p className="mt-2 text-[0.9rem] text-ink-3">{resultsCount(lookup.assets.length)}</p>
             )}
           </div>
 
-          {lookup.status === 'found' && !results.length && (
+          {!dividend && lookup.status === 'found' && !results.length && (
             <ManualAsset key={query} query={query} kind={kind} choose={choose} />
           )}
           <ul

@@ -306,10 +306,7 @@ Registry y reinicia el stack en la VM. Se activa con la variable
 `DEPLOY_ENABLED=true`, `DEPLOY_HOST` y los secretos del environment
 `production`.
 
-Los commits en `main` también empaquetan una demo estática del frontend.
-Publicarla en GitHub Pages sigue apagado hasta que el equipo lo active: Pages
-con GitHub Actions como origen y la variable `PAGES_ENABLED=true`. La
-protección de la rama `main` todavía no está activa.
+La protección de la rama `main` todavía no está activa.
 
 ## Trabajo con asistentes
 

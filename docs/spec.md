@@ -312,3 +312,13 @@ Inversiones reúne todas las Cuentas de inversión con su efectivo una sola vez,
 Excel permite descargar archivos .xlsx desde el resumen, las carteras, Transacciones, Eventos, Rendimiento, Patrimonio, Movimientos, Presupuestos, Estado de cuenta y Proyección. Los resultados conservan los filtros aplicados, incluyen todas las páginas y usan cantidades numéricas. El texto del usuario se guarda como texto, nunca como fórmula. La generación se realiza en el navegador.
 
 Los ingresos proponen la primera Cuenta de gastos y, si no hay, la primera disponible. Las pestañas admiten teclado y anuncian la selección. Transacciones y Eventos muestran todo el historial sin depender del gráfico. Las compras tienen marcadores contrastados. Eventos permite registrar el dividendo cobrado y explica que solo se contabiliza el efectivo recibido. Los formularios tienen identificadores y nombres estables. Cada cartera distingue estimaciones y disponibilidad del proveedor.
+
+La instancia interna puede activar Twelve Data desde un secreto de producción. Los rangos 1D y 1W se desactivan sin cierres de mercado. El gráfico muestra importes en el eje vertical. Los dividendos excluyen criptoactivos y cuentas sin operaciones en valores. Eliminar un gasto anterior a la apertura no modifica el saldo. Los enlaces de regreso identifican la cartera de origen.
+
+La interfaz retira Proyección y sus exportaciones. Los enlaces antiguos vuelven a Cuentas o Inversiones. La API mantiene compatibilidad.
+
+El gasto rápido protege cambios al cerrar accidentalmente. El aviso se pausa con foco o puntero. El saldo inicial se distingue de su ejemplo.
+
+En Movimientos, por debajo de 640 px los filtros empiezan plegados con un resumen de tipo, cuenta, fuente y fechas. Desplegar o plegar no cambia la consulta ni la exportación. Un periodo inválido deja los campos accesibles. En escritorio permanecen visibles.
+
+El CI conserva la compilación de producción y las pruebas del sistema. Se retira la preparación y publicación de la demo estática en GitHub Pages. El despliegue sigue en Azure.

@@ -160,7 +160,9 @@ export function AccountCreate() {
                 label="Saldo inicial"
                 inputMode="decimal"
                 autoComplete="off"
-                placeholder="0.00"
+                // A placeholder that reads as an example, so an empty field is not taken for a balance of zero.
+                placeholder={type === 'spending' && isDebt ? 'Ej.: 312.45' : 'Ej.: 1250.00'}
+                aria-required="true"
                 value={openingBalance}
                 onChange={(event) => {
                   setOpeningBalance(event.target.value)
@@ -168,8 +170,8 @@ export function AccountCreate() {
                 }}
                 hint={
                   type === 'spending' && isDebt
-                    ? 'Lo que debías al empezar. Se guardará en negativo y no podrás cambiarlo después.'
-                    : 'El dinero que tenías en la fecha de inicio, en dólares. No podrás cambiar este monto después.'
+                    ? 'Obligatorio. Lo que debías al empezar. Se guardará en negativo y no podrás cambiarlo después.'
+                    : 'Obligatorio; escribe 0 si empiezas sin dinero. El dinero que tenías en la fecha de inicio, en dólares. No podrás cambiar este monto después.'
                 }
                 errors={errors.openingBalance}
               />

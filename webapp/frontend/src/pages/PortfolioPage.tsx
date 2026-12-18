@@ -23,7 +23,7 @@ import { formatDay } from '../lib/dates'
 import { toCents, sumAmounts } from '../lib/decimal'
 import { useScreenNotice } from '../lib/notice'
 import { useLoaded } from '../lib/useLoaded'
-import { choice, names, ranges, loadSeries, type Kind, type Mark } from '../investments/history'
+import { choice, names, ranges, chartRange, loadSeries, type Kind, type Mark } from '../investments/history'
 import { PortfolioHistory } from '../components/investments/PortfolioHistory'
 import { ExcelButton } from '../components/ExcelButton'
 import { portfolioSheets, transactionSheet } from '../investments/reports'
@@ -324,7 +324,7 @@ function PortfolioPage({ kind }: { kind: Kind }) {
   const [revision, setRevision] = useState(0)
   const confirmation = useScreenNotice()
   const crypto = kind === 'crypto'
-  const range = Object.keys(ranges).find((k) => k === params.get('range')) ?? '1M'
+  const requested = Object.keys(ranges).find((k) => k === params.get('range')) ?? '1M'
   const tab = Object.keys(tabs).find((k) => k === params.get('tab') && !(crypto && k === 'eventos')) ?? 'activos'
   function choose(key: string, value: string) {
     const next = new URLSearchParams(params)
@@ -340,16 +340,18 @@ function PortfolioPage({ kind }: { kind: Kind }) {
         hour: '2-digit',
         minute: '2-digit',
       }).format(new Date())
-      const [positions, series, all] = await Promise.all([
-        listPositions(kind),
-        loadSeries(kind, range),
-        crypto ? listPositions() : [],
-      ])
-      return { positions, series, all, loadedAt }
+      const [positions, all] = await Promise.all([listPositions(kind), crypto ? listPositions() : []])
+      const range = chartRange(
+        requested,
+        positions.some((p) => p.marketClose !== null),
+      )
+      const series = await loadSeries(kind, range)
+      return { positions, series, all, loadedAt, range }
     },
-    { scope: kind + range, reloadOn: revision },
+    { scope: kind + requested, reloadOn: revision },
   )
   const positions = state.status === 'ready' ? state.value.positions : []
+  const range = state.status === 'ready' ? state.value.range : '1M'
   const totals = positionTotals(positions)
   const delta =
     positions.length && positions.every((p) => p.dayChange != null)
@@ -413,6 +415,7 @@ function PortfolioPage({ kind }: { kind: Kind }) {
               </div>
               <div className="min-w-0">
                 <PortfolioHistory
+                  hasCloses={positions.some((p) => p.marketClose !== null)}
                   range={range}
                   series={state.value.series}
                   onSelect={(value) => choose('range', value)}

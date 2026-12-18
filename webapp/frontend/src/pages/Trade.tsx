@@ -4,6 +4,7 @@ import { listAccounts, type Account } from '../accounts/api'
 import { useSignedInUser } from '../auth/context'
 import { TradeEditor } from '../components/investments/TradeEditor'
 import { EmptyState, Pending, ScreenHeader } from '../components/screen/Screen'
+import { loadSeries } from '../investments/history'
 import { recordTrade, type TradeKind } from '../investments/api'
 import { tradingAccounts } from '../investments/form'
 import { positionsBack, tradeNotice } from '../investments/presentation'
@@ -43,30 +44,49 @@ export function Trade({ kind }: { kind: TradeKind }) {
   const source = new URLSearchParams(location.search).get('kind')
   const events = kind === 'dividend' && source === 'securities'
   const back = events
-    ? { to: '/investments/securities?tab=eventos', label: 'Eventos' }
+    ? { to: '/investments/securities?tab=eventos', label: 'Bolsa de valores' }
     : source === 'crypto' || preset?.asset.assetType === 'Digital Currency'
       ? { to: '/investments/crypto?tab=activos', label: 'Criptomonedas' }
       : positionsBack
-  const { state, retry } = useLoaded(async () => tradingAccounts(await listAccounts()))
+  const { state, retry } = useLoaded(
+    async () => {
+      const accounts = tradingAccounts(await listAccounts())
+      if (kind !== 'dividend') return { accounts, purchases: undefined }
+      const { history } = await loadSeries('securities', '1D')
+      const purchases = history.filter((m) => m.type === 'buy')
+      return { accounts: accounts.filter((a) => purchases.some((m) => m.account_id === a.id)), purchases }
+    },
+    { scope: kind },
+  )
 
   return (
     <>
       <ScreenHeader title={headings[kind].title} back={back} intro={headings[kind].intro} />
       {state.status !== 'ready' ? (
         <Pending state={state} retry={retry} loading="Cargando tus Cuentas…" />
-      ) : state.value.length === 0 ? (
-        <EmptyState
-          icon={Wallet}
-          title="Necesitas una Cuenta de inversión"
-          text="Una compra, una venta o un dividendo se registra en el efectivo de tu bróker. Crea esa Cuenta y vuelve aquí."
-          action={{ to: '/accounts/create', label: 'Crear cuenta' }}
-        />
+      ) : state.value.accounts.length === 0 ? (
+        kind === 'dividend' ? (
+          <EmptyState
+            icon={Wallet}
+            title="Sin valores para registrar dividendos"
+            text="Necesitas una cuenta con compras de acciones o fondos."
+            action={{ to: '/investments/securities', label: 'Bolsa de valores' }}
+          />
+        ) : (
+          <EmptyState
+            icon={Wallet}
+            title="Necesitas una Cuenta de inversión"
+            text="Una compra, una venta o un dividendo se registra en el efectivo de tu bróker. Crea esa Cuenta y vuelve aquí."
+            action={{ to: '/accounts/create', label: 'Crear cuenta' }}
+          />
+        )
       ) : (
         <TradeEditor
+          purchases={state.value.purchases}
           cancelTo={back.to}
           kind={kind}
           initial={{
-            accountId: presetAccount(state.value, preset),
+            accountId: presetAccount(state.value.accounts, preset),
             asset: preset?.asset ?? null,
             units: '',
             unitPrice: '',
@@ -74,10 +94,10 @@ export function Trade({ kind }: { kind: TradeKind }) {
             amount: '',
             date: todayInPanama(),
           }}
-          accounts={state.value}
+          accounts={state.value.accounts}
           save={(trade) => recordTrade(kind, trade, csrfToken)}
           onSaved={(trade, asset) => {
-            const account = state.value.find((candidate) => candidate.id === trade.accountId)
+            const account = state.value.accounts.find((candidate) => candidate.id === trade.accountId)
             const notice: ScreenNotice = {
               notice: tradeNotice('created', trade, asset, {
                 name: account?.name ?? 'la Cuenta',

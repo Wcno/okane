@@ -1,5 +1,4 @@
 import {
-  Calculator,
   ChartLine,
   BriefcaseBusiness,
   Coins,
@@ -55,7 +54,6 @@ export const navigationGroups: NavigationGroup[] = [
       { path: '/categories', name: 'Categorías', icon: Tags },
       { path: '/income-sources', name: 'Fuentes de ingreso', icon: HandCoins },
       { path: '/recurring-payments', name: 'Pagos recurrentes', icon: Repeat },
-      { path: '/savings/projection', name: 'Proyección', icon: Calculator, alsoActiveOn: ['/investments/projection'] },
     ],
   },
   {

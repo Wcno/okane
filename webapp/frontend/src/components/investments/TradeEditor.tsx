@@ -27,6 +27,7 @@ const copy: Record<TradeKind, { submit: string; submitting: string; cash: string
  * and the content below the buttons.
  */
 export function TradeEditor({
+  purchases,
   kind,
   initial,
   accounts,
@@ -37,6 +38,7 @@ export function TradeEditor({
   accountNote,
   children,
 }: {
+  purchases?: import('../../investments/history').Mark[]
   kind: TradeKind
   initial: TradeDraft
   accounts: Account[]
@@ -84,7 +86,9 @@ export function TradeEditor({
               id={id('account')}
               name="account_id"
               value={draft.accountId ?? ''}
-              onChange={(event) => change({ accountId: Number(event.target.value) })}
+              onChange={(event) =>
+                change({ accountId: Number(event.target.value), ...(purchases ? { asset: null } : {}) })
+              }
               aria-invalid={Boolean(errors.accountId)}
               aria-describedby={errors.accountId ? id('account-error') : undefined}
               className={`${fieldClassName} ${borderClassName(Boolean(errors.accountId))} mt-1.5`}
@@ -100,6 +104,9 @@ export function TradeEditor({
           </div>
 
           <AssetPicker
+            key={isDividend ? draft.accountId : kind}
+            dividend={isDividend}
+            eligible={purchases?.filter((m) => m.account_id === draft.accountId).map((m) => m.asset_id)}
             id={id('asset')}
             asset={draft.asset}
             onChange={(asset) => change({ asset })}

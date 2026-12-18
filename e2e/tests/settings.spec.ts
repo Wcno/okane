@@ -1,3 +1,4 @@
+import { openMovementFilters } from './support/filters.js'
 import type { Page } from '@playwright/test'
 import { createAccount, createExpense, createIncome, savePreferences } from './support/ledger.js'
 import { expect, expectScreenQuality, test } from './support/qa.js'
@@ -95,6 +96,7 @@ for (const viewport of VIEWPORTS) {
         await expect(page.getByRole('heading', { name: 'Ingresos' })).toBeVisible()
         await expectScreenQuality(page, `settings-movements-by-type-${viewport.name}-${colorScheme}`)
         await page.goto('/movements?type=income')
+        await openMovementFilters(page)
         await expect(rows(page)).toHaveCount(1)
         await page.getByRole('button', { name: 'Quitar filtros' }).click()
         await expect(rows(page)).toHaveCount(3)

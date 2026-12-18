@@ -22,5 +22,15 @@ compose pull --quiet webapp api-service price-refresher
 compose up --detach --no-build --wait --wait-timeout 300
 
 bash scripts/smoke-test.sh
+
+if [[ "${LINK_SAMPLE_HOLDINGS:-}" == true && -n "${TWELVE_DATA_API_KEY:-}" ]]; then
+  umask 077
+  backup=$(mktemp -d "$HOME/okane-before-quotes.XXXXXXXX")
+  for db in webapp api; do
+    compose exec -T "$db-db" pg_dump -Fc -U "okane_$db" "okane_$db" </dev/null > "$backup/$db.dump"
+    compose exec -T "$db-db" pg_restore --list < "$backup/$db.dump" >/dev/null
+  done
+  compose exec -T api-service python manage.py activate_market </dev/null
+fi
 docker image prune --force --filter "until=168h" >/dev/null
 echo "Deployed $OKANE_TAG"

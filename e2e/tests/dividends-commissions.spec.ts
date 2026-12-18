@@ -116,11 +116,13 @@ test('a dividend of an Asset the User does not hold is refused next to the Asset
   const asset = await findAsset(page.request, 'aapl', 'XNAS')
   await recordTrade(page.request, 'buy', { account_id: account.id, asset_id: asset.id, units: '1', unit_price: '100' })
 
+  const wallet = await createAccount(page.request, { name: 'Lulubit', type: 'investment' })
+  const btc = await findAsset(page.request, 'BTC/USD')
+  await recordTrade(page.request, 'buy', { account_id: wallet.id, asset_id: btc.id, units: '1', unit_price: '100' })
   await page.goto('/investments/transactions/dividend')
-  await pickAsset(page, 'msft', /^MSFT/)
-  await page.getByLabel('Importe del dividendo').fill('5')
-  await submit(page, 'Registrar dividendo').click()
-
-  await expect(page.getByText('No tenías unidades de este Activo en esa Cuenta ese día.')).toBeVisible()
+  await expect(page.getByRole('combobox', { name: 'Cuenta de inversión' })).toBeVisible()
+  await expect(page.getByRole('option', { name: /Lulubit/ })).toHaveCount(0)
+  await page.getByRole('combobox', { name: 'Activo' }).fill('msft')
+  await expect(page.getByText('No hay compras de ese valor en esta cuenta.')).toBeVisible()
   await expectScreenQuality(page, 'dividend-refused')
 })

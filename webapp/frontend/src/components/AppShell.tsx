@@ -1,5 +1,5 @@
 import { ChevronDown, Ellipsis, Plus, X } from 'lucide-react'
-import { Suspense, useEffect, useState } from 'react'
+import { Suspense, useEffect, useRef, useState } from 'react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
 import { useSignedInUser } from '../auth/context'
 import {
@@ -236,14 +236,56 @@ function BottomBar() {
   )
 }
 
-function Notice() {
-  const { notice, dismissNotice } = useData()
+/** How long a notice stays on screen, and the least it keeps once the pointer or focus leaves it. */
+const NOTICE_MS = 7000
+const NOTICE_RESUME_MS = 2000
+
+/**
+ * One notice. Its countdown pauses while the pointer is over it or the keyboard is inside it,
+ * and resumes with what was left. Keyed by the text, so a new notice starts with a fresh count.
+ */
+function NoticeToast({ text, onDismiss }: { text: string; onDismiss: () => void }) {
+  const [hovered, setHovered] = useState(false)
+  const [focused, setFocused] = useState(false)
+  const remaining = useRef(NOTICE_MS)
+  const paused = hovered || focused
 
   useEffect(() => {
-    if (!notice) return
-    const timer = window.setTimeout(dismissNotice, 7000)
-    return () => window.clearTimeout(timer)
-  }, [notice, dismissNotice])
+    if (paused) return
+    const startedAt = Date.now()
+    const timer = window.setTimeout(onDismiss, remaining.current)
+    return () => {
+      window.clearTimeout(timer)
+      remaining.current = Math.max(NOTICE_RESUME_MS, remaining.current - (Date.now() - startedAt))
+    }
+  }, [paused, onDismiss])
+
+  return (
+    <div
+      data-paused={paused ? '' : undefined}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      onFocus={() => setFocused(true)}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocused(false)
+      }}
+      className="pointer-events-auto flex max-w-md items-start gap-3 rounded-2xl bg-primary py-3 pl-4 pr-2 text-[0.95rem] text-on-primary shadow-float"
+    >
+      <p className="py-0.5">{text}</p>
+      <button
+        type="button"
+        onClick={onDismiss}
+        aria-label="Cerrar aviso"
+        className="grid size-7 shrink-0 place-items-center rounded-full opacity-70 hover:opacity-100 focus-visible:outline-on-primary"
+      >
+        <X size={16} aria-hidden="true" />
+      </button>
+    </div>
+  )
+}
+
+function Notice() {
+  const { notice, dismissNotice } = useData()
 
   return (
     <div
@@ -251,19 +293,7 @@ function Notice() {
       aria-live="polite"
       className="pointer-events-none fixed inset-x-4 bottom-24 z-30 flex justify-center lg:inset-x-auto lg:bottom-8 lg:right-8"
     >
-      {notice && (
-        <div className="pointer-events-auto flex max-w-md items-start gap-3 rounded-2xl bg-primary py-3 pl-4 pr-2 text-[0.95rem] text-on-primary shadow-float">
-          <p className="py-0.5">{notice}</p>
-          <button
-            type="button"
-            onClick={dismissNotice}
-            aria-label="Cerrar aviso"
-            className="grid size-7 shrink-0 place-items-center rounded-full opacity-70 hover:opacity-100 focus-visible:outline-on-primary"
-          >
-            <X size={16} aria-hidden="true" />
-          </button>
-        </div>
-      )}
+      {notice && <NoticeToast key={notice} text={notice} onDismiss={dismissNotice} />}
     </div>
   )
 }

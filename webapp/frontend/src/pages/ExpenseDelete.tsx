@@ -32,7 +32,10 @@ function Confirmation({ expense, accounts }: { expense: Expense; accounts: Accou
         message={
           <>
             Se borrará por completo y no podrás recuperarlo.
-            {account && ` El Saldo de ${account.name} subirá ${formatMoney(expense.amount)}.`}
+            {account &&
+              (expense.date < account.openingDate
+                ? ' Es un gasto histórico. El saldo de la cuenta no cambiará.'
+                : ` El Saldo de ${account.name} subirá ${formatMoney(expense.amount)}.`)}
           </>
         }
         cancel={{ to: '/expenses', label: 'Cancelar' }}

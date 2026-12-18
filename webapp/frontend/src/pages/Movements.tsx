@@ -162,6 +162,7 @@ function MovementsView({ view, preferences }: { view: MovementViewName; preferen
 
       <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_44rem] xl:gap-5">
         <MovementFilters
+          compact={view === 'all'}
           filter={filter}
           accounts={known}
           canClear={!atRest}
