@@ -2,7 +2,7 @@ import { useCallback } from 'react'
 import { currentAccount } from '../accounts/api'
 import { announceMovementsRevision } from '../movements/revision'
 import { useNavigateWithNotice, type ScreenNotice } from '../lib/notice'
-import { cancelledNotice, confirmedNotice, ruleNotice, type RuleChange } from './notices'
+import { cancelledNotice, cancelledPendingNotice, confirmedNotice, ruleNotice, type RuleChange } from './notices'
 
 /** What every change on a full screen of Pagos recurrentes ends with: back to the list, with a notice. */
 export function useAfterRecurringPaymentChange() {
@@ -36,5 +36,10 @@ export function useAfterRecurringPaymentChange() {
     [toList],
   )
 
-  return { afterRuleChange, afterConfirmation, afterCancellation }
+  const afterCancellingPending = useCallback(
+    (title: string, count: number) => toList(cancelledPendingNotice(title, count)),
+    [toList],
+  )
+
+  return { afterRuleChange, afterConfirmation, afterCancellation, afterCancellingPending }
 }

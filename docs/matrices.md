@@ -126,7 +126,7 @@ El único actor de todos los casos es el Usuario; sus scripts actúan con su tok
 | Editar pago recurrente | `/recurring-payments/:id/edit` | N2 |
 | Eliminar pago recurrente | `/recurring-payments/:id/delete` | N2 |
 | Confirmar ocurrencia de pago | `/recurring-payments/occurrences/:id/confirm` | N2 |
-| Cancelar ocurrencia de pago | `/recurring-payments/occurrences/:id/cancel` | N2 |
+| Cancelar ocurrencia de pago | `/recurring-payments/occurrences/:id/cancel`, `/recurring-payments/:id/cancel-pending` | N2 |
 
 ### Panel
 
@@ -281,7 +281,7 @@ Es una de las rutas de autenticación exceptuadas del requisito de sesión.
 | Editar pago recurrente | Sí | `PUT /api/recurring-payments/{id}` | `recurring_payments` | api-service, api-db | N2 |
 | Eliminar pago recurrente | Sí | `DELETE /api/recurring-payments/{id}` | `recurring_payments` | api-service, api-db | N2 |
 | Confirmar ocurrencia de pago | Sí | `POST /api/recurring-payments/occurrences/{id}/confirm` | `recurring_payment_occurrences`, `expenses` | api-service, api-db | N2 |
-| Cancelar ocurrencia de pago | Sí | `POST /api/recurring-payments/occurrences/{id}/cancel` | `recurring_payment_occurrences` | api-service, api-db | N2 |
+| Cancelar ocurrencia de pago | Sí | `POST /api/recurring-payments/occurrences/{id}/cancel`, `POST /api/recurring-payments/{id}/cancel-pending` | `recurring_payment_occurrences` | api-service, api-db | N2 |
 
 ### Panel
 

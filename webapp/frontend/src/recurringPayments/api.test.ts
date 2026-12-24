@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { NotFoundError, RequestError, SessionEndedError } from '../lib/http'
 import {
   cancelOccurrence,
+  cancelPendingOccurrences,
   confirmOccurrence,
   createRecurringPayment,
   deleteRecurringPayment,
@@ -223,6 +224,17 @@ describe('confirmOccurrence and cancelOccurrence', () => {
     expect(path).toBe('/api/recurring-payments/occurrences/11/cancel')
     expect(init.method).toBe('POST')
     expect(init.body).toBeUndefined()
+  })
+
+  it('cancels every pending reservation of a rule and says how many', async () => {
+    const fetch = vi.fn().mockResolvedValue(json(200, { cancelled: 13 }))
+    vi.stubGlobal('fetch', fetch)
+
+    await expect(cancelPendingOccurrences(4, 'csrf')).resolves.toEqual({ ok: true, value: 13 })
+
+    const [path, init] = fetch.mock.calls[0]
+    expect(path).toBe('/api/recurring-payments/4/cancel-pending')
+    expect(init.method).toBe('POST')
   })
 
   it('says so when the occurrence is gone or the session ended', async () => {

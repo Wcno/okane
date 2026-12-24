@@ -229,6 +229,17 @@ export function deleteRecurringPayment(id: number, csrfToken: string): Promise<O
   })
 }
 
+/** Cancels every pending reservation of a rule at once; resolves with how many there were. */
+export function cancelPendingOccurrences(id: number, csrfToken: string): Promise<Outcome<number, RecurringPaymentField>> {
+  return write({
+    method: 'POST',
+    path: `/api/recurring-payments/${id}/cancel-pending`,
+    csrfToken,
+    gone: RULE_GONE,
+    read: async (response) => ((await response.json()) as { cancelled: number }).cancelled,
+  })
+}
+
 export function confirmOccurrence(
   id: number,
   confirmation: Confirmation,

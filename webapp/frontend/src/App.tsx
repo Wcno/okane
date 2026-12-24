@@ -34,6 +34,7 @@ import { Menu } from './pages/Menu'
 import { Movements } from './pages/Movements'
 import { OccurrenceCancel } from './pages/OccurrenceCancel'
 import { OccurrenceConfirm } from './pages/OccurrenceConfirm'
+import { PendingCancel } from './pages/PendingCancel'
 import { RecurringPaymentCreate } from './pages/RecurringPaymentCreate'
 import { RecurringPaymentDelete } from './pages/RecurringPaymentDelete'
 import { RecurringPaymentEdit } from './pages/RecurringPaymentEdit'
@@ -137,6 +138,7 @@ export default function App() {
             <Route path="/recurring-payments/occurrences/:id/cancel" element={<OccurrenceCancel />} />
             <Route path="/recurring-payments/:id/edit" element={<RecurringPaymentEdit />} />
             <Route path="/recurring-payments/:id/delete" element={<RecurringPaymentDelete />} />
+            <Route path="/recurring-payments/:id/cancel-pending" element={<PendingCancel />} />
             <Route path="/settings" element={<Settings />} />
             <Route path="/incomes" element={<Movements view="income" />} />
             <Route path="/incomes/create" element={<IncomeCreate />} />

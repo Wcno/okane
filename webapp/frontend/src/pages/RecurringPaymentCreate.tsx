@@ -35,6 +35,7 @@ export function RecurringPaymentCreate() {
       ) : (
         <RecurringPaymentEditor
           idPrefix="rule"
+          isNew
           initial={{
             description: '',
             amount: '',

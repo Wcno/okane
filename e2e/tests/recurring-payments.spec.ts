@@ -11,6 +11,12 @@ function panamaDay(daysAgo = 0) {
 
 const firstOfThisMonth = () => `${panamaDay().slice(0, 8)}01`
 
+/** The first day of the month `count` months before this one in Panama. */
+function monthsBack(count: number) {
+  const [year = 0, month = 0] = panamaDay().split('-').map(Number)
+  return new Date(Date.UTC(year, month - 1 - count, 1)).toISOString().slice(0, 10)
+}
+
 /** Fails the test if the page ever opens a browser alert, confirm or prompt. */
 function forbidBrowserDialogs(page: Page) {
   page.on('dialog', (dialog) => {
@@ -262,11 +268,76 @@ test('creating a rule shows what is wrong without losing what was typed', async 
   await page.getByRole('button', { name: 'Crear pago recurrente' }).click()
   await expect(page.getByText('Escribe un monto mayor que cero')).toBeVisible()
   await expect(page.getByText('Elige la Categoría del pago.')).toBeVisible()
-  await expect(page.getByText('Escribe un día del mes entre 1 y 31.')).toBeVisible()
+  const dayError = page.getByText('Escribe un día del mes entre 1 y 31.')
+  await expect(dayError).toBeVisible()
+  // The error sits right under its own field, not under "Desde".
+  const [day, start, message] = await Promise.all([
+    page.getByLabel('Día del mes').boundingBox(),
+    page.getByLabel('Desde').boundingBox(),
+    dayError.boundingBox(),
+  ])
+  if (!day || !start || !message) throw new Error('A field or its error is not on screen')
+  expect(message.y).toBeGreaterThanOrEqual(day.y + day.height)
+  expect(message.x).toBeLessThan(day.x + day.width)
+  if (start.y > day.y + day.height) expect(message.y).toBeLessThan(start.y)
+  else expect(message.x + message.width).toBeLessThanOrEqual(start.x)
   await expect(page.getByLabel('Monto', { exact: true })).toBeFocused()
   await expectScreenQuality(page, 'recurring-create-errors')
   await expect(page.getByLabel('Día del mes')).toHaveValue('32')
 })
+
+test('a start more than twelve months back is refused', async ({ page }) => {
+  await signUp(page.request)
+  await createAccount(page.request)
+
+  await page.goto('/recurring-payments/create')
+  await expect(page.getByLabel('Desde')).toHaveAttribute('min', monthsBack(12))
+  await page.getByLabel('Monto', { exact: true }).fill('45')
+  await page.getByText('Servicios', { exact: true }).click()
+  await page.getByLabel('Día del mes').fill('1')
+  await page.getByLabel('Desde').fill('1926-01-01')
+  await page.getByRole('button', { name: 'Crear pago recurrente' }).click()
+  await expect(page.getByText(/Un pago recurrente puede empezar hasta 12 meses atrás\. Elige una fecha desde el 1 /)).toBeVisible()
+  await expect(page.getByLabel('Desde')).toBeFocused()
+  await expectScreenQuality(page, 'recurring-create-start-too-old')
+  await page.goto('/recurring-payments')
+  await expect(page.getByRole('heading', { name: 'Aún no tienes pagos recurrentes' })).toBeVisible()
+})
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  test(`every reservation of a rule created by mistake is cancelled at once in ${colorScheme}`, async ({ page }) => {
+    forbidBrowserDialogs(page)
+    await page.emulateMedia({ colorScheme })
+    await signUp(page.request)
+    await createAccount(page.request, { name: 'Cuenta corriente', opening_balance: '1000.00' })
+
+    await page.goto('/recurring-payments/create')
+    await page.getByLabel('Monto', { exact: true }).fill('100')
+    await page.getByText('Vivienda', { exact: true }).click()
+    await page.getByLabel('Día del mes').fill('1')
+    await page.getByLabel('Descripción').fill('Alquiler')
+    await page.getByLabel('Desde').fill(monthsBack(2))
+    await expect(page.getByText('Se crearán 3 reservas: una por cada mes desde esa fecha, incluido este.')).toBeVisible()
+    await expectScreenQuality(page, `recurring-create-reservation-count-${colorScheme}`)
+    await page.getByRole('button', { name: 'Crear pago recurrente' }).click()
+
+    await expect(reviewLink(page, 'Alquiler')).toHaveCount(3)
+    await expectScreenQuality(page, `recurring-list-cancel-all-${colorScheme}`)
+    await page.getByRole('link', { name: 'Cancelar las 3 reservas de Alquiler' }).click()
+    await expect(page).toHaveURL(/\/recurring-payments\/\d+\/cancel-pending$/)
+    await expect(page.getByText(/^3 reservas pendientes · Del 1 .* al 1 /)).toBeVisible()
+    await expect(page.getByText('$300.00')).toBeVisible()
+    await expectScreenQuality(page, `recurring-cancel-pending-${colorScheme}`)
+    await page.getByRole('button', { name: 'Cancelar reservas' }).click()
+
+    await expect(page.getByRole('status').filter({ hasText: 'Cancelaste' })).toHaveText(
+      'Cancelaste 3 reservas de Alquiler. Su dinero quedó libre y no se registró ningún gasto.',
+    )
+    await expect(reviewLink(page, 'Alquiler')).toHaveCount(0)
+    await page.goto('/accounts')
+    await expect(accountRow(page, 'Cuenta corriente')).toContainText('$1,000.00')
+  })
+}
 
 test('without a spending or savings Account the screens say what to do first', async ({ page }) => {
   await signUp(page.request)

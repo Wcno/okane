@@ -5,6 +5,7 @@ from rest_framework import serializers
 from rest_framework.exceptions import NotFound
 
 from accounts import clock
+from accounts.dates import spanish_day
 from accounts.models import Account
 from accounts.serializers import DecimalStringField, amount_messages, messages
 from categories import rules as category_rules
@@ -21,9 +22,15 @@ from expenses.serializers import (
     DESCRIPTION_TOO_LONG,
     StrictIntegerField,
 )
+from recurring_payments import schedule
 from recurring_payments.models import RecurringPayment, RecurringPaymentOccurrence
 
 START_DATE_INVALID = "Escribe la fecha de inicio del pago, por ejemplo 2026-12-01."
+# Every month since the start gets a reservation, so an old date by mistake would create many.
+MAX_MONTHS_BACK = 12
+START_DATE_TOO_OLD = (
+    f"Un pago recurrente puede empezar hasta {MAX_MONTHS_BACK} meses atrás. Elige una fecha desde el {{earliest}}."
+)
 DAY_INVALID = "Elige el día del mes en que vence el pago, de 1 a 31."
 DATE_BEFORE_RESERVATION = "La fecha no puede ser anterior a la entrada de la reserva ({entered})."
 
@@ -84,6 +91,15 @@ class RecurringPaymentSerializer(serializers.Serializer):
         if account is None:
             raise NotFound
         return account
+
+    def validate_start_date(self, value):
+        # A rule kept since before the limit can still be corrected with its own date.
+        if self.instance is not None and self.instance.start_date == value:
+            return value
+        earliest = schedule.months_back(clock.today(), MAX_MONTHS_BACK)
+        if value < earliest:
+            raise serializers.ValidationError(START_DATE_TOO_OLD.format(earliest=spanish_day(earliest)))
+        return value
 
     def validate(self, data):
         account = data.pop("account_id")

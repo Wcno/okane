@@ -189,6 +189,10 @@ los Saldos iniciales y el Rendimiento mensual está en el
 - La regla guarda fecha de inicio, monto, Cuenta, Categoría y día mensual.
   El primer vencimiento es el primero igual o posterior al inicio; un día
   inexistente se ajusta al último del mes. No se rellenan meses previos al inicio.
+- El inicio puede estar hasta 12 meses atrás, contados desde el primer día del
+  mes: el 24 dic 2026 la fecha más antigua es el 1 dic 2025. Una anterior
+  responde `400` en `start_date` y no crea la regla ni reservas. Una regla que ya
+  tenía un inicio más antiguo se puede editar mientras no cambie esa fecha.
 - Antes de responder cifras financieras se materializan las ocurrencias desde
   el inicio hasta el fin del mes actual, incluyendo meses sin uso. Una restricción
   única por regla y mes evita duplicados concurrentes. Se puede reutilizar este
@@ -244,6 +248,11 @@ los Saldos iniciales y el Rendimiento mensual está en el
   ocurrencia del Usuario para abrir sus pantallas desde un enlace. Confirmar
   acepta `amount`, `account_id` y `date`, todos opcionales; cancelar no lleva cuerpo.
   Ambas responden con la ocurrencia.
+- `POST /api/recurring-payments/{id}/cancel-pending` cancela de una vez todas las
+  ocurrencias pendientes de la regla, vencidas o no, para deshacer una regla
+  creada por error. No lleva cuerpo, acepta una regla ya eliminada, no materializa
+  meses nuevos y responde `{"cancelled": n}`; repetirlo responde `0`. No elimina la
+  regla ni crea Gastos. Una regla ajena o inexistente responde `404`.
 - Saldo o Disponible negativos se informan, sin bloquear un Gasto válido. No
   existe una opción de Configuración para activar cobros automáticos o bloqueos.
 

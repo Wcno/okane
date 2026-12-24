@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Account } from '../accounts/api'
-import { validateConfirmation, validateRecurringPayment, type RecurringPaymentDraft } from './form'
+import { earliestStart, reservationsUntilNow, validateConfirmation, validateRecurringPayment, type RecurringPaymentDraft } from './form'
 
 const account = (patch: Partial<Account> = {}): Account => ({
   id: 3,
@@ -45,6 +45,21 @@ describe('validateRecurringPayment', () => {
 
   it('allows a start date in the future', () => {
     expect(validateRecurringPayment({ ...draft, startDate: '2027-01-01' }, { accounts }).ok).toBe(true)
+  })
+
+  it('takes a start up to twelve months back, by whole months', () => {
+    expect(earliestStart()).toBe('2025-12-01')
+    expect(validateRecurringPayment({ ...draft, startDate: '2025-12-01' }, { accounts }).ok).toBe(true)
+    expect(validateRecurringPayment({ ...draft, startDate: '2025-11-30' }, { accounts })).toEqual({
+      ok: false,
+      errors: { startDate: ['Un pago recurrente puede empezar hasta 12 meses atrás. Elige una fecha desde el 1 dic 2025.'] },
+    })
+  })
+
+  it('keeps the older start of a rule that already had it', () => {
+    const kept = { accounts, currentStart: '2020-03-01' }
+    expect(validateRecurringPayment({ ...draft, startDate: '2020-03-01' }, kept).ok).toBe(true)
+    expect(validateRecurringPayment({ ...draft, startDate: '2020-03-02' }, kept).ok).toBe(false)
   })
 
   it('names every field that is wrong', () => {
@@ -112,5 +127,24 @@ describe('validateConfirmation', () => {
       ok: false,
       errors: { amount: [expect.any(String)], accountId: [expect.any(String)] },
     })
+  })
+})
+
+describe('reservationsUntilNow', () => {
+  it('counts one a month from the first due day through this month', () => {
+    expect(reservationsUntilNow({ dayOfMonth: '5', startDate: '2025-12-01' })).toBe(13)
+    expect(reservationsUntilNow({ dayOfMonth: '5', startDate: '2026-10-05' })).toBe(3)
+    // October's day 5 was already past at the start.
+    expect(reservationsUntilNow({ dayOfMonth: '5', startDate: '2026-10-06' })).toBe(2)
+    expect(reservationsUntilNow({ dayOfMonth: '31', startDate: '2026-09-30' })).toBe(4)
+    expect(reservationsUntilNow({ dayOfMonth: '31', startDate: '2026-12-02' })).toBe(1)
+  })
+
+  it('says none for a future start or a draft that cannot be saved', () => {
+    expect(reservationsUntilNow({ dayOfMonth: '5', startDate: '2027-01-01' })).toBe(0)
+    expect(reservationsUntilNow({ dayOfMonth: '', startDate: '2026-10-05' })).toBe(0)
+    expect(reservationsUntilNow({ dayOfMonth: '32', startDate: '2026-10-05' })).toBe(0)
+    expect(reservationsUntilNow({ dayOfMonth: '5', startDate: '2006-12-01' })).toBe(0)
+    expect(reservationsUntilNow({ dayOfMonth: '5', startDate: '' })).toBe(0)
   })
 })
