@@ -26,6 +26,7 @@ MOVEMENTS_CREATE = PersonalToken.Scope.MOVEMENTS_CREATE
 ROUTES = {
     "/api/v1/accounts": {"GET": FINANCE_READ},
     "/api/v1/budgets": {"GET": FINANCE_READ},
+    "/api/v1/categories": {"GET": FINANCE_READ},
     "/api/v1/movements": {"GET": FINANCE_READ, "POST": MOVEMENTS_CREATE},
 }
 # Besides what every forwarded call carries, a write names its operation.
@@ -67,24 +68,35 @@ def _bearer(request):
     return header[len(BEARER) :].strip() or None
 
 
-@csrf_exempt
-def public_api(request):
+def admit(request):
+    """Return the live token of the request and None, or None and the response that refuses it.
+
+    An admitted request counts towards the limit of its token.
+    """
     origin = request.META["REMOTE_ADDR"]
     wait = invalid_token_limit.seconds_until_allowed("", origin)
     if wait:
-        return _too_many(TOO_MANY_INVALID_TOKENS, wait)
+        return None, _too_many(TOO_MANY_INVALID_TOKENS, wait)
 
     bearer = _bearer(request)
     token = tokens.authenticate(bearer) if bearer else None
     if token is None:
         if bearer:
             invalid_token_limit.record("", origin)
-        return _unauthorized()
+        return None, _unauthorized()
 
     # Counted before the route is judged: the limit is on the token, not on what it asks for.
     wait = tokens.wait_after_counting(token)
     if wait:
-        return _too_many(TOO_MANY_REQUESTS, wait)
+        return None, _too_many(TOO_MANY_REQUESTS, wait)
+    return token, None
+
+
+@csrf_exempt
+def public_api(request):
+    token, refusal = admit(request)
+    if refusal is not None:
+        return refusal
 
     methods = ROUTES.get(request.path)
     if methods is None:

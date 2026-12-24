@@ -134,7 +134,7 @@ class PermissionAndRoutingTests(PublicApiTestCase):
         _, write_only = self.token(WRITE)
 
         self.assertEqual(self.post("/api/v1/movements", read_only).status_code, 403)
-        for path in ("/api/v1/accounts", "/api/v1/budgets", "/api/v1/movements"):
+        for path in ("/api/v1/accounts", "/api/v1/budgets", "/api/v1/categories", "/api/v1/movements"):
             with self.subTest(path=path):
                 self.assertEqual(self.get(path, write_only).status_code, 403)
         self.assertEqual(self.api_service.received, [])

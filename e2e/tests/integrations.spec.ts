@@ -112,7 +112,32 @@ test('the public API checks permissions, validates, and answers a retry with the
   expect(balance).toBe('987.50')
   expect((await asScript(reader, '/api/v1/movements?page_size=201')).status).toBe(400)
   const documented = await (await fetch(baseURL + '/api/v1/openapi.json')).json()
-  expect(Object.keys(documented.paths)).toEqual(['/api/v1/accounts', '/api/v1/budgets', '/api/v1/movements'])
+  expect(Object.keys(documented.paths)).toEqual(['/api/v1/accounts', '/api/v1/budgets', '/api/v1/categories', '/api/v1/movements'])
+})
+
+test('an assistant records an Expense through the connector and its retry does not repeat it', async ({ page }) => {
+  await signUp(page.request)
+  const account = await createAccount(page.request, { name: 'Banco General', opening_date: '2026-01-01' })
+  await page.goto('/settings/integrations')
+  const secret = await createTokenInScreen(page, 'Claude', ['Leer datos financieros', 'Crear Movimientos'])
+  const callTool = async (name: string, args: Record<string, unknown> = {}) => {
+    const body = { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name, arguments: args } }
+    const answer = await asScript(secret, '/mcp', { method: 'POST', body })
+    expect(answer.status).toBe(200)
+    return (await answer.json()).result
+  }
+
+  const prepared = (await callTool('prepare_expense')).structuredContent
+  expect(prepared.accounts).toEqual([{ id: account.id, name: 'Banco General', type: 'spending' }])
+  const food = prepared.categories.find((category: { name: string }) => category.name === 'Alimentación')
+  const expense = { operation_id: prepared.operation_id, amount: '4.50', account_id: account.id, category_id: food.id, description: 'Café' }
+
+  expect((await callTool('create_expense', { ...expense, amount: '0' })).isError).toBe(true)
+  expect((await callTool('create_expense', expense)).structuredContent).toMatchObject({ created: true, expense: { amount: '4.50', date: prepared.today } })
+  expect((await callTool('create_expense', expense)).structuredContent.created).toBe(false)
+
+  const feed = await (await asScript(secret, '/api/v1/movements')).json()
+  expect(feed.results).toMatchObject([{ type: 'expense', amount: '4.50', description: 'Café' }])
 })
 
 test('the Google Apps Script example reuses its key when it retries and follows the HTTP contract', async ({ page }) => {

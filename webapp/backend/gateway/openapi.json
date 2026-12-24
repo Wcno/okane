@@ -312,6 +312,100 @@
         }
       }
     },
+    "/api/v1/categories": {
+      "get": {
+        "operationId": "listCategories",
+        "summary": "Categorías propias, archivadas o no",
+        "description": "Requiere `finance:read`. Un Gasto nuevo solo admite una Categoría sin archivar. No se pagina.",
+        "responses": {
+          "200": {
+            "description": "Las Categorías del Usuario.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "results"
+                  ],
+                  "properties": {
+                    "results": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Category"
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "results": [
+                    {
+                      "id": 2,
+                      "name": "Alimentación",
+                      "key": "food",
+                      "icon": "utensils",
+                      "has_records": true,
+                      "archived_at": null
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token ausente, inválido o revocado.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Detail"
+                },
+                "example": {
+                  "detail": "authentication_required"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "El token no tiene el permiso necesario.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Detail"
+                },
+                "example": {
+                  "detail": "forbidden",
+                  "required_scope": "finance:read"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Más de 120 peticiones por minuto con este token, o demasiados tokens inválidos desde este origen. No consume claves de idempotencia.",
+            "headers": {
+              "Retry-After": {
+                "description": "Segundos que debe esperar el cliente.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Errors"
+                },
+                "example": {
+                  "errors": {
+                    "form": [
+                      "Este token superó las 120 peticiones por minuto. Espera y vuelve a intentarlo."
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/movements": {
       "get": {
         "operationId": "listMovements",
@@ -956,6 +1050,38 @@
           }
         }
       },
+      "Category": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "name": {
+            "type": "string"
+          },
+          "key": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Clave del catálogo inicial; nula en las creadas por el Usuario."
+          },
+          "icon": {
+            "type": "string"
+          },
+          "has_records": {
+            "type": "boolean"
+          },
+          "archived_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
       "Movement": {
         "type": "object",
         "properties": {
@@ -1133,8 +1259,7 @@
           "category_id": {
             "type": "integer",
             "minimum": 1,
-            "maximum": 8,
-            "description": "Categoría del catálogo (consúltala en la aplicación)."
+            "description": "Una Categoría sin archivar de `GET /api/v1/categories`."
           },
           "amount": {
             "type": "string",
