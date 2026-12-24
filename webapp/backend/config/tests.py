@@ -52,6 +52,20 @@ class HttpsBehindProxyTests(TestCase):
         self.assertFalse(plain.cookies["csrftoken"]["secure"])
 
 
+class TransportSecurityTests(SimpleTestCase):
+    def test_over_https_browsers_are_told_to_stay_on_https_for_a_year(self):
+        with override_settings(**https_settings(True)):
+            response = self.client.get("/api/v1/openapi.json", headers={"X-Forwarded-Proto": "https"})
+
+        self.assertEqual(response.headers["Strict-Transport-Security"], "max-age=31536000")
+
+    def test_over_http_nothing_is_said(self):
+        with override_settings(**https_settings(False)):
+            response = self.client.get("/api/v1/openapi.json", headers={"X-Forwarded-Proto": "https"})
+
+        self.assertNotIn("Strict-Transport-Security", response.headers)
+
+
 class MailSettingsTests(SimpleTestCase):
     def settings_for(self, host):
         return mail_settings(

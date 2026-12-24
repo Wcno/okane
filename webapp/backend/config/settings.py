@@ -42,6 +42,8 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    # Before WhiteNoise, so the files it serves carry the policy too.
+    "config.middleware.ContentSecurityPolicyMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
@@ -125,3 +127,5 @@ LOGGING = {
 # The built frontend. WhiteNoise serves its files; client-side routes fall back
 # to its entry page (spa.views).
 WHITENOISE_ROOT = Path(env("FRONTEND_DIST", str(BASE_DIR.parent / "frontend" / "dist")))
+# Vite names every file in assets/ after its content, so a copy never goes stale.
+WHITENOISE_IMMUTABLE_FILE_TEST = r"^/assets/"

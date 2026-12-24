@@ -45,6 +45,13 @@ www.okane.page, okane-utp.northcentralus.cloudapp.azure.com {
 }
 ```
 
+Over HTTPS, `webapp` sends `Strict-Transport-Security` for one year, without
+subdomains: a browser that visited the site refuses plain HTTP during that
+time. Every response also carries `Content-Security-Policy-Report-Only`
+(`config/middleware.py`). It blocks nothing yet; the browser console names what
+an enforced policy would block. Files under `/assets/` are cached as immutable,
+since their names change with their content.
+
 At Name.com, `okane.page` has an `A` record to 52.159.112.185 and `www` a
 `CNAME` to `okane.page`. Caddy obtains and renews both certificates.
 
