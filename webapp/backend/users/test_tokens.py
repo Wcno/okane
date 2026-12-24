@@ -6,6 +6,7 @@ from gateway.tests import StubApiServiceMixin
 from gateway.upstream import api_service
 from users import recovery, tokens
 from users.models import PersonalToken, User
+from users.token_views import NAME_INVALID
 from users.tests import PASSWORD, AuthTestCase
 
 NEW_PASSWORD = "staple-battery-horse"
@@ -70,6 +71,15 @@ class CreateAndListTests(TokenTestCase):
 
                 self.assertEqual(response.status_code, 400)
         self.assertEqual(PersonalToken.objects.count(), 0)
+
+    def test_a_name_that_cannot_be_stored_is_rejected(self):
+        for name in ("\ud800", "Hoja\0"):
+            with self.subTest(name=ascii(name)):
+                response = self.create(name=name)
+
+                self.assertEqual(response.status_code, 400)
+                self.assertEqual(response.json(), {"errors": {"name": [NAME_INVALID]}})
+        self.assertFalse(PersonalToken.objects.exists())
 
     def test_managing_tokens_needs_a_session_and_a_csrf_token(self):
         anonymous = Client(enforce_csrf_checks=True)

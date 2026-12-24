@@ -1,3 +1,4 @@
+import json
 from datetime import UTC, datetime, timedelta
 from unittest import mock
 
@@ -294,6 +295,37 @@ class SessionExpiryTests(AuthTestCase):
         self.now += timedelta(days=14, seconds=1)
 
         self.assertIsNone(self.current_user())
+
+
+class MalformedRequestTests(AuthTestCase):
+    UNREADABLE = "No pudimos leer los datos enviados. Recarga la página e inténtalo de nuevo."
+
+    def send(self, path, body):
+        return self.client.post(
+            path, data=body, content_type="application/json", headers={"X-CSRFToken": self.csrf_token()}
+        )
+
+    def test_text_that_cannot_be_stored_is_a_form_error(self):
+        for path in ("/auth/register", "/auth/login", "/auth/forgot-password", "/auth/reset-password"):
+            for bad in ("\ud800", "\0"):
+                for field in ("email", "password", "token"):
+                    fields = {"email": "ana@example.com", "password": PASSWORD, "token": "1-x"}
+                    body = json.dumps({**fields, field: fields[field] + bad})
+                    with self.subTest(path=path, bad=bad, field=field):
+                        response = self.send(path, body)
+
+                        # A field the form does not read is ignored, whatever it holds.
+                        self.assertLess(response.status_code, 500)
+                        if (path, field) in (("/auth/register", "password"), ("/auth/login", "email")):
+                            self.assertEqual(response.json(), {"errors": {"form": [self.UNREADABLE]}})
+
+    def test_json_that_cannot_be_read_is_a_form_error(self):
+        for body in ("[" * 200_000, '{"email": ' + "1" * 5_000 + "}", "{"):
+            with self.subTest(length=len(body)):
+                response = self.send("/auth/login", body)
+
+                self.assertEqual(response.status_code, 400)
+                self.assertEqual(response.json(), {"errors": {"form": [self.UNREADABLE]}})
 
 
 class LogoutTests(AuthTestCase):

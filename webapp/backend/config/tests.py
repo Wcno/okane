@@ -1,3 +1,8 @@
+import io
+import json
+import logging
+from unittest import mock
+
 from django.core.exceptions import ImproperlyConfigured
 from django.test import Client, SimpleTestCase, TestCase, override_settings, tag
 
@@ -75,3 +80,25 @@ class PublicOriginTests(SimpleTestCase):
         for value in ("okane.example", "ftp://okane.example", "https://okane.example/app", "https://", "https://a@okane.example", "https://okane.example?x=1"):
             with self.subTest(value=value), self.assertRaises(ImproperlyConfigured):
                 public_origin(value)
+
+
+@tag("database")
+class ServerErrorLogTests(TestCase):
+    def test_an_unhandled_exception_leaves_its_traceback_on_the_console_without_the_password(self):
+        console = io.StringIO()
+        handler = next(iter(logging.getLogger("django.request").handlers), logging.StreamHandler())
+        client = Client(raise_request_exception=False)
+        with (
+            mock.patch.object(handler, "stream", console),
+            mock.patch("users.views.authenticate", side_effect=RuntimeError("boom")),
+        ):
+            response = client.post(
+                "/auth/login",
+                json.dumps({"email": "ana@example.com", "password": PASSWORD}),
+                content_type="application/json",
+            )
+
+        self.assertEqual(response.status_code, 500)
+        self.assertIn("Traceback", console.getvalue())
+        self.assertIn("RuntimeError: boom", console.getvalue())
+        self.assertNotIn(PASSWORD, console.getvalue())

@@ -4,8 +4,6 @@ Every response carries the current CSRF token: the cookie is HttpOnly, so the
 frontend reads the token here and sends it back in `X-CSRFToken`.
 """
 
-import json
-
 from django.contrib.auth import (
     authenticate,
     login,
@@ -19,6 +17,7 @@ from django.http import HttpResponse, JsonResponse
 from django.middleware.csrf import get_token
 from django.views.decorators.http import require_http_methods, require_POST, require_safe
 
+from config.incoming import is_storable, read_json
 from gateway.erasure import erase_financial_data
 from users import recovery, tokens
 from users.models import User, normalize_email
@@ -73,8 +72,8 @@ def too_many_attempts(wait, message):
 def read_json_object(request):
     """Return the JSON object sent, or None if the body is anything else."""
     try:
-        data = json.loads(request.body)
-    except (UnicodeDecodeError, json.JSONDecodeError):
+        data = read_json(request.body)
+    except ValueError:
         return None
     return data if isinstance(data, dict) else None
 
@@ -85,7 +84,7 @@ def read_fields(request, *names):
     if data is None:
         return None
     values = [data.get(name, "") for name in names]
-    if not all(isinstance(value, str) for value in values):
+    if not all(isinstance(value, str) and is_storable(value) for value in values):
         return None
     return values
 

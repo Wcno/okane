@@ -5,6 +5,7 @@ from unittest import mock
 from django.db import connection
 from django.test import TransactionTestCase, override_settings, tag
 
+from config.rest import CHARACTER_NOT_ALLOWED
 from erasure.models import ErasedUser
 from expenses.models import Expense
 from expenses.tests import TODAY, ExpenseApiTestCase
@@ -63,12 +64,32 @@ class MovementTypeTests(PublicApiTestCase):
         self.assertEqual({row["type"] for row in feed["results"]}, set(bodies))
 
     def test_an_unknown_type_or_a_body_that_is_not_an_object_is_a_validation_error(self):
-        for body in ({"type": "gift"}, {}, [1], "text"):
+        for body in ({"type": "gift"}, {}, [1], "text", {"type": []}, {"type": {}}):
             with self.subTest(body=body):
                 response = self.send(body)
 
                 self.assertEqual(response.status_code, 400)
         self.assertEqual(IdempotencyRecord.objects.count(), 0)
+
+    def test_text_that_cannot_be_stored_is_a_validation_error_in_spanish(self):
+        account = self.account()
+        response = self.send(self.expense_body(account, description="Caf\udfff"))
+
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(response.json(), {"errors": {"description": [CHARACTER_NOT_ALLOWED]}})
+        self.assertEqual(Expense.objects.count(), 0)
+        self.assertEqual(IdempotencyRecord.objects.count(), 0)
+
+    def test_json_nested_without_end_is_a_validation_error(self):
+        for body in ("[" * 200_000, '{"type": "expense", "description": ' + "[" * 20_000 + "]" * 20_000 + "}"):
+            with self.subTest(length=len(body)):
+                response = self.client.post(
+                    MOVEMENTS, data=body, content_type="application/json",
+                    headers={"X-Okane-Service-Key": "expected-key", "X-Okane-User-Id": "1", "Idempotency-Key": "k"},
+                )
+
+                self.assertEqual(response.status_code, 400)
+                self.assertIn("errors", response.json())
 
 
 class IdempotencyTests(PublicApiTestCase):

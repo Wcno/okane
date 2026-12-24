@@ -35,7 +35,8 @@ def forward(request):
 def relay(request, user_id, extra_headers=()):
     """Rebuild the call from scratch for api-service, on behalf of `user_id` when there is one."""
     headers = {
-        name: request.headers[name]
+        # The bytes the client sent: a header outside ASCII is for api-service to judge.
+        name: request.headers[name].encode("latin-1")
         for name in (*FORWARDED_REQUEST_HEADERS, *extra_headers)
         if name in request.headers
     }

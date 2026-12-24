@@ -15,6 +15,7 @@ from django.http import HttpResponse, JsonResponse
 from django.utils import timezone
 from django.views.decorators.csrf import csrf_exempt
 
+from config.incoming import read_json
 from gateway.public_api import FINANCE_READ, MOVEMENTS_CREATE, admit
 from gateway.upstream import api_service, service_headers
 
@@ -104,6 +105,7 @@ OPERATION_ID_REUSED = (
     "Ya hay un Gasto registrado con ese operation_id y otros datos. No se guardó nada nuevo. Si querías "
     "repetir ese mismo Gasto, ya está hecho. Si es otro, pide un operation_id nuevo con prepare_expense."
 )
+EXPENSE_UNREADABLE = "Los datos del Gasto no se pueden leer. Envía cada campo como lo describe create_expense."
 UNKNOWN_FIELDS = "Estos campos no existen: {names}."
 ACCOUNT_NOT_FOUND = "No existe esa Cuenta. Usa un account_id de prepare_expense."
 READ_FAILED = "Okane no respondió. Vuelve a intentarlo en unos segundos."
@@ -191,13 +193,18 @@ def create_expense(token, arguments):
     if unknown:
         raise ToolError(UNKNOWN_FIELDS.format(names=", ".join(sorted(unknown))))
 
+    try:
+        # Escaped to ASCII, so api-service is the one that judges characters it cannot store.
+        content = json.dumps({"type": "expense", **expense})
+    except RecursionError:
+        raise ToolError(EXPENSE_UNREADABLE) from None
     response = _ask_api_service(
         token,
         "POST",
         "/api/v1/movements",
         WRITE_UNCERTAIN,
-        headers={"Idempotency-Key": operation_id},
-        json={"type": "expense", **expense},
+        headers={"Idempotency-Key": operation_id, "Content-Type": "application/json"},
+        content=content,
     )
     if response.status_code not in (200, 201):
         raise ToolError(_refusal(response))
@@ -274,7 +281,7 @@ def mcp(request):
         return response
 
     try:
-        message = json.loads(request.body)
+        message = read_json(request.body)
     except ValueError:
         return _error(None, PARSE_ERROR, "Parse error", status=400)
     # Batches left the protocol in 2025-06-18, so a list is not a valid message.

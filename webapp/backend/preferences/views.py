@@ -1,6 +1,5 @@
 """`GET, PUT /api/settings/preferences`: the User's visual preferences (docs/contratos.md)."""
 
-import json
 from datetime import date
 
 import httpx
@@ -8,6 +7,7 @@ from django.conf import settings
 from django.http import JsonResponse
 from django.views.decorators.http import require_http_methods
 
+from config.incoming import read_json
 from gateway.upstream import api_service, service_headers
 from preferences.models import (
     DASHBOARD_SECTIONS,
@@ -135,8 +135,8 @@ def preferences(request):
         return JsonResponse(as_json(UserPreferences.objects.filter(user=user).first() or UserPreferences()))
 
     try:
-        data = json.loads(request.body)
-    except (UnicodeDecodeError, json.JSONDecodeError):
+        data = read_json(request.body)
+    except ValueError:
         data = None
     if not isinstance(data, dict):
         return JsonResponse({"errors": {"form": [UNREADABLE]}}, status=400)
