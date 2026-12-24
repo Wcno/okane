@@ -571,8 +571,10 @@ Ampliación aprobada por el equipo el 2026-12-15 ([#88](https://github.com/Wcno/
   y costo por el promedio previo; la próxima compra no mezcla el precio de
   venta con el costo. Una Posición que llega a cero reinicia su costo.
 - Una comisión de compra se incorpora al costo; una de venta reduce el
-  efectivo recibido. Agrupar un Activo de varias Cuentas suma unidades y
-  costos, y calcula un promedio ponderado; no promedia promedios sin pesos.
+  efectivo recibido, y puede superar el monto de la venta: el Saldo baja por la
+  diferencia, como cobra el bróker al vender una Posición casi sin valor.
+  Agrupar un Activo de varias Cuentas suma unidades y costos, y calcula un
+  promedio ponderado; no promedia promedios sin pesos.
   El valor agrupado suma los valores de cada Cuenta redondeados a centavos.
   Así la distribución coincide con `positions_value`, incluso con fracciones.
 - El porcentaje de una Posición usa como denominador el valor total de las
