@@ -84,7 +84,7 @@ contar los intentos por cliente, y envía sus cookies solo por HTTPS. Tras cinco
 o desde una misma dirección, en 15 minutos, `/auth/login` responde `429` con
 `Retry-After` hasta que termina la ventana. `/auth/forgot-password` cuenta cada
 solicitud de la misma forma, aparte de los inicios de sesión. `/auth/register`
-admite `REGISTRATIONS_PER_ORIGIN` registros por dirección en esos 15 minutos, 10
+admite `REGISTRATIONS_PER_ORIGIN` registros por dirección en esos 15 minutos, 40
 por defecto.
 
 Un enlace de recuperación de contraseña sirve una sola vez, durante

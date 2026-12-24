@@ -93,7 +93,7 @@ CSRF_COOKIE_SAMESITE = "Lax"
 globals().update(https_settings(env("DJANGO_HTTPS", "false").lower() == "true"))
 
 # Users one address may register in 15 minutes (users/throttling.py).
-REGISTRATIONS_PER_ORIGIN = max(1, int(env("REGISTRATIONS_PER_ORIGIN", "10")))
+REGISTRATIONS_PER_ORIGIN = max(1, int(env("REGISTRATIONS_PER_ORIGIN", "40")))
 
 # Password reset links are built on PUBLIC_ORIGIN and stop working
 # PASSWORD_RESET_MINUTES after they are issued (docs/contratos.md).
