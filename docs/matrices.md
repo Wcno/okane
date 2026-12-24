@@ -322,8 +322,8 @@ Es una de las rutas de autenticación exceptuadas del requisito de sesión.
 | Consultar tokens personales | Sí | `GET /api/settings/tokens` | `personal_access_tokens` | webapp, webapp-db | N2 |
 | Crear token personal | Sí | `POST /api/settings/tokens` | `personal_access_tokens` | webapp, webapp-db | N2 |
 | Revocar token personal | Sí | `DELETE /api/settings/tokens/{id}` | `personal_access_tokens` | webapp, webapp-db | N2 |
-| Consultar datos mediante API pública | Entrada autenticada | `GET /api/v1/accounts`, `GET /api/v1/budgets`, `GET /api/v1/movements` | Tablas financieras anteriores | webapp, api-service, ambas BD | N2 |
-| Crear registro mediante API pública | Entrada autenticada | `POST /api/v1/movements` | Tablas financieras, `idempotency_records` | webapp, api-service, ambas BD | N2 |
+| Consultar datos mediante API pública | Entrada autenticada | `GET /api/v1/accounts`, `GET /api/v1/budgets`, `GET /api/v1/categories`, `GET /api/v1/movements`, `POST /mcp` (`prepare_expense`) | Tablas financieras anteriores | webapp, api-service, ambas BD | N2 |
+| Crear registro mediante API pública | Entrada autenticada | `POST /api/v1/movements`, `POST /mcp` (`create_expense`) | Tablas financieras, `idempotency_records` | webapp, api-service, ambas BD | N2 |
 
 Las rutas de Configuración se resuelven en `webapp` con sesión y CSRF.
 La API pública exige token personal; no es acceso anónimo. Los contratos

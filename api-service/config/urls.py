@@ -29,6 +29,7 @@ urlpatterns = [
     # The public API (`/api/v1`): webapp lets only the calls of docs/contratos.md through.
     path("api/v1/accounts", require_safe(accounts.account_collection)),
     path("api/v1/budgets", require_safe(budgets.budget_collection)),
+    path("api/v1/categories", require_safe(categories.category_collection)),
     path("api/v1/movements", public_api.movement_collection),
     path("api/categories", categories.category_collection),
     path("api/categories/<int:category_id>", categories.category_detail),

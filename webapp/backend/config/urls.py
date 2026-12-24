@@ -1,5 +1,6 @@
 from django.urls import path, re_path
 
+from gateway.mcp import mcp
 from gateway.public_api import openapi, public_api
 from gateway.views import forward
 from preferences import views as preferences
@@ -10,7 +11,8 @@ from users import views as auth
 
 # Prefixes owned by the backend (docs/matrices.md). A request under one of them
 # is answered by a backend view or with 404, never with the frontend.
-BACKEND_PREFIXES = ("api", "auth", "users", "internal", "health")
+# `.well-known` answers 404 because the connector offers no OAuth to discover.
+BACKEND_PREFIXES = ("api", "auth", "users", "internal", "health", "mcp", r"\.well-known")
 CLIENT_SIDE_ROUTE = rf"^(?!(?:{'|'.join(BACKEND_PREFIXES)})(?:/|$))"
 
 urlpatterns = [
@@ -27,6 +29,7 @@ urlpatterns = [
     path("auth/password", auth.change_password),
     path("api/v1/openapi.json", openapi),
     re_path(r"^api/v1(?:/|$)", public_api),
+    re_path(r"^mcp/?$", mcp),
     path("api/settings/preferences", preferences.preferences),
     re_path(r"^api/", forward),
     re_path(CLIENT_SIDE_ROUTE, entry_page),

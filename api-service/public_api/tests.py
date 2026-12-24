@@ -212,15 +212,15 @@ class ReadTests(PublicApiTestCase):
         account = self.account()
         self.send(self.expense_body(account))
 
-        for path in ("/api/v1/accounts", "/api/v1/budgets", "/api/v1/movements"):
+        for path in ("/api/v1/accounts", "/api/v1/budgets", "/api/v1/categories", "/api/v1/movements"):
             with self.subTest(path=path):
                 response = self.call("GET", path)
 
                 self.assertEqual(response.status_code, 200, response.content)
         self.assertIn("balance", self.call("GET", "/api/v1/accounts").json()["results"][0])
 
-    def test_v1_reads_have_no_writes_for_accounts_and_budgets(self):
-        for path in ("/api/v1/accounts", "/api/v1/budgets"):
+    def test_v1_reads_have_no_writes_for_accounts_budgets_and_categories(self):
+        for path in ("/api/v1/accounts", "/api/v1/budgets", "/api/v1/categories"):
             with self.subTest(path=path):
                 self.assertEqual(self.call("POST", path, {}).status_code, 405)
 

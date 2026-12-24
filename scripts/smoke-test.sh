@@ -72,9 +72,10 @@ asset=${scripts%%$'\n'*}
 pass "the built assets are served"
 
 [ "$(status_of "$base/api/accounts")" = "401" ] || fail "/api/accounts without a session should answer 401"
-pass "financial calls without a session answer 401"
+[ "$(status_of "$base/mcp")" = "401" ] || fail "/mcp without a token should answer 401"
+pass "financial calls without a session or token answer 401"
 
-for route in /auth/unknown /internal/users/me /api/../internal/users/me /api/../health /assets/missing.js; do
+for route in /auth/unknown /internal/users/me /api/../internal/users/me /api/../health /assets/missing.js /.well-known/oauth-protected-resource; do
   [ "$(status_of "$base$route")" = "404" ] || fail "$route should answer 404"
   page=$(curl -s --path-as-is "$base$route")
   if contains "$page" 'id="root"'; then

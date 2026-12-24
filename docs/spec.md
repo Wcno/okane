@@ -281,7 +281,7 @@ La CI ejecuta las pruebas de cada servicio en cada PR.
 - Verificación del correo al registrarse.
 - Despliegue en un servidor: se decide después de la entrega.
 - Selector manual de tema claro u oscuro; sigue al sistema.
-- OAuth, sincronización automática con Google y escrituras externas para editar/eliminar registros o administrar Cuentas, reglas y Presupuestos.
+- OAuth, sincronización automática con Google y escrituras externas (API o conector) para editar/eliminar registros o administrar Cuentas, reglas y Presupuestos.
 - Predicciones de rentabilidad, proyecciones por Activo y análisis histórico de escenarios.
 
 ## Further Notes
@@ -324,3 +324,9 @@ En Movimientos, por debajo de 640 px los filtros empiezan plegados con un resume
 El CI conserva la compilación de producción y las pruebas del sistema. Se retira la preparación y publicación de la demo estática en GitHub Pages. El despliegue sigue en Azure.
 
 La activación del mercado debe confirmar la recepción de cierres verificados incluso sin posiciones de ejemplo. El despliegue confirma que el script remoto llega al final.
+
+## Conector para Claude (23 de diciembre de 2026)
+
+El Usuario puede dictarle un Gasto a Claude desde cualquier dispositivo y que quede registrado con su computadora apagada ([#111](https://github.com/Wcno/okane/issues/111)). `webapp` ofrece en `/mcp` un servidor MCP que usa los tokens personales, sus permisos y sus límites. Solo prepara y registra Gastos, con las mismas reglas que la aplicación. Repetir una operación no duplica el Gasto. Se conservan los cuatro contenedores. Véanse el [ADR 0007](adr/0007-claude-connector-inside-webapp.md) y la [guía](claude-connector.md).
+
+La API pública permite además consultar las Categorías, necesarias para crear un Gasto.

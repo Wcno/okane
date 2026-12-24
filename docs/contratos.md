@@ -9,7 +9,7 @@ los Saldos iniciales y el Rendimiento mensual está en el
 ## Identidad y aislamiento
 
 - `webapp` obtiene el Usuario de su sesión o del token personal validado en
-  `/api/v1`, elimina cualquier identidad de servicio enviada por el cliente y
+  `/api/v1` o `/mcp`, elimina cualquier identidad de servicio enviada por el cliente y
   construye una nueva petición interna.
   `api-service` verifica la autenticidad de `webapp` mediante una credencial
   interna o firma; recibir un identificador de Usuario no basta.
@@ -482,7 +482,8 @@ Ampliación aprobada por el equipo el 2026-12-15 ([#88](https://github.com/Wcno/
 
 ## API pública autenticada
 
-- Única entrada externa: `webapp`, bajo `/api/v1`, con
+- Única entrada externa: `webapp`, bajo `/api/v1` y el
+  [conector](#conector-para-asistentes), con
   `Authorization: Bearer <token>`. Rechaza token ausente, inválido o revocado
   con `401` y permiso insuficiente con `403`; una cookie no sustituye al token.
   La identidad del cuerpo o cabeceras del cliente nunca elige al Usuario interno.
@@ -496,8 +497,9 @@ Ampliación aprobada por el equipo el 2026-12-15 ([#88](https://github.com/Wcno/
   bloquea tokens junto con las sesiones antes del borrado financiero.
 - Lecturas con `finance:read`: `GET /api/v1/accounts` (incluye Saldos),
   `GET /api/v1/budgets` (incluye gastado, Comprometido y Restante),
+  `GET /api/v1/categories` (sin paginar, archivadas incluidas),
   `GET /api/v1/movements`. Se aplican aislamiento, filtros y paginación.
-  IDs de Categorías y Activos se obtienen desde la aplicación en esta versión.
+  Los IDs de Activos se obtienen desde la aplicación en esta versión.
 - Escritura con `movements:create`: `POST /api/v1/movements` con unión tipada
   por `type`. Campos comunes: `type`, `date`, `description` opcional;
   Ingreso: `account_id, amount` e `income_source_id` opcional; Gasto: `account_id,
@@ -525,6 +527,25 @@ Ampliación aprobada por el equipo el 2026-12-15 ([#88](https://github.com/Wcno/
 - El ejemplo de Google Apps Script usa un token guardado en propiedades del
   script y conserva la misma clave para reintentar una operación. No se entrega
   OAuth, sincronización automática, edición/borrado externo ni gestión de reglas.
+
+## Conector para asistentes
+
+- `POST /mcp` habla el Model Context Protocol sobre Streamable HTTP, revisiones
+  2025-11-25 y 2025-06-18, sin sesiones ni flujo de eventos: cada petición
+  recibe JSON, una notificación `202` y otro método HTTP `405`.
+- Usa los tokens, permisos y límites de `/api/v1`, con los mismos `401` y `429`.
+  Cada mensaje cuenta para el límite del token. Una cabecera `Origin` que no sea
+  la de Okane o la de Claude recibe `403`.
+- `prepare_expense` exige `finance:read`. Devuelve `operation_id` nuevo, `today`
+  en Panamá, y `id` y nombre de las Categorías sin archivar y de las Cuentas de
+  gastos y de ahorro sin archivar. No devuelve Saldos.
+- `create_expense` exige `movements:create`. Recibe `operation_id` (UUID),
+  `amount`, `account_id`, `category_id`, y `date` y `description` opcionales. Crea
+  el Gasto con `POST /api/v1/movements` y usa `operation_id` como clave de
+  idempotencia. Indica en `created` si el Gasto es nuevo o ya estaba registrado.
+- Un rechazo llega como resultado con `isError` y un mensaje en español. Si no se
+  sabe si el Gasto se guardó, el mensaje pide repetir el mismo `operation_id`.
+- `/.well-known/*` responde `404`: no hay OAuth que descubrir.
 
 ## Activos, Posiciones y precios
 

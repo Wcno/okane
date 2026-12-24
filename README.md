@@ -24,7 +24,7 @@ la revisión y la aprobación de la especificación.
 | Área | Estado |
 |---|---|
 | Producto, glosario, matrices de casos de uso y sistema de diseño | Documentados |
-| Especificación, contratos y ADR 0001 a 0006 | Aprobados |
+| Especificación, contratos y ADR 0001 a 0007 | Aprobados |
 | Tickets de implementación | Todos cerrados |
 | Pruebas | Unitarias del frontend, HTTP de ambos servicios, smoke test del stack y Playwright en escritorio y móvil |
 | Producción | VM en Azure con despliegue automático desde `main` ([docs/deployment.md](docs/deployment.md)) |
@@ -228,7 +228,8 @@ fijos de los contenedores.
 | [docs/spec.md](docs/spec.md) | Especificación versionada con 80 historias de usuario |
 | [docs/matrices.md](docs/matrices.md) | 63 casos de uso con rutas, endpoints, tablas y contenedores |
 | [docs/contratos.md](docs/contratos.md) | Contratos verificables y ejemplos numéricos |
-| [docs/adr/](docs/adr/) | Decisiones de arquitectura, ADR 0001 a 0006 |
+| [docs/adr/](docs/adr/) | Decisiones de arquitectura, ADR 0001 a 0007 |
+| [docs/claude-connector.md](docs/claude-connector.md) | Cómo registrar Gastos desde Claude con un token personal |
 | [docs/plan-de-trabajo.md](docs/plan-de-trabajo.md) | Los 25 tickets en un orden de dependencias válido |
 | [docs/team-review.md](docs/team-review.md) | Decisiones aprobadas y las que siguen abiertas |
 | [docs/deployment.md](docs/deployment.md) | VM de producción en Azure, su configuración y el despliegue continuo |
@@ -263,7 +264,8 @@ El navegador se comunica con `webapp`, que valida la sesión y reenvía las
 solicitudes financieras a `api-service` con una credencial interna y la
 identidad del usuario. Los scripts acceden a la API pública en `/api/v1`
 con un token personal en `Authorization: Bearer <token>`. El contrato se
-puede consultar en `/api/v1/openapi.json`.
+puede consultar en `/api/v1/openapi.json`. Claude registra Gastos a través de
+`/mcp` con el mismo tipo de token.
 Véanse los [contratos de la API](docs/contratos.md) y el
 [ADR sobre el punto de entrada](docs/adr/0001-webapp-como-unico-punto-de-entrada.md).
 
