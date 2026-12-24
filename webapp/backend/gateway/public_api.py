@@ -15,6 +15,7 @@ from django.views.decorators.http import require_safe
 
 from gateway.views import relay
 from users import tokens
+from users.client_ip import client_ip
 from users.models import PersonalToken
 from users.throttling import invalid_token_limit
 
@@ -73,14 +74,14 @@ def admit(request):
 
     An admitted request counts towards the limit of its token.
     """
-    origin = request.META["REMOTE_ADDR"]
-    wait = invalid_token_limit.seconds_until_allowed("", origin)
-    if wait:
-        return None, _too_many(TOO_MANY_INVALID_TOKENS, wait)
-
     bearer = _bearer(request)
+    # A valid token passes even when others from its address used up the invalid attempts.
     token = tokens.authenticate(bearer) if bearer else None
     if token is None:
+        origin = client_ip(request)
+        wait = invalid_token_limit.seconds_until_allowed("", origin)
+        if wait:
+            return None, _too_many(TOO_MANY_INVALID_TOKENS, wait)
         if bearer:
             invalid_token_limit.record("", origin)
         return None, _unauthorized()

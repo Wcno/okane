@@ -39,6 +39,7 @@ Pago recurrente pendiente.
 
 - **No conecta o responde 401:** el token está mal copiado o revocado. Cambiar
   la contraseña revoca todos los tokens. Crea otro y vuelve a agregar el
-  conector. Tras cinco intentos con un token inválido hay que esperar 15 minutos.
+  conector. Tras cinco intentos con un token inválido, los siguientes responden
+  429 durante 15 minutos; un token válido funciona de inmediato.
 - **Falta un permiso:** crea un token con los dos permisos.
 - **No aparece una Cuenta:** las archivadas y las de inversión no admiten Gastos.

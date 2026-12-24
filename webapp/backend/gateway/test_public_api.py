@@ -6,6 +6,7 @@ from unittest import mock
 from django.test import Client, TestCase, override_settings, tag
 from django.utils import timezone
 
+from config.https import https_settings
 from gateway import public_api
 from gateway.tests import StubApiServiceMixin
 from users import tokens
@@ -224,15 +225,34 @@ class RateLimitTests(PublicApiTestCase):
         self.assertEqual(self.get("/api/v1/accounts", other).status_code, 200)
 
     def test_repeated_invalid_tokens_from_one_origin_are_limited_like_logins(self):
-        _, secret = self.token()
         for _ in range(MAX_ATTEMPTS):
             self.assertEqual(self.get("/api/v1/accounts", "okt_00000000_wrong").status_code, 401)
 
-        blocked = self.get("/api/v1/accounts", secret)
+        blocked = self.get("/api/v1/accounts", "okt_00000000_wrong")
 
         self.assertEqual(blocked.status_code, 429)
         self.assertGreater(int(blocked.headers["Retry-After"]), 0)
         self.assertEqual(self.api_service.received, [])
+
+    def test_a_valid_token_works_from_an_origin_that_used_up_its_invalid_attempts(self):
+        _, secret = self.token()
+        for _ in range(MAX_ATTEMPTS + 1):
+            self.get("/api/v1/accounts", "okt_00000000_wrong")
+
+        self.assertEqual(self.get("/api/v1/accounts", secret).status_code, 200)
+
+    def test_behind_the_proxy_each_client_has_its_own_count(self):
+        def status(client):
+            return self.get(
+                "/api/v1/accounts", "okt_00000000_wrong", headers={"X-Forwarded-For": client}
+            ).status_code
+
+        with override_settings(**https_settings(True)):
+            for _ in range(MAX_ATTEMPTS):
+                status("198.51.100.1")
+
+            self.assertEqual(status("198.51.100.1"), 429)
+            self.assertEqual(status("198.51.100.2"), 401)
 
     def test_a_missing_token_is_not_counted_as_an_invalid_one(self):
         _, secret = self.token()

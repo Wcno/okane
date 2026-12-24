@@ -1,9 +1,10 @@
 """Settings that follow from serving webapp over HTTPS.
 
 HTTPS reaches webapp only through a reverse proxy that terminates TLS, sets
-`X-Forwarded-Proto` and drops any value the client sent. With HTTPS on,
-Django trusts that header, so CSRF compares origins as `https://host`, and
-the session and CSRF cookies travel only over HTTPS.
+`X-Forwarded-Proto` and `X-Forwarded-For` and drops any value the client sent.
+With HTTPS on, webapp trusts both: CSRF compares origins as `https://host`,
+the session and CSRF cookies travel only over HTTPS, and the limits by origin
+count by the forwarded address (users/client_ip.py).
 """
 
 

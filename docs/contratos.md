@@ -52,6 +52,9 @@ los Saldos iniciales y el Rendimiento mensual está en el
   `429` con `Retry-After` hasta que termine la ventana. Un intento correcto
   posterior a la ventana reinicia la cuenta. El límite no bloquea al Usuario
   de forma permanente ni revela si el correo existe.
+- El origen es la dirección del cliente. Con `WEBAPP_HTTPS=true` es la última de
+  `X-Forwarded-For`, la que agrega el proxy; sin proxy se ignora esa cabecera y
+  se usa la dirección de la conexión.
 - La sesión caduca tras catorce días sin uso. El enlace de restablecimiento
   caduca a la hora de emitirse. Ambos plazos se configuran y documentan.
 - En `/auth/forgot-password` cuenta cada solicitud, porque ninguna puede
@@ -65,7 +68,8 @@ los Saldos iniciales y el Rendimiento mensual está en el
   las demás.
 - `/api/v1` admite hasta 120 peticiones por minuto por token; el exceso recibe
   `429` con `Retry-After` y no consume claves de idempotencia. Los tokens
-  inválidos repetidos desde un mismo origen se limitan como los inicios de sesión.
+  inválidos repetidos desde un mismo origen se limitan como los inicios de sesión;
+  un token válido sigue funcionando aunque su origen haya agotado esos intentos.
 - Estos límites se guardan en `webapp-db`; no requieren un quinto contenedor.
 
 ## Listados y calidad de la interfaz

@@ -154,7 +154,7 @@
             }
           },
           "429": {
-            "description": "Más de 120 peticiones por minuto con este token, o demasiados tokens inválidos desde este origen. No consume claves de idempotencia.",
+            "description": "Más de 120 peticiones por minuto con este token, o este token no es válido y ya hubo demasiados así desde este origen. No consume claves de idempotencia.",
             "headers": {
               "Retry-After": {
                 "description": "Segundos que debe esperar el cliente.",
@@ -285,7 +285,7 @@
             }
           },
           "429": {
-            "description": "Más de 120 peticiones por minuto con este token, o demasiados tokens inválidos desde este origen. No consume claves de idempotencia.",
+            "description": "Más de 120 peticiones por minuto con este token, o este token no es válido y ya hubo demasiados así desde este origen. No consume claves de idempotencia.",
             "headers": {
               "Retry-After": {
                 "description": "Segundos que debe esperar el cliente.",
@@ -379,7 +379,7 @@
             }
           },
           "429": {
-            "description": "Más de 120 peticiones por minuto con este token, o demasiados tokens inválidos desde este origen. No consume claves de idempotencia.",
+            "description": "Más de 120 peticiones por minuto con este token, o este token no es válido y ya hubo demasiados así desde este origen. No consume claves de idempotencia.",
             "headers": {
               "Retry-After": {
                 "description": "Segundos que debe esperar el cliente.",
@@ -623,7 +623,7 @@
             }
           },
           "429": {
-            "description": "Más de 120 peticiones por minuto con este token, o demasiados tokens inválidos desde este origen. No consume claves de idempotencia.",
+            "description": "Más de 120 peticiones por minuto con este token, o este token no es válido y ya hubo demasiados así desde este origen. No consume claves de idempotencia.",
             "headers": {
               "Retry-After": {
                 "description": "Segundos que debe esperar el cliente.",
@@ -874,7 +874,7 @@
             }
           },
           "429": {
-            "description": "Más de 120 peticiones por minuto con este token, o demasiados tokens inválidos desde este origen. No consume claves de idempotencia.",
+            "description": "Más de 120 peticiones por minuto con este token, o este token no es válido y ya hubo demasiados así desde este origen. No consume claves de idempotencia.",
             "headers": {
               "Retry-After": {
                 "description": "Segundos que debe esperar el cliente.",

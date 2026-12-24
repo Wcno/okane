@@ -1,7 +1,11 @@
 from datetime import UTC, datetime, timedelta
 from unittest import mock
 
-from django.test import Client, TestCase, override_settings, tag
+from django.test import Client, RequestFactory, TestCase, override_settings, tag
+
+from config.https import https_settings
+from users.client_ip import client_ip
+from users.throttling import MAX_ATTEMPTS
 
 PASSWORD = "correct-horse-battery"
 
@@ -271,6 +275,51 @@ class LoginRateLimitTests(AuthTestCase):
         self.fail_logins(1)
 
         self.assertEqual(self.login_from("203.0.113.7").status_code, 200)
+
+
+class ClientAddressTests(AuthTestCase):
+    """The address each origin limit counts by, with and without a proxy in front."""
+
+    def address(self, forwarded_for=None):
+        headers = {} if forwarded_for is None else {"X-Forwarded-For": forwarded_for}
+        return client_ip(RequestFactory().get("/", REMOTE_ADDR="172.18.0.1", headers=headers))
+
+    def test_behind_the_proxy_it_is_the_one_the_proxy_saw(self):
+        with override_settings(**https_settings(True)):
+            self.assertEqual(self.address("198.51.100.1"), "198.51.100.1")
+            # A proxy that appends leaves its own reading last; the rest is what the client claims.
+            self.assertEqual(self.address("203.0.113.9, 198.51.100.1"), "198.51.100.1")
+
+    def test_a_missing_or_unreadable_header_falls_back_to_the_connection(self):
+        with override_settings(**https_settings(True)):
+            for forwarded_for in (None, "", "unknown", "198.51.100.1, ", "9" * 300):
+                with self.subTest(forwarded_for=forwarded_for):
+                    self.assertEqual(self.address(forwarded_for), "172.18.0.1")
+
+    def test_without_a_proxy_the_header_is_ignored(self):
+        with override_settings(**https_settings(False)):
+            self.assertEqual(self.address("198.51.100.1"), "172.18.0.1")
+
+    def test_failed_logins_of_one_client_do_not_block_another(self):
+        self.register()
+        with override_settings(**https_settings(True)):
+
+            def login_from(address, email, password):
+                proxy = {"Host": "testserver", "X-Forwarded-Proto": "https", "X-Forwarded-For": address}
+                client = Client(enforce_csrf_checks=True, headers=proxy)
+                token = client.get("/auth/session").json()["csrf_token"]
+                return client.post(
+                    "/auth/login",
+                    {"email": email, "password": password},
+                    content_type="application/json",
+                    headers={**proxy, "X-CSRFToken": token, "Origin": "https://testserver"},
+                ).status_code
+
+            for number in range(MAX_ATTEMPTS):
+                login_from("198.51.100.1", f"nobody{number}@example.com", "wrong-password")
+
+            self.assertEqual(login_from("198.51.100.1", "ana@example.com", PASSWORD), 429)
+            self.assertEqual(login_from("198.51.100.2", "ana@example.com", PASSWORD), 200)
 
 
 class SessionExpiryTests(AuthTestCase):
