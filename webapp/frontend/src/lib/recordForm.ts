@@ -24,6 +24,8 @@ export interface RecordAccount {
 }
 
 export const DESCRIPTION_MAX_LENGTH = 140
+/** The first day an Income or an Expense from before its Account opened may have, as api-service checks it. */
+export const EARLIEST_HISTORICAL_DATE = '2000-01-01'
 
 export const AMOUNT_TOO_LARGE = t('El monto es demasiado grande. El máximo es {max}.', { max: MAX_AMOUNT_TEXT })
 export const AMOUNT_INVALID = t('Escribe un monto mayor que cero, con dos decimales como máximo. Ejemplo: 12.50')

@@ -4,7 +4,7 @@ from rest_framework import serializers
 from rest_framework.exceptions import NotFound
 
 from accounts import clock
-from accounts.dates import spanish_day
+from accounts.dates import DATE_TOO_OLD, is_too_old, spanish_day
 from accounts.models import Account
 from accounts.serializers import (
     AMOUNT_LIMIT,
@@ -99,6 +99,8 @@ class IncomeSerializer(serializers.Serializer):
         if data["date"] > clock.today():
             raise serializers.ValidationError({"date": [DATE_IN_FUTURE]})
         data["historical"] = data["date"] < account.opening_date
+        if is_too_old(data, self.instance):
+            raise serializers.ValidationError({"date": [DATE_TOO_OLD]})
         data["account"] = account
         data["income_source"] = source_rules.assignable(
             self.context["user_id"],

@@ -3,7 +3,7 @@ import type { Account } from '../../accounts/api'
 import { formatDay, todayInPanama } from '../../lib/dates'
 import type { FieldErrors } from '../../lib/http'
 import { borderClassName, fieldClassName } from './fieldStyles'
-import { DESCRIPTION_MAX_LENGTH, type RecordDraft, type RecordField } from '../../lib/recordForm'
+import { DESCRIPTION_MAX_LENGTH, EARLIEST_HISTORICAL_DATE, type RecordDraft, type RecordField } from '../../lib/recordForm'
 import { t } from '../../i18n/t'
 
 export function FieldError({ id, errors }: { id: string; errors?: string[] }) {
@@ -134,6 +134,9 @@ export function AccountAndDateFields({
 }) {
   const id = (name: string) => `${idPrefix}-${name}`
   const chosenAccount = accounts.find((account) => account.id === draft.accountId)
+  const opening = chosenAccount?.openingDate
+  const earliest =
+    opening && (fromReservation || opening < EARLIEST_HISTORICAL_DATE) ? opening : EARLIEST_HISTORICAL_DATE
 
   return (
     <>
@@ -147,7 +150,7 @@ export function AccountAndDateFields({
           describedBy={accountNote ? id('account-note') : undefined}
           onChange={(accountId) => onChange({ accountId })}
         />
-        <DateField {...{ idPrefix, draft, onChange, errors }} />
+        <DateField {...{ idPrefix, draft, onChange, errors }} min={earliest} />
         {chosenAccount && draft.date && draft.date < chosenAccount.openingDate && (
           <p role="status" className="mt-2 text-sm leading-snug text-ink-2">
             {t('Esta fecha es anterior al inicio de la Cuenta ({date}).', { date: formatDay(chosenAccount.openingDate) })}{' '}
@@ -176,7 +179,7 @@ export function DateField({
   errors,
   min,
 }: FieldPart<'date'> & {
-  /** The first day that may be chosen: the start of the Account. */
+  /** The first day that may be chosen, such as the start of the Account. */
   min?: string
 }) {
   const id = `${idPrefix}-date`

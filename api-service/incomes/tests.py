@@ -5,6 +5,8 @@ from unittest import mock
 
 from django.test import TestCase, override_settings, tag
 
+from incomes.models import Income
+
 TODAY = datetime.date(2026, 11, 16)
 
 
@@ -484,6 +486,30 @@ class EditIncomeTests(IncomeApiTestCase):
 
         self.assertEqual(response.status_code, 200, response.content)
         self.assertEqual(self.balance(account), "1060.00")
+
+    def test_a_historical_date_starts_in_the_year_2000(self):
+        account = self.account()
+
+        for date in ("0001-01-01", "1999-12-31"):
+            with self.subTest(date=date):
+                response = self.register(account, date=date)
+
+                self.assert_rejected(response, "date")
+                self.assertIn("1 ene 2000", response.json()["errors"]["date"][0])
+        self.assertEqual(self.registered(account, date="2000-01-01")["date"], "2000-01-01")
+
+    def test_an_account_opened_earlier_takes_its_own_dates(self):
+        account = self.account(opening_date="1995-03-01")
+
+        self.assertEqual(self.registered(account, date="1996-01-01")["date"], "1996-01-01")
+
+    def test_a_record_already_kept_with_an_older_date_can_still_be_corrected(self):
+        account = self.account()
+        income = self.registered(account, date="2000-01-01")
+        Income.objects.filter(pk=income["id"]).update(date=datetime.date(1990, 5, 1))
+
+        self.assertEqual(self.put(income, date="1990-05-01", amount="9.00").status_code, 200)
+        self.assert_rejected(self.put(income, date="1990-05-02"), "date")
 
     def test_applies_the_date_rules_of_a_new_income(self):
         account = self.account(opening_date="2026-11-10")
