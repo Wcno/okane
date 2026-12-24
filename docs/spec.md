@@ -279,6 +279,7 @@ La CI ejecuta las pruebas de cada servicio en cada PR.
 - Metas de ahorro, importación de archivos del banco y alertas por correo.
 - Rendimiento ajustado por tiempo; se usa el rendimiento simple sobre el Aporte neto.
 - Pagos recurrentes con frecuencia distinta de la mensual.
+- Ingresos recurrentes: cada Ingreso se registra cuando llega.
 - Verificación del correo al registrarse.
 - Despliegue en un servidor: se decide después de la entrega.
 - Selector manual de tema claro u oscuro; sigue al sistema.
