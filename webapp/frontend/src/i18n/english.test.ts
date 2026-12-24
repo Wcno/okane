@@ -50,8 +50,8 @@ describe('Okane in English', () => {
       'Food has no budget in November 2026; the expense is recorded anyway.',
     )
     expect(
-      tradeNotice('updated', { type: 'buy', units: '2.00000000', cashAmount: '200.00' }, { symbol: 'AAPL' }, undefined),
-    ).toBe('You saved the purchase of 2 units of AAPL for $200.00.')
+      tradeNotice('updated', { type: 'buy', units: '2.00000000', cashAmount: '200.00', commission: '1.50' }, { symbol: 'AAPL' }, undefined),
+    ).toBe('You saved the purchase of 2 units of AAPL for $200.00 plus $1.50 commission.')
   })
 
   it('names the initial Categories in English without renaming them', () => {

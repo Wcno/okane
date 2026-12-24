@@ -825,6 +825,8 @@ export const en: Record<string, string> = {
   'Compraste': 'You bought',
   'Vendiste': 'You sold',
   'Registraste el dividendo de': 'You recorded the dividend from',
+  '{price} más {commission} de comisión': '{price} plus {commission} commission',
+  '{price} menos {commission} de comisión': '{price} minus {commission} commission',
   'la compra de {amount}': 'the purchase of {amount}',
   'la venta de {amount}': 'the sale of {amount}',
   'el dividendo de {amount}': 'the dividend from {amount}',
