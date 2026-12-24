@@ -4,7 +4,7 @@ from rest_framework import serializers
 from rest_framework.exceptions import NotFound
 
 from accounts import clock
-from accounts.dates import spanish_day
+from accounts.dates import DATE_TOO_OLD, is_too_old, spanish_day
 from accounts.models import Account
 from accounts.serializers import (
     AMOUNT_LIMIT,
@@ -113,6 +113,8 @@ class ExpenseSerializer(serializers.Serializer):
         data["historical"] = data["date"] < account.opening_date
         if data["historical"] and self.is_reserved_payment():
             raise serializers.ValidationError({"date": [DATE_BEFORE_ACCOUNT.format(opening_date=spanish_day(account.opening_date))]})
+        if is_too_old(data, self.instance):
+            raise serializers.ValidationError({"date": [DATE_TOO_OLD]})
         data["account"] = account
         return data
 

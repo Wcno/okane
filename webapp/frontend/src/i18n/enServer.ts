@@ -6,6 +6,7 @@
 export const serverMessages: Record<string, string> = {
   // Shared by every record
   'La fecha no puede ser futura. Elige hoy o un día anterior.': 'The date cannot be in the future. Choose today or an earlier day.',
+  'La fecha no puede ser anterior al 1 ene 2000.': 'The date cannot be before Jan 1, 2000.',
   'La fecha no puede ser anterior al inicio del registro de la Cuenta ({date}).': 'The date cannot be before the start of the records of the account ({date}).',
   'La fecha no puede ser anterior al inicio del registro de la Cuenta {name} ({date}).': 'The date cannot be before the start of the records of the account {name} ({date}).',
   'La descripción debe ser texto.': 'The description must be text.',

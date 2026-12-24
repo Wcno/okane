@@ -94,7 +94,9 @@ los Saldos iniciales y el Rendimiento mensual está en el
 - Las Transferencias, operaciones de inversión y confirmaciones de reservas
   requieren Cuentas abiertas en esa fecha, incluso al editar el Gasto confirmado.
   Un Ingreso o Gasto ordinario anterior
-  al inicio se guarda como histórico y no modifica el Saldo inicial.
+  al inicio se guarda como histórico y no modifica el Saldo inicial. Un histórico
+  no admite fechas anteriores al 1 de enero de 2000; uno guardado antes con una
+  fecha menor se puede corregir sin cambiarla.
 - Montos de Ingresos, Gastos y Transferencias son positivos; comisiones y tasa
   de ahorro admiten cero. Saldos y resultados derivados pueden ser negativos.
   Una compra requiere unidades y precio positivos; un Dividendo, monto positivo.
