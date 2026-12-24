@@ -43,6 +43,7 @@ class AccessAttempt(models.Model):
         LOGIN = "login"
         PASSWORD_RECOVERY = "password_recovery"
         INVALID_TOKEN = "invalid_token"
+        REGISTRATION = "registration"
 
     class Scope(models.TextChoices):
         EMAIL = "email"

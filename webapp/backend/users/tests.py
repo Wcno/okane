@@ -5,6 +5,7 @@ from django.test import Client, RequestFactory, TestCase, override_settings, tag
 
 from config.https import https_settings
 from users.client_ip import client_ip
+from users.models import User
 from users.throttling import MAX_ATTEMPTS
 
 PASSWORD = "correct-horse-battery"
@@ -123,6 +124,57 @@ class RegisterTests(AuthTestCase):
         )
 
         self.assertEqual(response.status_code, 403)
+
+
+@override_settings(REGISTRATIONS_PER_ORIGIN=3)
+class RegistrationLimitTests(AuthTestCase):
+    def setUp(self):
+        super().setUp()
+        self.now = datetime(2026, 11, 16, 9, 0, tzinfo=UTC)
+        clock = mock.patch("django.utils.timezone.now", side_effect=lambda: self.now)
+        clock.start()
+        self.addCleanup(clock.stop)
+
+    def register_from(self, origin, email, password=PASSWORD):
+        client = Client(enforce_csrf_checks=True, REMOTE_ADDR=origin)
+        return self.register(email, password, client=client)
+
+    def register_many(self, count, origin="203.0.113.7"):
+        return [
+            self.register_from(origin, f"user{number}@example.com").status_code for number in range(count)
+        ]
+
+    def test_one_origin_can_only_register_so_many_users_in_the_window(self):
+        self.assertEqual(self.register_many(3), [201, 201, 201])
+
+        refused = self.register_from("203.0.113.7", "one-more@example.com")
+
+        self.assertEqual(refused.status_code, 429)
+        self.assertGreater(int(refused.headers["Retry-After"]), 0)
+        self.assertIn("form", refused.json()["errors"])
+        self.assertFalse(User.objects.filter(email="one-more@example.com").exists())
+        self.assertEqual(self.register_from("203.0.113.8", "other@example.com").status_code, 201)
+
+    def test_the_limit_ends_with_its_window(self):
+        self.register_many(3)
+        self.now += timedelta(minutes=15, seconds=1)
+
+        self.assertEqual(self.register_from("203.0.113.7", "later@example.com").status_code, 201)
+
+    def test_trying_emails_already_used_counts_but_a_form_to_correct_does_not(self):
+        self.register_from("203.0.113.8", "taken@example.com")
+        for _ in range(4):
+            self.assertEqual(self.register_from("203.0.113.7", "ana@example.com", "short").status_code, 400)
+        for _ in range(3):
+            self.assertEqual(self.register_from("203.0.113.7", "taken@example.com").status_code, 400)
+
+        self.assertEqual(self.register_from("203.0.113.7", "taken@example.com").status_code, 429)
+
+    def test_registering_does_not_use_up_the_failed_logins(self):
+        self.register_many(3)
+        client = Client(enforce_csrf_checks=True, REMOTE_ADDR="203.0.113.7")
+
+        self.assertEqual(self.login("user0@example.com", client=client).status_code, 200)
 
 
 class LoginTests(AuthTestCase):

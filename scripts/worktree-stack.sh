@@ -29,8 +29,9 @@ fi
 project="okane-$(basename "$root" | tr -c 'a-z0-9\n' '-')"
 
 [ -f .env ] || cp .env.example .env
-sed -i '/^COMPOSE_PROJECT_NAME=/d; /^WEBAPP_PORT=/d' .env
-printf 'COMPOSE_PROJECT_NAME=%s\nWEBAPP_PORT=%s\n' "$project" "$port" >>.env
+# The browser tests register one User per test from this address.
+sed -i '/^COMPOSE_PROJECT_NAME=/d; /^WEBAPP_PORT=/d; /^REGISTRATIONS_PER_ORIGIN=/d' .env
+printf 'COMPOSE_PROJECT_NAME=%s\nWEBAPP_PORT=%s\nREGISTRATIONS_PER_ORIGIN=100000\n' "$project" "$port" >>.env
 
 cat >compose.override.yaml <<'YAML'
 # Written by scripts/worktree-stack.sh for this worktree only; never commit it.
