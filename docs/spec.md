@@ -240,7 +240,7 @@ El vocabulario es el de `GLOSSARY.md`. Los 63 casos de uso, con sus rutas y endp
 
 **Acceso y calidad transversal**
 
-- Contraseñas de al menos diez caracteres, respuestas de acceso que no revelan si un correo existe y límite de intentos en inicio de sesión, recuperación y tokens. La sesión y el enlace de restablecimiento caducan en plazos configurados. `/api/v1` limita las peticiones por token. Los valores están en [contratos](contratos.md); se aplican en #5, #6 y #32.
+- Contraseñas de al menos diez caracteres, respuestas de acceso que no revelan si un correo existe y límite de intentos en inicio de sesión, registro, recuperación y tokens. La sesión y el enlace de restablecimiento caducan en plazos configurados. `/api/v1` limita las peticiones por token. Los valores están en [contratos](contratos.md); se aplican en #5, #6 y #32.
 - Los listados se paginan con un tamaño por defecto y un máximo. Toda pantalla se opera con teclado, cumple contraste, tiene estado vacío y de error, y se verifica en teléfono y PC en ambos temas. Es criterio de aceptación de cada ticket con interfaz, no una historia aparte.
 
 **Orden de construcción**

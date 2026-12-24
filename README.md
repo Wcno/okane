@@ -83,7 +83,9 @@ un proxy inverso que termina TLS, reenvía `Host` y define `X-Forwarded-Proto` y
 contar los intentos por cliente, y envía sus cookies solo por HTTPS. Tras cinco inicios de sesión fallidos seguidos para un correo,
 o desde una misma dirección, en 15 minutos, `/auth/login` responde `429` con
 `Retry-After` hasta que termina la ventana. `/auth/forgot-password` cuenta cada
-solicitud de la misma forma, aparte de los inicios de sesión.
+solicitud de la misma forma, aparte de los inicios de sesión. `/auth/register`
+admite `REGISTRATIONS_PER_ORIGIN` registros por dirección en esos 15 minutos, 40
+por defecto.
 
 Un enlace de recuperación de contraseña sirve una sola vez, durante
 `PASSWORD_RESET_MINUTES` minutos, 60 por defecto. Se arma sobre
@@ -199,6 +201,9 @@ npm ci
 npx playwright install chromium
 npm test
 ```
+
+Cada prueba registra sus propios Usuarios desde la misma dirección: antes de
+levantar el stack, define `REGISTRATIONS_PER_ORIGIN=100000` en `.env`.
 
 Define `E2E_BASE_URL` para probar un stack en otro puerto. El catálogo de
 ejemplo no genera cotizaciones. Las pruebas simulan las respuestas del

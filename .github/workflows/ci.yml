@@ -119,7 +119,10 @@ jobs:
           persist-credentials: false
 
       - name: Configure the stack from the documented example
-        run: cp .env.example .env
+        # Every browser test registers its own Users from the same address.
+        run: |
+          cp .env.example .env
+          sed -i 's/^REGISTRATIONS_PER_ORIGIN=.*/REGISTRATIONS_PER_ORIGIN=100000/' .env
 
       - name: Build and start the four containers
         run: docker compose up --build --detach --wait --wait-timeout 240 --scale price-refresher=0

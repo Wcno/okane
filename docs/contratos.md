@@ -55,6 +55,10 @@ los Saldos iniciales y el Rendimiento mensual está en el
 - El origen es la dirección del cliente. Con `WEBAPP_HTTPS=true` es la última de
   `X-Forwarded-For`, la que agrega el proxy; sin proxy se ignora esa cabecera y
   se usa la dirección de la conexión.
+- `/auth/register` admite 40 registros completos desde un mismo origen en
+  quince minutos, para que quepa un salón de clases, configurables con `REGISTRATIONS_PER_ORIGIN`; el siguiente
+  responde `429` con `Retry-After` y no crea al Usuario. Cuenta también el que
+  encuentra el correo ocupado; un formulario por corregir no cuenta.
 - La sesión caduca tras catorce días sin uso. El enlace de restablecimiento
   caduca a la hora de emitirse. Ambos plazos se configuran y documentan.
 - En `/auth/forgot-password` cuenta cada solicitud, porque ninguna puede

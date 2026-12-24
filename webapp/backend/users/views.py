@@ -22,7 +22,7 @@ from gateway.erasure import erase_financial_data
 from users import recovery, tokens
 from users.client_ip import client_ip
 from users.models import User, normalize_email
-from users.throttling import login_limit, recovery_limit
+from users.throttling import login_limit, recovery_limit, registration_limit
 
 INVALID_EMAIL = "Escribe un correo válido, por ejemplo ana@ejemplo.com."
 EMAIL_TAKEN = (
@@ -138,6 +138,11 @@ def register(request):
     if errors:
         return validation_errors(errors)
 
+    origin = client_ip(request)
+    wait = registration_limit.seconds_until_allowed("", origin)
+    if wait:
+        return too_many_attempts(wait, TOO_MANY_REQUESTS)
+    registration_limit.record("", origin)
     try:
         with transaction.atomic():
             user = User.objects.create_user(email, password)
