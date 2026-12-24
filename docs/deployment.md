@@ -28,8 +28,10 @@ for Students; East US and Central US do not offer it to this subscription.
 The VM is x86-64, so images built on GitHub-hosted runners run unchanged.
 
 Caddy terminates TLS and forwards to `127.0.0.1:8000`. It passes `Host`,
-sets `X-Forwarded-Proto` and replaces any value the client sent, which is
-what `WEBAPP_HTTPS=true` requires. `www.okane.page` and the Azure name
+sets `X-Forwarded-Proto` and `X-Forwarded-For` and replaces any value the
+client sent, which is what `WEBAPP_HTTPS=true` requires. Do not add
+`trusted_proxies`: Caddy would then keep addresses sent by the client, and the
+attempt limits count by that address. `www.okane.page` and the Azure name
 redirect permanently to `https://okane.page`.
 
 ```caddyfile

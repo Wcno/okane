@@ -21,6 +21,7 @@ from django.views.decorators.http import require_http_methods, require_POST, req
 
 from gateway.erasure import erase_financial_data
 from users import recovery, tokens
+from users.client_ip import client_ip
 from users.models import User, normalize_email
 from users.throttling import login_limit, recovery_limit
 
@@ -153,7 +154,7 @@ def login_view(request):
     if credentials is None:
         return validation_errors({"form": [UNREADABLE_REQUEST]})
     email, password = credentials
-    origin = request.META["REMOTE_ADDR"]
+    origin = client_ip(request)
 
     wait = login_limit.seconds_until_allowed(email, origin)
     if wait:
@@ -188,7 +189,7 @@ def forgot_password(request):
 
     # The limit and the answer are the same whether or not the email belongs
     # to a User.
-    origin = request.META["REMOTE_ADDR"]
+    origin = client_ip(request)
     wait = recovery_limit.seconds_until_allowed(email, origin)
     if wait:
         return too_many_attempts(wait, TOO_MANY_REQUESTS)
@@ -225,7 +226,7 @@ def reset_password(request):
         logout(request)
     # Using a link is the correct attempt that restarts both counts: whoever
     # reads the mailbox may sign in, or ask again, without waiting.
-    origin = request.META["REMOTE_ADDR"]
+    origin = client_ip(request)
     login_limit.clear(user.email, origin)
     recovery_limit.clear(user.email, origin)
     return session_state(request)

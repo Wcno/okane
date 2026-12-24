@@ -77,10 +77,10 @@ definir `WEBAPP_BIND=0.0.0.0` para entrar desde otros dispositivos.
 Una sesión termina tras `SESSION_IDLE_DAYS` días sin uso, 14 por defecto;
 `docker compose exec webapp python manage.py clearsessions` borra las vencidas.
 Define `WEBAPP_HTTPS=true` cuando `webapp` se sirva por HTTPS. Esa opción supone
-un proxy inverso que termina TLS, reenvía `Host` y define `X-Forwarded-Proto`,
-descartando cualquier valor que haya enviado el cliente. `webapp` confía
-entonces en ese encabezado para comprobar el origen en CSRF y envía sus cookies
-solo por HTTPS. Tras cinco inicios de sesión fallidos seguidos para un correo,
+un proxy inverso que termina TLS, reenvía `Host` y define `X-Forwarded-Proto` y
+`X-Forwarded-For`, descartando cualquier valor que haya enviado el cliente.
+`webapp` confía entonces en esos encabezados para comprobar el origen en CSRF y
+contar los intentos por cliente, y envía sus cookies solo por HTTPS. Tras cinco inicios de sesión fallidos seguidos para un correo,
 o desde una misma dirección, en 15 minutos, `/auth/login` responde `429` con
 `Retry-After` hasta que termina la ventana. `/auth/forgot-password` cuenta cada
 solicitud de la misma forma, aparte de los inicios de sesión.
