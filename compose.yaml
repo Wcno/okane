@@ -53,7 +53,7 @@ services:
   webapp-db:
     # Official images come through the AWS public mirror: same digests as Docker
     # Hub, without the anonymous pull limit that CI runners hit there.
-    image: public.ecr.aws/docker/library/postgres:17-alpine
+    image: public.ecr.aws/docker/library/postgres:19-alpine
     container_name: webapp-db
     environment:
       POSTGRES_DB: okane_webapp
@@ -129,7 +129,7 @@ services:
     restart: unless-stopped
 
   api-db:
-    image: public.ecr.aws/docker/library/postgres:17-alpine
+    image: public.ecr.aws/docker/library/postgres:19-alpine
     container_name: api-db
     environment:
       POSTGRES_DB: okane_api
