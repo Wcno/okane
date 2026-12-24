@@ -4,6 +4,7 @@ import { primaryButtonClassName } from '../components/buttons'
 import { FormAlert } from '../components/FormAlert'
 import { useAuth } from './context'
 import { afterSignIn, type ReturnState } from './redirect'
+import { t } from '../i18n/t'
 
 /** Waits for webapp to say who is signed in; offers a retry if it cannot be reached. */
 export function SessionGate() {
@@ -11,14 +12,14 @@ export function SessionGate() {
   if (state.status === 'loading') return null
   if (state.status === 'unavailable') {
     return (
-      <AuthLayout title="No pudimos abrir Okane">
+      <AuthLayout title={t('No pudimos abrir Okane')}>
         <FormAlert>{state.message}</FormAlert>
         <button
           type="button"
           onClick={reload}
           className={`${primaryButtonClassName} mt-5`}
         >
-          Reintentar
+          {t('Reintentar')}
         </button>
       </AuthLayout>
     )

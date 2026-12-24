@@ -3,13 +3,14 @@ import type { Account } from '../../accounts/api'
 import { getIncome, type Income } from '../../incomes/api'
 import { incomesBack } from '../../incomes/presentation'
 import { OneRecordScreen, type OneRecordWording } from '../record/OneRecordScreen'
+import { t } from '../../i18n/t'
 
 const wording: OneRecordWording = {
   back: incomesBack,
-  loading: 'Cargando el ingreso…',
+  loading: t('Cargando el ingreso…'),
   notHere: {
-    title: 'No encontramos este ingreso',
-    text: 'Puede que lo hayas eliminado o que la dirección esté incompleta. Vuelve a tus ingresos para elegirlo de la lista.',
+    title: t('No encontramos este ingreso'),
+    text: t('Puede que lo hayas eliminado o que la dirección esté incompleta. Vuelve a tus ingresos para elegirlo de la lista.'),
   },
 }
 

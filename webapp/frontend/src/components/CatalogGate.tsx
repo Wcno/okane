@@ -6,6 +6,7 @@ import { setSourceCatalog } from '../incomeSources/catalog'
 import { useLoaded } from '../lib/useLoaded'
 import { useData } from '../state/context'
 import { Pending } from './screen/Screen'
+import { t } from '../i18n/t'
 
 /** Loads the Categories and the Income Sources before any screen names one; a failure can be retried. */
 export function CatalogGate({ children }: { children: ReactNode }) {
@@ -18,6 +19,6 @@ export function CatalogGate({ children }: { children: ReactNode }) {
     }
   })
 
-  if (state.status !== 'ready') return <Pending state={state} retry={retry} loading="Cargando Okane…" />
+  if (state.status !== 'ready') return <Pending state={state} retry={retry} loading={t('Cargando Okane…')} />
   return <>{children}</>
 }

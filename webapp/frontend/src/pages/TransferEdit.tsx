@@ -7,6 +7,7 @@ import { TransferEditor } from '../components/transfers/TransferEditor'
 import { updateTransfer, type Transfer } from '../transfers/api'
 import { transferAccounts, transfersBack } from '../transfers/presentation'
 import { useAfterTransferChange } from '../transfers/useAfterTransferChange'
+import { t } from '../i18n/t'
 
 function EditForm({ transfer, accounts }: { transfer: Transfer; accounts: Account[] }) {
   const { csrfToken } = useSignedInUser()
@@ -16,7 +17,7 @@ function EditForm({ transfer, accounts }: { transfer: Transfer; accounts: Accoun
 
   return (
     <>
-      <ScreenHeader title="Editar transferencia" back={transfersBack} />
+      <ScreenHeader title={t('Editar transferencia')} back={transfersBack} />
       <TransferEditor
         initial={{
           amount: transfer.amount,
@@ -28,15 +29,15 @@ function EditForm({ transfer, accounts }: { transfer: Transfer; accounts: Accoun
         accounts={transferAccounts(accounts, kept)}
         save={(input) => updateTransfer(transfer.id, input, csrfToken)}
         onSaved={(saved) => afterChange('updated', saved)}
-        submitLabel="Guardar cambios"
-        submittingLabel="Guardando…"
+        submitLabel={t('Guardar cambios')}
+        submittingLabel={t('Guardando…')}
         accountNote={
           touchesArchived
-            ? 'Una de estas Cuentas está archivada. Puedes corregir la transferencia, pero ya no se ofrece para transferencias nuevas.'
+            ? t('Una de estas Cuentas está archivada. Puedes corregir la transferencia, pero ya no se ofrece para transferencias nuevas.')
             : undefined
         }
       >
-        <DeleteLink to={`/transfers/${transfer.id}/delete`}>Eliminar esta transferencia</DeleteLink>
+        <DeleteLink to={`/transfers/${transfer.id}/delete`}>{t('Eliminar esta transferencia')}</DeleteLink>
       </TransferEditor>
     </>
   )
@@ -45,7 +46,7 @@ function EditForm({ transfer, accounts }: { transfer: Transfer; accounts: Accoun
 /** Corrects a Transfer: any field, including either Account. Both Balances follow. */
 export function TransferEdit() {
   return (
-    <OneTransferScreen title="Editar transferencia">
+    <OneTransferScreen title={t('Editar transferencia')}>
       {(transfer, accounts) => <EditForm key={transfer.id} transfer={transfer} accounts={accounts} />}
     </OneTransferScreen>
   )

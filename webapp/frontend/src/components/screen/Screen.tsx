@@ -7,16 +7,17 @@ import { canQuickRegister } from '../../navigation'
 import type { Loaded } from '../../lib/useLoaded'
 import { smallSecondaryButtonClassName } from '../buttons'
 import { FormAlert } from '../FormAlert'
+import { t } from '../../i18n/t'
 
 export const cardClassName = 'rounded-card border border-line bg-surface p-5 shadow-card lg:p-6'
 
 export function ScreenUnavailable() {
   return (
     <div role="alert" className="space-y-3">
-      <h1 className="text-xl font-semibold">No pudimos abrir esta pantalla</h1>
-      <p className="text-ink-2">Comprueba tu conexión y vuelve a cargar la página.</p>
+      <h1 className="text-xl font-semibold">{t('No pudimos abrir esta pantalla')}</h1>
+      <p className="text-ink-2">{t('Comprueba tu conexión y vuelve a cargar la página.')}</p>
       <button type="button" className={smallSecondaryButtonClassName} onClick={() => window.location.reload()}>
-        Volver a cargar
+        {t('Volver a cargar')}
       </button>
     </div>
   )
@@ -111,7 +112,7 @@ export function Pending({
     <section className={`${cardClassName} max-w-[34rem]`}>
       <FormAlert>{state.message}</FormAlert>
       <button type="button" onClick={retry} className={`${smallSecondaryButtonClassName} mt-4`}>
-        Reintentar
+        {t('Reintentar')}
       </button>
     </section>
   )
@@ -126,7 +127,7 @@ export function NotHere({ title, text, back }: { title: string; text: string; ba
         <p className="text-ink-2">{text}</p>
         <Link to={back.to} className={`${smallSecondaryButtonClassName} mt-5`}>
           <ArrowLeft size={17} aria-hidden="true" />
-          Volver a {back.label}
+          {t('Volver a {screen}', { screen: back.label })}
         </Link>
       </section>
     </>

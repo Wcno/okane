@@ -1,4 +1,10 @@
 import type { Row } from 'write-excel-file/browser'
+import { language, t } from '../i18n/t'
+
+// A cell takes its format from what its column, or its row of a summary, is called.
+const WHOLE_COLUMNS = [t('Mes'), t('Plazo en meses'), t('Movimientos')]
+const WHOLE_CONCEPTS = [t('Movimientos'), t('Movimientos históricos'), t('Presupuestos excedidos')]
+const MANY_DECIMALS = language === 'en' ? /units|price|average cost/i : /unidades|cantidad|precio|costo promedio/i
 
 export interface ExcelSheet {
   name: string
@@ -29,11 +35,9 @@ export function workbookSheets(sheets: ExcelSheet[]) {
             type: Number,
             value,
             format:
-              /^(Mes|Plazo en meses|Movimientos)$/.test(headers[i]) ||
-              (headers[i] === 'Valor' &&
-                /^(Movimientos|Movimientos históricos|Presupuestos excedidos)$/.test(String(row[0])))
+              WHOLE_COLUMNS.includes(headers[i]) || (headers[i] === t('Valor') && WHOLE_CONCEPTS.includes(String(row[0])))
                 ? '0'
-                : /unidades|cantidad|precio|costo promedio/i.test(headers[i])
+                : MANY_DECIMALS.test(headers[i])
                   ? '#,##0.00######'
                   : '#,##0.00',
           }

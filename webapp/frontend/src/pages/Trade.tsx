@@ -12,22 +12,23 @@ import { presetFrom, type TradePreset } from '../investments/tradePreset'
 import { todayInPanama } from '../lib/dates'
 import { useNavigateWithNotice, type ScreenNotice } from '../lib/notice'
 import { useLoaded } from '../lib/useLoaded'
+import { t } from '../i18n/t'
 
 const headings: Record<TradeKind, { title: string; intro: string }> = {
   buy: {
-    title: 'Registrar compra',
+    title: t('Registrar compra'),
     intro:
-      'Anota lo que compraste. El importe sale del efectivo de la Cuenta de inversión, aunque la deje en negativo.',
+      t('Anota lo que compraste. El importe sale del efectivo de la Cuenta de inversión, aunque la deje en negativo.'),
   },
   sell: {
-    title: 'Registrar venta',
+    title: t('Registrar venta'),
     intro:
-      'Anota lo que vendiste. El importe vuelve al efectivo de la Cuenta y no puede superar las unidades que tienes.',
+      t('Anota lo que vendiste. El importe vuelve al efectivo de la Cuenta y no puede superar las unidades que tienes.'),
   },
   dividend: {
-    title: 'Registrar dividendo',
+    title: t('Registrar dividendo'),
     intro:
-      'Anota el efectivo que te pagó un Activo que tienes. Entra en la Cuenta de inversión y cuenta como Rendimiento, no como Aporte.',
+      t('Anota el efectivo que te pagó un Activo que tienes. Entra en la Cuenta de inversión y cuenta como Rendimiento, no como Aporte.'),
   },
 }
 
@@ -44,9 +45,9 @@ export function Trade({ kind }: { kind: TradeKind }) {
   const source = new URLSearchParams(location.search).get('kind')
   const events = kind === 'dividend' && source === 'securities'
   const back = events
-    ? { to: '/investments/securities?tab=eventos', label: 'Bolsa de valores' }
+    ? { to: '/investments/securities?tab=eventos', label: t('Bolsa de valores') }
     : source === 'crypto' || preset?.asset.assetType === 'Digital Currency'
-      ? { to: '/investments/crypto?tab=activos', label: 'Criptomonedas' }
+      ? { to: '/investments/crypto?tab=activos', label: t('Criptomonedas') }
       : positionsBack
   const { state, retry } = useLoaded(
     async () => {
@@ -63,21 +64,21 @@ export function Trade({ kind }: { kind: TradeKind }) {
     <>
       <ScreenHeader title={headings[kind].title} back={back} intro={headings[kind].intro} />
       {state.status !== 'ready' ? (
-        <Pending state={state} retry={retry} loading="Cargando tus Cuentas…" />
+        <Pending state={state} retry={retry} loading={t('Cargando tus Cuentas…')} />
       ) : state.value.accounts.length === 0 ? (
         kind === 'dividend' ? (
           <EmptyState
             icon={Wallet}
-            title="Sin valores para registrar dividendos"
-            text="Necesitas una cuenta con compras de acciones o fondos."
-            action={{ to: '/investments/securities', label: 'Bolsa de valores' }}
+            title={t('Sin valores para registrar dividendos')}
+            text={t('Necesitas una cuenta con compras de acciones o fondos.')}
+            action={{ to: '/investments/securities', label: t('Bolsa de valores') }}
           />
         ) : (
           <EmptyState
             icon={Wallet}
-            title="Necesitas una Cuenta de inversión"
-            text="Una compra, una venta o un dividendo se registra en el efectivo de tu bróker. Crea esa Cuenta y vuelve aquí."
-            action={{ to: '/accounts/create', label: 'Crear cuenta' }}
+            title={t('Necesitas una Cuenta de inversión')}
+            text={t('Una compra, una venta o un dividendo se registra en el efectivo de tu bróker. Crea esa Cuenta y vuelve aquí.')}
+            action={{ to: '/accounts/create', label: t('Crear cuenta') }}
           />
         )
       ) : (
@@ -100,7 +101,7 @@ export function Trade({ kind }: { kind: TradeKind }) {
             const account = state.value.accounts.find((candidate) => candidate.id === trade.accountId)
             const notice: ScreenNotice = {
               notice: tradeNotice('created', trade, asset, {
-                name: account?.name ?? 'la Cuenta',
+                name: account?.name ?? t('la Cuenta'),
                 balance: trade.accountBalance,
               }),
               refreshAssetId: kind === 'buy' ? asset.id : undefined,

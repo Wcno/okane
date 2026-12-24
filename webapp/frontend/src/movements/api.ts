@@ -4,6 +4,7 @@ import { toAsset, type Asset, type AssetBody, type TradeKind, type Transaction }
 import { readJson } from '../lib/http'
 import type { RecordPage } from '../lib/recordPage'
 import type { Transfer } from '../transfers/api'
+import { t } from '../i18n/t'
 
 /**
  * One line of the Movements view: the record of its own kind, with the date
@@ -40,8 +41,8 @@ export interface MovementFilter {
 /** Whether the filter asks for Incomes alone, the only view where the Income Source filters. */
 export const onlyIncomes = (types: MovementType[]) => types.length === 1 && types[0] === 'income'
 
-const LIST_FAILED = 'Okane no pudo consultar tus movimientos. Espera un momento e inténtalo de nuevo.'
-const FILTER_GONE = 'La Cuenta o la Fuente de ingreso elegida ya no existe. Elige otra o quita el filtro.'
+const LIST_FAILED = t('Okane no pudo consultar tus movimientos. Espera un momento e inténtalo de nuevo.')
+const FILTER_GONE = t('La Cuenta o la Fuente de ingreso elegida ya no existe. Elige otra o quita el filtro.')
 const MOVEMENTS_PAGE_SIZE = 50
 
 /** What every line carries; the rest depends on its type, and what a type does not have comes as `null`. */

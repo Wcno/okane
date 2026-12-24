@@ -10,6 +10,7 @@ import {
   steppedIndex,
   type ChartBox,
 } from '../../netWorth/chart'
+import { t } from '../../i18n/t'
 
 const BOX: ChartBox = { width: 360, height: 190, left: 44, right: 16, top: 12, bottom: 28 }
 const MAX_LABELS = 6
@@ -56,8 +57,8 @@ export function NetWorthChart({ periods }: { periods: NetWorthPeriod[] }) {
       <div
         role="group"
         tabIndex={0}
-        aria-roledescription="gráfico"
-        aria-label={`Evolución mensual del Patrimonio de ${shortMonthName(periods[0].month)} a ${shortMonthName(periods[lastIndex].month)}. Recorre los meses con las flechas, o abre la vista de tabla.`}
+        aria-roledescription={t('gráfico')}
+        aria-label={t('Evolución mensual del Patrimonio de {from} a {to}. Recorre los meses con las flechas, o abre la vista de tabla.', { from: shortMonthName(periods[0].month), to: shortMonthName(periods[lastIndex].month) })}
         onFocus={() => setActive((current) => current ?? lastIndex)}
         onBlur={() => setActive(null)}
         onKeyDown={onKeyDown}
@@ -149,7 +150,7 @@ export function NetWorthChart({ periods }: { periods: NetWorthPeriod[] }) {
               />
               <text x={tagX + 10} y={tagY + 15} className="fill-ink-3" fontSize={11}>
                 {shortMonthName(shown.period.month)}
-                {shown.period.estimated ? ' · estimado' : ''}
+                {shown.period.estimated ? ` ${t('· estimado')}` : ''}
               </text>
               <text x={tagX + 10} y={tagY + 30} className={`fill-current ${moneyColor(shown.period.netWorth)}`} fontSize={12} fontWeight={600}>
                 {formatMoney(shown.period.netWorth)}
@@ -162,7 +163,7 @@ export function NetWorthChart({ periods }: { periods: NetWorthPeriod[] }) {
         {shown ? `${shortMonthName(shown.period.month)}: ${formatMoney(shown.period.netWorth)}` : ''}
       </p>
       {anyEstimated && (
-        <p className="mt-1 text-[0.85rem] text-ink-3">Punto vacío: el cierre de ese mes usa un precio estimado.</p>
+        <p className="mt-1 text-[0.85rem] text-ink-3">{t('Punto vacío: el cierre de ese mes usa un precio estimado.')}</p>
       )}
     </div>
   )

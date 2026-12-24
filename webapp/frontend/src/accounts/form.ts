@@ -1,6 +1,7 @@
 import { MAX_AMOUNT_TEXT, parseAmount, type ParsedAmount } from '../lib/amount'
 import { isCalendarDay } from '../lib/dates'
 import type { AccountChanges, AccountErrors, AccountType, NewAccount } from './api'
+import { t } from '../i18n/t'
 
 /** What the creation form holds while the User types. */
 export interface AccountDraft {
@@ -16,15 +17,15 @@ export interface AccountDraft {
 
 export const NAME_MAX_LENGTH = 80
 
-const NAME_REQUIRED = 'Escribe el nombre de la Cuenta, por ejemplo Cuenta corriente.'
-const NAME_TOO_LONG = `El nombre admite hasta ${NAME_MAX_LENGTH} caracteres.`
-const TYPE_REQUIRED = 'Elige el tipo de Cuenta: gastos, ahorro o inversión.'
-const OPENING_BALANCE_TOO_LARGE = `El Saldo inicial es demasiado grande. El máximo es ${MAX_AMOUNT_TEXT}.`
+const NAME_REQUIRED = t('Escribe el nombre de la Cuenta, por ejemplo Cuenta corriente.')
+const NAME_TOO_LONG = t('El nombre admite hasta {max} caracteres.', { max: NAME_MAX_LENGTH })
+const TYPE_REQUIRED = t('Elige el tipo de Cuenta: gastos, ahorro o inversión.')
+const OPENING_BALANCE_TOO_LARGE = t('El Saldo inicial es demasiado grande. El máximo es {max}.', { max: MAX_AMOUNT_TEXT })
 const OPENING_BALANCE_INVALID =
-  'Escribe el Saldo inicial con dos decimales como máximo, sin separador de miles. Ejemplo: 1250.00'
-const OPENING_DATE_REQUIRED = 'Elige la fecha desde la que llevarás el registro de esta Cuenta.'
-const OPENING_DATE_IN_FUTURE = 'La fecha de inicio no puede ser futura. Elige hoy o un día anterior.'
-const RATE_INVALID = 'Escribe la tasa anual como un porcentaje de cero o más. Ejemplo: 4.25'
+  t('Escribe el Saldo inicial con dos decimales como máximo, sin separador de miles. Ejemplo: 1250.00')
+const OPENING_DATE_REQUIRED = t('Elige la fecha desde la que llevarás el registro de esta Cuenta.')
+const OPENING_DATE_IN_FUTURE = t('La fecha de inicio no puede ser futura. Elige hoy o un día anterior.')
+const RATE_INVALID = t('Escribe la tasa anual como un porcentaje de cero o más. Ejemplo: 4.25')
 
 const PERCENT = /^(\d{1,5})(?:\.(\d{1,4}))?$/
 

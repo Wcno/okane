@@ -3,10 +3,11 @@ import type { InvestmentsDashboard } from '../../investments/portfolio'
 import { describeAsset, distributionTone, priceOrigin } from '../../investments/presentation'
 import { formatMoney } from '../../lib/money'
 import { Card } from '../dashboard/Card'
+import { t } from '../../i18n/t'
 
 const NEUTRAL = 'var(--cat-0)'
 
-const share = (percent: string | null) => (percent === null ? 'No aplica' : `${percent} %`)
+const share = (percent: string | null) => (percent === null ? t('No aplica') : `${percent} %`)
 
 /**
  * How the value of the Positions splits across Assets: one segmented bar and, under it, the
@@ -24,10 +25,10 @@ export function DistributionCard({ dashboard }: { dashboard: InvestmentsDashboar
   const total = parts.reduce((sum, part) => sum + Number(part.value), 0)
 
   return (
-    <Card id="distribution" title="Distribución por Activo">
+    <Card id="distribution" title={t('Distribución por Activo')}>
       {distribution.length === 0 ? (
         <p className="mt-3 text-ink-2">
-          Aún no tienes Posiciones. Cuando registres una compra, aquí verás cómo se reparte su valor.
+          {t('Aún no tienes Posiciones. Cuando registres una compra, aquí verás cómo se reparte su valor.')}
         </p>
       ) : (
         <>
@@ -42,7 +43,7 @@ export function DistributionCard({ dashboard }: { dashboard: InvestmentsDashboar
               ))}
             </div>
           )}
-          <ul aria-label="Valor de cada Activo" className="mt-3 divide-y divide-line">
+          <ul aria-label={t('Valor de cada Activo')} className="mt-3 divide-y divide-line">
             {distribution.map((item, index) => (
               <li key={item.asset.id} className="flex items-start gap-3 py-3">
                 <span
@@ -57,13 +58,13 @@ export function DistributionCard({ dashboard }: { dashboard: InvestmentsDashboar
                     to={`/investments/assets/${item.asset.id}/price`}
                     className="inline-flex min-h-[44px] items-center text-[0.87rem] font-semibold text-primary underline underline-offset-2 hover:text-ink"
                   >
-                    Corregir precio de {item.asset.symbol}
+                    {t('Corregir precio de {symbol}', { symbol: item.asset.symbol })}
                   </Link>
                 </div>
                 <div className="max-w-[44%] wrap-anywhere text-right">
                   <p className="font-semibold tabular-nums">{formatMoney(item.value)}</p>
                   <p className="text-[0.87rem] text-ink-3">
-                    <span className="sr-only">Porcentaje del portafolio: </span>
+                    <span className="sr-only">{t('Porcentaje del portafolio:')} </span>
                     {share(item.portfolioPercent)}
                   </p>
                 </div>
@@ -72,11 +73,11 @@ export function DistributionCard({ dashboard }: { dashboard: InvestmentsDashboar
             {othersValue !== null && (
               <li className="flex items-start gap-3 py-3">
                 <span aria-hidden="true" className="mt-1.5 size-2.5 shrink-0 rounded-full" style={{ backgroundColor: NEUTRAL }} />
-                <p className="min-w-0 flex-1 font-medium">Otros Activos</p>
+                <p className="min-w-0 flex-1 font-medium">{t('Otros Activos')}</p>
                 <div className="max-w-[44%] wrap-anywhere text-right">
                   <p className="font-semibold tabular-nums">{formatMoney(othersValue)}</p>
                   <p className="text-[0.87rem] text-ink-3">
-                    <span className="sr-only">Porcentaje del portafolio: </span>
+                    <span className="sr-only">{t('Porcentaje del portafolio:')} </span>
                     {share(othersPercent)}
                   </p>
                 </div>

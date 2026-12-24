@@ -13,6 +13,7 @@ import {
   ruleTitle,
 } from '../recurringPayments/presentation'
 import { useAfterRecurringPaymentChange } from '../recurringPayments/useAfterRecurringPaymentChange'
+import { t } from '../i18n/t'
 
 /** Creates a rule: amount, Category, Account and the day of the month; it starts today. */
 export function RecurringPaymentCreate() {
@@ -23,12 +24,12 @@ export function RecurringPaymentCreate() {
   return (
     <>
       <ScreenHeader
-        title="Nuevo pago recurrente"
+        title={t('Nuevo pago recurrente')}
         back={recurringPaymentsBack}
-        intro="Cada mes se reserva este dinero, sin tocar tu Saldo, hasta que confirmes que lo pagaste."
+        intro={t('Cada mes se reserva este dinero, sin tocar tu Saldo, hasta que confirmes que lo pagaste.')}
       />
       {state.status !== 'ready' ? (
-        <Pending state={state} retry={retry} loading="Cargando tus Cuentas…" />
+        <Pending state={state} retry={retry} loading={t('Cargando tus Cuentas…')} />
       ) : offeredAccounts(state.value.accounts).length === 0 ? (
         <NeedsAnAccountCard text={NEEDS_AN_ACCOUNT_FOR_RULES} />
       ) : (
@@ -45,8 +46,8 @@ export function RecurringPaymentCreate() {
           accounts={offeredAccounts(state.value.accounts)}
           save={(rule) => createRecurringPayment(rule, csrfToken)}
           onSaved={(rule) => afterRuleChange('created', ruleTitle(rule), rule.amount)}
-          submitLabel="Crear pago recurrente"
-          submittingLabel="Creando…"
+          submitLabel={t('Crear pago recurrente')}
+          submittingLabel={t('Creando…')}
         />
       )}
     </>

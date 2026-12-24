@@ -2,6 +2,7 @@ import { readJson } from '../lib/http'
 import type { AccountType } from '../accounts/api'
 import { toLine, type Budget, type BudgetBody } from '../budgets/api'
 import { toOccurrence, type OccurrenceBody, type RecurringPaymentOccurrence } from '../recurringPayments/api'
+import { t } from '../i18n/t'
 
 /** An Account as the Panel lists it: its Saldo, as api-service derived it. */
 export interface PanelAccount {
@@ -59,7 +60,7 @@ interface DashboardBody {
   accounts: PanelAccount[]
 }
 
-const LOAD_FAILED = 'Okane no pudo consultar tu Panel. Espera un momento e inténtalo de nuevo.'
+const LOAD_FAILED = t('Okane no pudo consultar tu Panel. Espera un momento e inténtalo de nuevo.')
 
 export async function getDashboard(): Promise<Dashboard> {
   const body = await readJson<DashboardBody>('/api/dashboard', { failed: LOAD_FAILED })

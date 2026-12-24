@@ -8,6 +8,7 @@ import { updateTrade, type Transaction } from '../investments/api'
 import { tradingAccounts } from '../investments/form'
 import { formatUnits, nouns, transactionsBack } from '../investments/presentation'
 import { useAfterTradeChange } from '../investments/useAfterTradeChange'
+import { t } from '../i18n/t'
 
 function EditForm({ transaction, accounts }: { transaction: Transaction; accounts: Account[] }) {
   const { csrfToken } = useSignedInUser()
@@ -18,7 +19,7 @@ function EditForm({ transaction, accounts }: { transaction: Transaction; account
 
   return (
     <>
-      <ScreenHeader title={`Editar ${kindNoun}`} back={transactionsBack} />
+      <ScreenHeader title={t('Editar {kindNoun}', { kindNoun })} back={transactionsBack} />
       <TradeEditor
         kind={transaction.type}
         initial={{
@@ -33,15 +34,15 @@ function EditForm({ transaction, accounts }: { transaction: Transaction; account
         accounts={tradingAccounts(accounts, transaction.accountId)}
         save={(trade) => updateTrade(transaction.id, trade, csrfToken)}
         onSaved={(trade, asset) => afterChange('updated', trade, asset)}
-        labels={{ submit: 'Guardar cambios', submitting: 'Guardando…' }}
+        labels={{ submit: t('Guardar cambios'), submitting: t('Guardando…') }}
         cancelTo={transactionsBack.to}
         accountNote={
           isOnArchivedAccount
-            ? 'Esta Cuenta está archivada. Puedes corregirla, pero ya no se ofrece para compras ni ventas nuevas.'
+            ? t('Esta Cuenta está archivada. Puedes corregirla, pero ya no se ofrece para compras ni ventas nuevas.')
             : undefined
         }
       >
-        <DeleteLink to={`/investments/transactions/${transaction.id}/delete`}>{`Eliminar ${transaction.type === 'dividend' ? 'este' : 'esta'} ${kindNoun}`}</DeleteLink>
+        <DeleteLink to={`/investments/transactions/${transaction.id}/delete`}>{transaction.type === 'dividend' ? t('Eliminar este {kindNoun}', { kindNoun }) : t('Eliminar esta {kindNoun}', { kindNoun })}</DeleteLink>
       </TradeEditor>
     </>
   )
@@ -50,7 +51,7 @@ function EditForm({ transaction, accounts }: { transaction: Transaction; account
 /** Corrects a purchase, a sale or a Dividend: any field, including its Account and Asset. Positions and Balances follow. */
 export function TransactionEdit() {
   return (
-    <OneTransactionScreen title="Editar transacción">
+    <OneTransactionScreen title={t('Editar transacción')}>
       {(transaction, accounts) => <EditForm key={transaction.id} transaction={transaction} accounts={accounts} />}
     </OneTransactionScreen>
   )

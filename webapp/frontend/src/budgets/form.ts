@@ -1,6 +1,7 @@
 import { MAX_AMOUNT_TEXT, parsePositiveAmount } from '../lib/amount'
 import { isMonth } from '../lib/months'
 import type { BudgetErrors, BudgetInput } from './api'
+import { t } from '../i18n/t'
 
 /** What the form holds while the User types. */
 export interface BudgetDraft {
@@ -9,10 +10,10 @@ export interface BudgetDraft {
   amount: string
 }
 
-const AMOUNT_TOO_LARGE = `El monto es demasiado grande. El máximo es ${MAX_AMOUNT_TEXT}.`
-const AMOUNT_INVALID = 'Escribe un monto mayor que cero, con dos decimales como máximo. Ejemplo: 300.00'
-const CATEGORY_REQUIRED = 'Elige la Categoría del Presupuesto.'
-const MONTH_INVALID = 'Elige el mes del Presupuesto.'
+const AMOUNT_TOO_LARGE = t('El monto es demasiado grande. El máximo es {max}.', { max: MAX_AMOUNT_TEXT })
+const AMOUNT_INVALID = t('Escribe un monto mayor que cero, con dos decimales como máximo. Ejemplo: 300.00')
+const CATEGORY_REQUIRED = t('Elige la Categoría del Presupuesto.')
+const MONTH_INVALID = t('Elige el mes del Presupuesto.')
 
 export type BudgetOutcome = { ok: true; value: BudgetInput } | { ok: false; errors: BudgetErrors }
 

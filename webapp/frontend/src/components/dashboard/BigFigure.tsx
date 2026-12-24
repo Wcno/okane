@@ -1,5 +1,6 @@
 import { amountsHidden } from '../../lib/amountVisibility'
 import { formatMoney, moneyColor, moneyParts } from '../../lib/money'
+import { t } from '../../i18n/t'
 
 /** The dominant figure of a card (`secondary` for a supporting one); a screen reader gets the whole amount as plain text. */
 export function BigFigure({ amount, secondary = false }: { amount: string; secondary?: boolean }) {
@@ -12,7 +13,7 @@ export function BigFigure({ amount, secondary = false }: { amount: string; secon
         secondary ? 'text-[2.2rem] lg:text-[2.6rem]' : 'text-[3.2rem] lg:text-[4.25rem]'
       }`}
     >
-      <span className="sr-only">{hidden ? 'Monto oculto' : formatMoney(amount)}</span>
+      <span className="sr-only">{hidden ? t('Monto oculto') : formatMoney(amount)}</span>
       <span
         aria-hidden="true"
         className={color}

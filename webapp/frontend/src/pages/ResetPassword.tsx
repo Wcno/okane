@@ -9,6 +9,7 @@ import { primaryButtonClassName } from '../components/buttons'
 import { FormAlert } from '../components/FormAlert'
 import { PasswordField } from '../components/PasswordField'
 import { useFieldErrors } from '../lib/useFieldErrors'
+import { t } from '../i18n/t'
 
 /** Opened from the mailed link; the token in the address proves who asked. */
 export function ResetPassword() {
@@ -50,8 +51,8 @@ export function ResetPassword() {
 
   return (
     <AuthLayout
-      title="Elegir una contraseña nueva"
-      intro="Al guardarla se cerrarán las sesiones que tengas abiertas en otros dispositivos."
+      title={t('Elegir una contraseña nueva')}
+      intro={t('Al guardarla se cerrarán las sesiones que tengas abiertas en otros dispositivos.')}
     >
       <form onSubmit={handleSubmit} noValidate className="space-y-5">
         {errors.form && <FormAlert>{errors.form.join(' ')}</FormAlert>}
@@ -59,7 +60,7 @@ export function ResetPassword() {
         <PasswordField
           ref={passwordField}
           id="password"
-          label="Contraseña nueva"
+          label={t('Contraseña nueva')}
           autoComplete="new-password"
           value={password}
           onChange={(event) => {
@@ -71,11 +72,11 @@ export function ResetPassword() {
         />
 
         <button type="submit" disabled={isSubmitting} className={primaryButtonClassName}>
-          {isSubmitting ? 'Guardando contraseña…' : 'Guardar contraseña'}
+          {isSubmitting ? t('Guardando contraseña…') : t('Guardar contraseña')}
         </button>
       </form>
-      <AuthSwitch question="¿El enlace ya no sirve?" to="/forgot-password" state={null}>
-        Pide uno nuevo
+      <AuthSwitch question={t('¿El enlace ya no sirve?')} to="/forgot-password" state={null}>
+        {t('Pide uno nuevo')}
       </AuthSwitch>
     </AuthLayout>
   )

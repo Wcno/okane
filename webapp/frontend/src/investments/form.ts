@@ -10,6 +10,7 @@ import {
 import { formatDay, isCalendarDay, todayInPanama } from '../lib/dates'
 import { sumAmounts, toCents } from '../lib/decimal'
 import type { Asset, TradeErrors, TradeInput, TradeKind } from './api'
+import { t } from '../i18n/t'
 
 /** What the form holds while the User types. */
 export interface TradeDraft {
@@ -24,19 +25,19 @@ export interface TradeDraft {
   date: string
 }
 
-const UNITS_INVALID = `Escribe las unidades mayores que cero, con ${MAX_QUANTITY_DECIMALS} decimales como máximo. Ejemplo: 0.25`
-const UNITS_TOO_LARGE = 'Las unidades son demasiado grandes. El máximo es 999,999,999,999.'
-const PRICE_INVALID = `Escribe el precio por unidad mayor que cero, con ${MAX_QUANTITY_DECIMALS} decimales como máximo. Ejemplo: 187.35`
-const PRICE_TOO_LARGE = 'El precio por unidad es demasiado grande. El máximo es $999,999,999,999.'
-const ACCOUNT_REQUIRED = 'Elige la Cuenta de inversión de la operación.'
-const ASSET_REQUIRED = 'Busca el Activo y elígelo de la lista.'
-const DATE_INVALID = 'Elige la fecha de la operación.'
-const DATE_IN_FUTURE = 'La fecha no puede ser futura. Elige hoy o un día anterior.'
-const COMMISSION_INVALID = 'Escribe la comisión como un importe de cero o más, con dos decimales como máximo. Ejemplo: 1.50'
-const COMMISSION_TOO_LARGE = `La comisión es demasiado grande. El máximo es ${MAX_AMOUNT_TEXT}.`
-const AMOUNT_INVALID = 'Escribe el importe del Dividendo mayor que cero, con dos decimales como máximo. Ejemplo: 12.40'
-const AMOUNT_TOO_LARGE = `El importe del Dividendo es demasiado grande. El máximo es ${MAX_AMOUNT_TEXT}.`
-const CASH_TOO_SMALL = 'Con estas unidades y este precio el importe es menor que un centavo. Sube las unidades o el precio.'
+const UNITS_INVALID = t('Escribe las unidades mayores que cero, con {max} decimales como máximo. Ejemplo: 0.25', { max: MAX_QUANTITY_DECIMALS })
+const UNITS_TOO_LARGE = t('Las unidades son demasiado grandes. El máximo es 999,999,999,999.')
+const PRICE_INVALID = t('Escribe el precio por unidad mayor que cero, con {max} decimales como máximo. Ejemplo: 187.35', { max: MAX_QUANTITY_DECIMALS })
+const PRICE_TOO_LARGE = t('El precio por unidad es demasiado grande. El máximo es $999,999,999,999.')
+const ACCOUNT_REQUIRED = t('Elige la Cuenta de inversión de la operación.')
+const ASSET_REQUIRED = t('Busca el Activo y elígelo de la lista.')
+const DATE_INVALID = t('Elige la fecha de la operación.')
+const DATE_IN_FUTURE = t('La fecha no puede ser futura. Elige hoy o un día anterior.')
+const COMMISSION_INVALID = t('Escribe la comisión como un importe de cero o más, con dos decimales como máximo. Ejemplo: 1.50')
+const COMMISSION_TOO_LARGE = t('La comisión es demasiado grande. El máximo es {max}.', { max: MAX_AMOUNT_TEXT })
+const AMOUNT_INVALID = t('Escribe el importe del Dividendo mayor que cero, con dos decimales como máximo. Ejemplo: 12.40')
+const AMOUNT_TOO_LARGE = t('El importe del Dividendo es demasiado grande. El máximo es {max}.', { max: MAX_AMOUNT_TEXT })
+const CASH_TOO_SMALL = t('Con estas unidades y este precio el importe es menor que un centavo. Sube las unidades o el precio.')
 
 const SCALE = 10n ** BigInt(MAX_QUANTITY_DECIMALS)
 
@@ -130,7 +131,7 @@ export function validateTrade(
   if (!isCalendarDay(draft.date)) errors.date = [DATE_INVALID]
   else if (draft.date > today) errors.date = [DATE_IN_FUTURE]
   else if (account !== undefined && draft.date < account.openingDate) {
-    errors.date = [`La fecha no puede ser anterior al inicio del registro de la Cuenta (${formatDay(account.openingDate)}).`]
+    errors.date = [t('La fecha no puede ser anterior al inicio del registro de la Cuenta ({openingDate}).', { openingDate: formatDay(account.openingDate) })]
   }
 
   if (Object.keys(errors).length > 0 || account === undefined || draft.asset === null) {

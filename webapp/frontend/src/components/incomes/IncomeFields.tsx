@@ -4,6 +4,7 @@ import type { IncomeErrors } from '../../incomes/api'
 import type { IncomeDraft } from '../../incomes/form'
 import { SelectField } from '../SelectField'
 import { AccountAndDateFields, AmountField, DescriptionField } from '../record/RecordFields'
+import { t } from '../../i18n/t'
 
 /** The optional Income Source of an Income; «Sin fuente» leaves it without one. */
 function SourceField({
@@ -22,7 +23,7 @@ function SourceField({
   return (
     <SelectField
       id={`${idPrefix}-source`}
-      label="Fuente de ingreso"
+      label={t('Fuente de ingreso')}
       value={draft.incomeSourceId === null ? '' : String(draft.incomeSourceId)}
       onChange={(value) => onChange({ incomeSourceId: value === '' ? null : Number(value) })}
       errors={errors.incomeSourceId}
@@ -31,7 +32,7 @@ function SourceField({
       {options.map((source) => (
         <option key={source.id} value={source.id}>
           {source.name}
-          {isOffered(source) ? '' : ' (archivada)'}
+          {isOffered(source) ? '' : ` ${t('(archivada)')}`}
         </option>
       ))}
     </SelectField>
@@ -62,7 +63,7 @@ export function IncomeFields({
       <AmountField {...shared} />
       <AccountAndDateFields {...shared} accounts={accounts} accountNote={accountNote} />
       <SourceField {...shared} />
-      <DescriptionField {...shared} placeholder="Salario, intereses, venta" />
+      <DescriptionField {...shared} placeholder={t('Salario, intereses, venta')} />
     </>
   )
 }

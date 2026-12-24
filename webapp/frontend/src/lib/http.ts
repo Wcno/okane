@@ -1,9 +1,11 @@
+import { t, tServer } from '../i18n/t'
+
 /** What every screen that talks to api-service through webapp shares. */
 
-export const CONNECTION_LOST = 'No pudimos conectar con Okane. Revisa tu conexión e inténtalo de nuevo.'
-export const WRITE_FAILED = 'Okane no pudo guardar el cambio. Espera un momento e inténtalo de nuevo.'
-export const GONE = 'Este registro ya no existe. Vuelve a la lista para verla al día.'
-export const SESSION_ENDED = 'Tu sesión terminó. Inicia sesión de nuevo para continuar.'
+export const CONNECTION_LOST = t('No pudimos conectar con Okane. Revisa tu conexión e inténtalo de nuevo.')
+export const WRITE_FAILED = t('Okane no pudo guardar el cambio. Espera un momento e inténtalo de nuevo.')
+export const GONE = t('Este registro ya no existe. Vuelve a la lista para verla al día.')
+export const SESSION_ENDED = t('Tu sesión terminó. Inicia sesión de nuevo para continuar.')
 
 // Session responses can renew a cookie as well as carry private data. End
 // outstanding requests when this tab signs out or switches to another User.
@@ -65,7 +67,7 @@ async function readErrors<Field extends string>(
       const errors: FieldErrors<Field> = {}
       for (const [field, messages] of Object.entries(body.errors as Record<string, string[]>)) {
         const name: Field | 'form' = fields[field] ?? 'form'
-        errors[name] = [...(errors[name] ?? []), ...messages] as FieldErrors<Field>[typeof name]
+        errors[name] = [...(errors[name] ?? []), ...messages.map(tServer)] as FieldErrors<Field>[typeof name]
       }
       return errors
     }

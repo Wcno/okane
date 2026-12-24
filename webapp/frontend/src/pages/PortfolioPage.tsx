@@ -27,17 +27,18 @@ import { choice, names, ranges, chartRange, loadSeries, type Kind, type Mark } f
 import { PortfolioHistory } from '../components/investments/PortfolioHistory'
 import { ExcelButton } from '../components/ExcelButton'
 import { portfolioSheets, transactionSheet } from '../investments/reports'
+import { language, t } from '../i18n/t'
 
 const tabs = {
-  activos: 'Activos',
-  estadisticas: 'Estadísticas',
-  transacciones: 'Transacciones',
-  eventos: 'Eventos',
+  activos: t('Activos'),
+  estadisticas: t('Estadísticas'),
+  transacciones: t('Transacciones'),
+  eventos: t('Eventos'),
 }
 const link =
   'inline-flex items-center min-h-11 text-sm font-semibold text-primary underline-offset-4 hover:underline'
 function Change({ amount, percent }: { amount?: string | null; percent?: string | null }) {
-  if (amount == null) return <span aria-label="Cambio no disponible">—</span>
+  if (amount == null) return <span aria-label={t('Cambio no disponible')}>—</span>
   return (
     <span className={'tabular-nums font-semibold ' + moneyColor(amount)}>
       {Number(amount) > 0 ? '↗ ' : Number(amount) < 0 ? '↘ ' : ''}
@@ -58,11 +59,11 @@ function TransactionsTab({ marks, lots = false }: { marks: Mark[]; lots?: boolea
         <div className="mb-4 flex flex-wrap gap-2">
           <select
             className="min-h-11 rounded-lg bg-surface-2 px-3"
-            aria-label="Activo"
+            aria-label={t('Activo')}
             value={asset}
             onChange={(e) => setAsset(e.target.value)}
           >
-            <option value="">Todos los Activos</option>
+            <option value="">{t('Todos los Activos')}</option>
             {[...new Map(marks.map((m) => [m.asset_id, m.symbol]))].map(([id, symbol]) => (
               <option key={id} value={id}>
                 {symbol}
@@ -71,21 +72,21 @@ function TransactionsTab({ marks, lots = false }: { marks: Mark[]; lots?: boolea
           </select>
           <select
             className="min-h-11 rounded-lg bg-surface-2 px-3"
-            aria-label="Operación"
+            aria-label={t('Operación')}
             value={type}
             onChange={(e) => setType(e.target.value)}
           >
-            <option value="">Todas las operaciones</option>
+            <option value="">{t('Todas las operaciones')}</option>
             {Object.entries(names).map(([id, n]) => (
               <option key={id} value={id}>
                 {n}
               </option>
             ))}
           </select>
-          {!!visible.length && <ExcelButton filename="transacciones" sheets={() => [transactionSheet(visible)]} />}
+          {!!visible.length && <ExcelButton filename={t('transacciones')} sheets={() => [transactionSheet(visible)]} />}
         </div>
       )}
-      {!visible.length && <p>No hay operaciones en esta selección.</p>}
+      {!visible.length && <p>{t('No hay operaciones en esta selección.')}</p>}
       {visible.map((m) => (
         <div
           key={m.id}
@@ -98,20 +99,20 @@ function TransactionsTab({ marks, lots = false }: { marks: Mark[]; lots?: boolea
             · {formatDay(m.date)}
             {m.gain != null && (
               <p>
-                Variación desde la compra · <Change amount={m.gain} />
+                {t('Variación desde la compra')} · <Change amount={m.gain} />
               </p>
             )}
             <p className="text-ink-2">
               {m.units && m.unit_price && formatUnits(m.units) + ' × ' + formatPrice(m.unit_price) + ' · '}
-              {formatMoney(m.cash_amount)} · Comisión {formatMoney(m.commission)}
+              {formatMoney(m.cash_amount)} · {t('Comisión')} {formatMoney(m.commission)}
             </p>
           </div>
           <div className="flex gap-4">
             <Link className={link} to={'/investments/transactions/' + m.id + '/edit'}>
-              Editar
+              {t('Editar')}
             </Link>
             <Link className={link} to={'/investments/transactions/' + m.id + '/delete'}>
-              Eliminar
+              {t('Eliminar')}
             </Link>
           </div>
         </div>
@@ -122,7 +123,7 @@ function TransactionsTab({ marks, lots = false }: { marks: Mark[]; lots?: boolea
 
 function Statistics({ positions }: { positions: Position[] }) {
   const total = positionTotals(positions).value
-  if (!Number(total)) return <p>Sin valor para calcular la distribución.</p>
+  if (!Number(total)) return <p>{t('Sin valor para calcular la distribución.')}</p>
   const running = [0n]
   for (const item of positions) running.push(running.at(-1)! + toCents(item.value))
   const weights = positions.map((p, index) => {
@@ -135,7 +136,7 @@ function Statistics({ positions }: { positions: Position[] }) {
   return (
     <div className="grid gap-7 lg:grid-cols-2">
       <div>
-        <h2 className="font-semibold">Riesgo de concentración</h2>
+        <h2 className="font-semibold">{t('Riesgo de concentración')}</h2>
         {weights.map(({ p, weight }) => (
           <div key={p.asset.id} className="mt-4">
             <div className="flex justify-between text-sm">
@@ -149,7 +150,7 @@ function Statistics({ positions }: { positions: Position[] }) {
         ))}
       </div>
       <div>
-        <h2 className="mb-4 font-semibold">Mapa de activos</h2>
+        <h2 className="mb-4 font-semibold">{t('Mapa de activos')}</h2>
         <div className="flex min-h-48 overflow-hidden rounded-xl">
           {weights.map(({ p, weight }) => (
             <div
@@ -182,33 +183,32 @@ function PositionsSummary({ positions }: { positions: Position[] }) {
     <Card
       summary
       id="positions-value"
-      title="Valor de las posiciones"
-      link={{ to: performancePath, text: 'Rendimiento' }}
+      title={t('Valor de las posiciones')}
+      link={{ to: performancePath, text: t('Rendimiento') }}
     >
       <BigFigure amount={totals.value} />
       <div className="mt-3.5">
-        <ReturnLine value={totals.return} suffix="sobre el costo" />
+        <ReturnLine value={totals.return} suffix={t('sobre el costo')} />
       </div>
       <p className="mt-2 text-[0.87rem] text-ink-3">
         {allAtClose
-          ? 'A precios de cierre, sin el efectivo del bróker.'
-          : 'Con tus precios de referencia, sin el efectivo del bróker.'}
+          ? t('A precios de cierre, sin el efectivo del bróker.')
+          : t('Con tus precios de referencia, sin el efectivo del bróker.')}
       </p>
       <dl className="mt-5 grid grid-cols-1 gap-3">
-        <Figure label="Costo de compra">{formatMoney(totals.cost)}</Figure>
+        <Figure label={t('Costo de compra')}>{formatMoney(totals.cost)}</Figure>
         {totals.marketValue !== null && !allAtClose && (
-          <Figure label="Valor a precios de cierre">{formatMoney(totals.marketValue)}</Figure>
+          <Figure label={t('Valor a precios de cierre')}>{formatMoney(totals.marketValue)}</Figure>
         )}
       </dl>
       <p className="mt-4 text-[0.9rem] font-semibold text-ink-2">
         {totals.marketCount
-          ? `Con cierre de mercado · ${totals.marketCount} de ${positions.length}`
-          : 'Sin cotizaciones de mercado'}
+          ? t('Con cierre de mercado · {marketCount} de {length}', { marketCount: totals.marketCount, length: positions.length })
+          : t('Sin cotizaciones de mercado')}
       </p>
       {positions.length > 0 && positions.every(({ asset }) => asset.provider === 'sample') && (
         <p className="mt-1 text-[0.87rem] text-ink-3">
-          Estos activos de ejemplo no reciben cierres automáticos. Si el precio es estimado, usamos tu última
-          operación. Puedes actualizarlo en «Corregir precio».
+          {t('Estos activos de ejemplo no reciben cierres automáticos. Si el precio es estimado, usamos tu última operación. Puedes actualizarlo en «Corregir precio».')}
         </p>
       )}
     </Card>
@@ -228,8 +228,8 @@ function Row({
 }) {
   const { asset, accounts } = position
   const [expanded, setExpanded] = useState(justBought)
-  const share = position.portfolioPercent === null ? 'No aplica' : `${position.portfolioPercent} %`
-  const holding = `${unitsPhrase(position.units)} · costo promedio ${formatPrice(position.averageCost)}`
+  const share = position.portfolioPercent === null ? t('No aplica') : `${position.portfolioPercent} %`
+  const holding = t('{units} · costo promedio {price}', { units: unitsPhrase(position.units), price: formatPrice(position.averageCost) })
 
   return (
     <li className="py-3.5">
@@ -240,7 +240,7 @@ function Row({
         onClick={() => setExpanded(!expanded)}
       >
         <b>
-          <span className="sr-only">Detalles de </span>
+          <span className="sr-only">{t('Detalles de')} </span>
           {asset.symbol} <span aria-hidden="true">{expanded ? '▴' : '▾'}</span>
         </b>
         <span className="text-right">
@@ -257,7 +257,7 @@ function Row({
             <PositionPrice position={position} onChange={onChange} justBought={justBought} />
             {accounts.length > 1 && (
               <p className="mt-0.5 break-words text-[0.87rem] leading-snug text-ink-3">
-                En {accounts.length} Cuentas:{' '}
+                {t('En {count} Cuentas:', { count: accounts.length })}{' '}
                 {accounts.map((item) => `${item.accountName} ${formatUnits(item.units)}`).join(' · ')}
               </p>
             )}
@@ -265,52 +265,52 @@ function Row({
               <Link
                 to="/investments/transactions/sell"
                 state={sellPresetOf(position)}
-                aria-label={`Vender ${asset.symbol}`}
+                aria-label={t('Vender {symbol}', { symbol: asset.symbol })}
                 className={smallSecondaryButtonClassName}
               >
                 <TrendingDown size={17} aria-hidden="true" />
-                Vender
+                {t('Vender')}
               </Link>
               {asset.assetType !== 'Digital Currency' && (
                 <Link
                   to="/investments/transactions/dividend?kind=securities"
                   state={sellPresetOf(position)}
-                  aria-label={`Registrar dividendo de ${asset.symbol}`}
+                  aria-label={t('Registrar dividendo de {symbol}', { symbol: asset.symbol })}
                   className={smallSecondaryButtonClassName}
                 >
-                  Registrar dividendo
+                  {t('Registrar dividendo')}
                 </Link>
               )}
               <Link
                 to={`/investments/assets/${asset.id}/price`}
                 className="inline-flex min-h-[44px] items-center text-[0.87rem] font-semibold text-primary underline underline-offset-2 hover:text-ink"
               >
-                Corregir precio de {asset.symbol}
+                {t('Corregir precio de {symbol}', { symbol: asset.symbol })}
               </Link>
             </div>
           </div>
           <div className="max-w-[44%] wrap-anywhere text-right">
             <p className="text-[1rem] font-semibold tabular-nums">{formatMoney(position.value)}</p>
             <p className="mt-0.5 text-[0.87rem] font-semibold text-series">
-              <span className="sr-only">Porcentaje del portafolio: </span>
+              <span className="sr-only">{t('Porcentaje del portafolio:')} </span>
               {share}
             </p>
           </div>
         </div>
         <div className="mt-2 flex flex-wrap justify-between gap-2 text-sm">
           <span>
-            Cambio diario · <Change amount={position.dayChange} percent={position.dayChangePercent} />
+            {t('Cambio diario')} · <Change amount={position.dayChange} percent={position.dayChangePercent} />
           </span>
           <span>
-            Ganancia · <Change {...returnOnCost(position.value, position.cost)} />
+            {t('Ganancia')} · <Change {...returnOnCost(position.value, position.cost)} />
           </span>
         </div>
         <details className="mt-2">
           <summary className="min-h-11 cursor-pointer py-3 text-sm font-semibold">
-            Lotes de compra · {asset.symbol}
+            {t('Lotes de compra')} · {asset.symbol}
           </summary>
           <p className="mb-2 text-xs text-ink-3">
-            Cada compra se compara con el precio actual sobre sus unidades originales, incluso si vendiste después.
+            {t('Cada compra se compara con el precio actual sobre sus unidades originales, incluso si vendiste después.')}
           </p>
           <TransactionsTab lots marks={marks.filter((m) => m.asset_id === asset.id)} />
         </details>
@@ -335,7 +335,7 @@ function PortfolioPage({ kind }: { kind: Kind }) {
   const buy = '/investments/transactions/buy?kind=' + kind
   const { state, retry } = useLoaded(
     async () => {
-      const loadedAt = new Intl.DateTimeFormat('es-PA', {
+      const loadedAt = new Intl.DateTimeFormat(language === 'en' ? 'en-US' : 'es-PA', {
         timeZone: 'America/Panama',
         hour: '2-digit',
         minute: '2-digit',
@@ -362,23 +362,23 @@ function PortfolioPage({ kind }: { kind: Kind }) {
   return (
     <>
       <ScreenHeader
-        title={crypto ? 'Criptomonedas' : 'Bolsa de valores'}
-        intro={crypto ? 'Monedas digitales en USD' : 'Acciones y fondos en USD'}
-        action={{ to: buy, label: 'Registrar compra' }}
+        title={crypto ? t('Criptomonedas') : t('Bolsa de valores')}
+        intro={crypto ? t('Monedas digitales en USD') : t('Acciones y fondos en USD')}
+        action={{ to: buy, label: t('Registrar compra') }}
       />
       <NoticeBanner notice={confirmation?.notice ?? null} />
-      <nav className="mb-4 flex flex-wrap gap-x-5" aria-label="Herramientas de inversión">
+      <nav className="mb-4 flex flex-wrap gap-x-5" aria-label={t('Herramientas de inversión')}>
         <Link className={link} to="/investments/dashboard">
-          Inversiones
+          {t('Inversiones')}
         </Link>
         <Link className={link} to={performancePath}>
-          Rendimiento
+          {t('Rendimiento')}
         </Link>
         <Link className={link} to="/investments/transactions">
-          Ver transacciones
+          {t('Ver transacciones')}
         </Link>
         <Link className={link} to={crypto ? '/investments/securities' : '/investments/crypto'}>
-          {crypto ? 'Bolsa de valores' : 'Criptomonedas'}
+          {crypto ? t('Bolsa de valores') : t('Criptomonedas')}
         </Link>
         {state.status === 'ready' && tab !== 'transacciones' && tab !== 'eventos' && (
           <ExcelButton
@@ -388,28 +388,28 @@ function PortfolioPage({ kind }: { kind: Kind }) {
         )}
       </nav>
       {state.status !== 'ready' ? (
-        <Pending state={state} retry={retry} loading="Cargando tus Posiciones…" />
+        <Pending state={state} retry={retry} loading={t('Cargando tus Posiciones…')} />
       ) : (
         <>
           <section className={cardClassName}>
             <div className="grid min-w-0 gap-5 lg:grid-cols-[minmax(15rem,1fr)_2fr]">
               <div className="min-w-0">
                 <PositionsSummary positions={positions} />
-                <p className="mt-2 text-xs text-ink-3">Consulta en USD · {state.value.loadedAt} (Panamá)</p>
+                <p className="mt-2 text-xs text-ink-3">{t('Consulta en USD · {time} (Panamá)', { time: state.value.loadedAt })}</p>
                 <p className="mt-4 text-sm">
-                  Cambio diario · <Change amount={delta} percent={percent} />
+                  {t('Cambio diario')} · <Change amount={delta} percent={percent} />
                 </p>
                 <p className="text-xs text-ink-3">
                   {delta == null
-                    ? 'Se necesitan dos cierres por Activo.'
-                    : 'Entre los últimos dos cierres, con las unidades actuales.'}
+                    ? t('Se necesitan dos cierres por Activo.')
+                    : t('Entre los últimos dos cierres, con las unidades actuales.')}
                 </p>
                 {crypto && (
                   <p className="mt-3 text-sm">
                     {formatPercent(
                       percentOf(toCents(totals.value), toCents(positionTotals(state.value.all).value)),
                     ).replace(/^\+/, '')}{' '}
-                    del total de posiciones
+                    {t('del total de posiciones')}
                   </p>
                 )}
               </div>
@@ -423,7 +423,7 @@ function PortfolioPage({ kind }: { kind: Kind }) {
               </div>
             </div>
           </section>
-          <div role="tablist" aria-label="Vistas de la cartera" className="my-4 flex flex-wrap gap-1">
+          <div role="tablist" aria-label={t('Vistas de la cartera')} className="my-4 flex flex-wrap gap-1">
             {availableTabs.map(([k, v], index) => (
               <button
                 key={k}
@@ -465,7 +465,7 @@ function PortfolioPage({ kind }: { kind: Kind }) {
             aria-labelledby={'tab-' + tab}
             className={cardClassName}
           >
-            <section aria-label={tab === 'activos' ? 'Posiciones' : undefined}>
+            <section aria-label={tab === 'activos' ? t('Posiciones') : undefined}>
               {tab === 'activos' &&
                 (positions.length ? (
                   <ul className="divide-y divide-line">
@@ -482,38 +482,37 @@ function PortfolioPage({ kind }: { kind: Kind }) {
                 ) : (
                   <EmptyState
                     icon={ChartLine}
-                    title="Aún no tienes Posiciones"
-                    text="Registra una compra en tu Cuenta de inversión para ver aquí su valor."
-                    action={{ to: buy, label: 'Registrar tu primera compra' }}
+                    title={t('Aún no tienes Posiciones')}
+                    text={t('Registra una compra en tu Cuenta de inversión para ver aquí su valor.')}
+                    action={{ to: buy, label: t('Registrar tu primera compra') }}
                   />
                 ))}
               {tab === 'activos' && positions.length > 0 && (
                 <Link className={link} to={buy}>
-                  Registrar otra compra
+                  {t('Registrar otra compra')}
                 </Link>
               )}
               {tab === 'estadisticas' && <Statistics positions={positions} />}
               {tab === 'transacciones' && (
                 <>
                   <p className="mb-4 text-sm text-ink-2">
-                    Todo el historial de la cartera, independiente del rango del gráfico.
+                    {t('Todo el historial de la cartera, independiente del rango del gráfico.')}
                   </p>
                   <TransactionsTab marks={state.value.series.history} />
                 </>
               )}
               {tab === 'eventos' && (
                 <>
-                  <h2 className="mb-3 font-semibold">Dividendos registrados</h2>
+                  <h2 className="mb-3 font-semibold">{t('Dividendos registrados')}</h2>
                   <p className="mb-2 text-sm text-ink-2">
-                    Historial completo de cobros. Los dividendos no se importan automáticamente. Usa el importe
-                    neto de tu extracto.
+                    {t('Historial completo de cobros. Los dividendos no se importan automáticamente. Usa el importe neto de tu extracto.')}
                   </p>
                   <Link className={link} to="/investments/transactions/dividend?kind=securities">
-                    Registrar dividendo
+                    {t('Registrar dividendo')}
                   </Link>
                   {state.value.series.history.some((m) => m.type === 'dividend') && (
                     <ExcelButton
-                      filename="dividendos"
+                      filename={t('dividendos')}
                       sheets={() => [
                         transactionSheet(state.value.series.history.filter((m) => m.type === 'dividend')),
                       ]}

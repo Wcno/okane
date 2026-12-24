@@ -17,8 +17,9 @@ import { getDashboard, type InvestmentsDashboard as Dashboard } from '../investm
 import { performancePath } from '../investments/presentation'
 import { formatMoney } from '../lib/money'
 import { useLoaded } from '../lib/useLoaded'
+import { t } from '../i18n/t'
 
-const intro = 'Todas tus cuentas de inversión, en USD.'
+const intro = t('Todas tus cuentas de inversión, en USD.')
 
 function AccountRows({ dashboard }: { dashboard: Dashboard }) {
   return (
@@ -28,10 +29,10 @@ function AccountRows({ dashboard }: { dashboard: Dashboard }) {
           <div className="min-w-0 flex-1">
             <p className="break-words font-medium">
               {account.name}
-              {account.archived && <span className="font-normal text-ink-3"> · Archivada</span>}
+              {account.archived && <span className="font-normal text-ink-3"> {t('· Archivada')}</span>}
             </p>
             <p className="text-[0.87rem] leading-snug text-ink-3">
-              Aporte neto {formatMoney(account.netContribution)}
+              {t('Aporte neto')} {formatMoney(account.netContribution)}
             </p>
           </div>
           <div className="shrink-0 text-right">
@@ -66,8 +67,8 @@ export function InvestmentsDashboard() {
   if (state.status !== 'ready') {
     return (
       <>
-        <ScreenHeader title="Inversiones" intro={intro} />
-        <Pending state={state} retry={retry} loading="Cargando tus inversiones…" />
+        <ScreenHeader title={t('Inversiones')} intro={intro} />
+        <Pending state={state} retry={retry} loading={t('Cargando tus inversiones…')} />
       </>
     )
   }
@@ -76,12 +77,12 @@ export function InvestmentsDashboard() {
   if (dashboard.accounts.length === 0) {
     return (
       <>
-        <ScreenHeader title="Inversiones" intro={intro} />
+        <ScreenHeader title={t('Inversiones')} intro={intro} />
         <EmptyState
           icon={ChartLine}
-          title="Aún no tienes una Cuenta de inversión"
-          text="Crea la Cuenta de tu bróker, fondéala con una Transferencia y registra tus compras. Aquí verás su valor, tu Aporte neto y su Rendimiento."
-          action={{ to: '/accounts/create', label: 'Crear cuenta' }}
+          title={t('Aún no tienes una Cuenta de inversión')}
+          text={t('Crea la Cuenta de tu bróker, fondéala con una Transferencia y registra tus compras. Aquí verás su valor, tu Aporte neto y su Rendimiento.')}
+          action={{ to: '/accounts/create', label: t('Crear cuenta') }}
         />
       </>
     )
@@ -90,15 +91,15 @@ export function InvestmentsDashboard() {
   return (
     <>
       <ScreenHeader
-        title="Inversiones"
+        title={t('Inversiones')}
         intro={intro}
-        action={{ to: '/investments/transactions/buy', label: 'Registrar compra' }}
+        action={{ to: '/investments/transactions/buy', label: t('Registrar compra') }}
       />
 
       <div className="mb-5 grid gap-3 sm:grid-cols-2">
         {[
-          { label: 'Bolsa de valores', crypto: false, path: '/investments/securities', icon: ChartLine },
-          { label: 'Criptomonedas', crypto: true, path: '/investments/crypto', icon: Coins },
+          { label: t('Bolsa de valores'), crypto: false, path: '/investments/securities', icon: ChartLine },
+          { label: t('Criptomonedas'), crypto: true, path: '/investments/crypto', icon: Coins },
         ].map(({ label, crypto, path, icon: Icon }) => {
           const holdings = positions.filter((p) => isCrypto(p.asset) === crypto)
           return (
@@ -115,7 +116,7 @@ export function InvestmentsDashboard() {
               <span className="min-w-0 flex-1">
                 <span className="block font-semibold">{label}</span>
                 <span className="text-sm text-ink-3">
-                  {holdings.length} {holdings.length === 1 ? 'posición' : 'posiciones'}
+                  {holdings.length} {holdings.length === 1 ? t('posición') : t('posiciones')}
                 </span>
               </span>
               <strong className="max-w-[48%] wrap-anywhere text-right tabular-nums">
@@ -131,34 +132,33 @@ export function InvestmentsDashboard() {
           <Card
             summary
             id="portfolio-value"
-            title="Valor del portafolio"
-            link={{ to: performancePath, text: 'Rendimiento' }}
+            title={t('Valor del portafolio')}
+            link={{ to: performancePath, text: t('Rendimiento') }}
           >
             <BigFigure amount={dashboard.value} />
             <div className="mt-3.5">
-              <ReturnLine value={dashboard.return} suffix="de Rendimiento sobre tu Aporte neto" />
+              <ReturnLine value={dashboard.return} suffix={t('de Rendimiento sobre tu Aporte neto')} />
             </div>
             {dashboard.estimated && (
               <p className="mt-2 max-w-[52ch] text-[0.87rem] text-ink-3">
-                Algunos precios son estimados a partir de tu última operación. Revisa las fechas y los precios en
-                cada cartera.
+                {t('Algunos precios son estimados a partir de tu última operación. Revisa las fechas y los precios en cada cartera.')}
               </p>
             )}
             <dl className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
-              <Figure label="Aporte neto" hint="Lo que has puesto, menos lo que has retirado">
+              <Figure label={t('Aporte neto')} hint={t('Lo que has puesto, menos lo que has retirado')}>
                 {formatMoney(dashboard.netContribution)}
               </Figure>
-              <Figure label="Efectivo" hint="Sin invertir en las Cuentas">
+              <Figure label={t('Efectivo')} hint={t('Sin invertir en las Cuentas')}>
                 <Money amount={dashboard.cash} />
               </Figure>
-              <Figure label="Posiciones" hint="Valor de lo que tienes comprado">
+              <Figure label={t('Posiciones')} hint={t('Valor de lo que tienes comprado')}>
                 {formatMoney(dashboard.positionsValue)}
               </Figure>
             </dl>
           </Card>
-          <Card id="investment-history" title="Evolución del portafolio">
+          <Card id="investment-history" title={t('Evolución del portafolio')}>
             <p className="mb-3 mt-1 text-sm text-ink-3">
-              Incluye el efectivo de los brókeres y el valor de ambas carteras.
+              {t('Incluye el efectivo de los brókeres y el valor de ambas carteras.')}
             </p>
             <PortfolioHistory
               hasCloses={positions.some((p) => p.marketClose !== null)}
@@ -168,7 +168,7 @@ export function InvestmentsDashboard() {
               onSelect={(value) => setParams({ period: value })}
             />
           </Card>
-          <Card id="investment-accounts" title="Cuentas de inversión" link={{ to: '/accounts', text: 'Cuentas' }}>
+          <Card id="investment-accounts" title={t('Cuentas de inversión')} link={{ to: '/accounts', text: t('Cuentas') }}>
             <AccountRows dashboard={dashboard} />
           </Card>
         </div>
@@ -178,7 +178,7 @@ export function InvestmentsDashboard() {
               className="inline-flex min-h-11 items-center text-sm font-semibold text-primary hover:underline"
               to="/investments/transactions"
             >
-              Ver transacciones
+              {t('Ver transacciones')}
             </Link>
             <ExcelButton
               filename={'inversiones-' + dashboard.asOf + '-' + range}

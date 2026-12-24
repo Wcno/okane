@@ -1,4 +1,5 @@
 import { readJson, write, type FieldErrors, type Outcome } from '../lib/http'
+import { t } from '../i18n/t'
 
 export type AccountType = 'spending' | 'savings' | 'investment'
 
@@ -37,8 +38,8 @@ export type AccountErrors = FieldErrors<AccountField>
 
 export type Removal = { result: 'deleted' } | { result: 'archived'; account: Account }
 
-const LIST_FAILED = 'Okane no pudo consultar tus Cuentas. Espera un momento e inténtalo de nuevo.'
-const ACCOUNT_GONE = 'Esta Cuenta ya no existe. Vuelve a tus Cuentas para ver la lista al día.'
+const LIST_FAILED = t('Okane no pudo consultar tus Cuentas. Espera un momento e inténtalo de nuevo.')
+const ACCOUNT_GONE = t('Esta Cuenta ya no existe. Vuelve a tus Cuentas para ver la lista al día.')
 
 interface AccountBody {
   id: number

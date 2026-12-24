@@ -8,6 +8,7 @@ import { RecordEditor } from '../record/RecordEditor'
 import { ToneChip } from '../expenses/CategoryChip'
 import { TextField } from '../TextField'
 import { IconField } from './IconField'
+import { t } from '../../i18n/t'
 
 /** The card with the form that creates or edits one Category; Create and Edit differ in what they pass. */
 export function CategoryEditor({
@@ -52,10 +53,10 @@ export function CategoryEditor({
             <div className="min-w-0 flex-1">
               <TextField
                 id="category-name"
-                label="Nombre"
+                label={t('Nombre')}
                 autoComplete="off"
                 maxLength={NAME_MAX_LENGTH}
-                placeholder="Gimnasio"
+                placeholder={t('Gimnasio')}
                 value={draft.name}
                 onChange={(event) => change({ name: event.target.value })}
                 errors={errors.name}

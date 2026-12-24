@@ -4,17 +4,18 @@ import { getCategory, type Category } from '../../categories/api'
 import { categoriesBack } from '../../categories/presentation'
 import { useLoaded } from '../../lib/useLoaded'
 import { NotHere, Pending, ScreenHeader } from '../screen/Screen'
+import { t } from '../../i18n/t'
 
 const CATEGORY_ID = /^[1-9]\d{0,17}$/
 
 const notHere = {
-  title: 'No encontramos esta Categoría',
-  text: 'Puede que la hayas eliminado o que la dirección esté incompleta. Vuelve a tus Categorías para elegirla de la lista.',
+  title: t('No encontramos esta Categoría'),
+  text: t('Puede que la hayas eliminado o que la dirección esté incompleta. Vuelve a tus Categorías para elegirla de la lista.'),
 }
 
 const archived = {
-  title: 'Esta Categoría ya está archivada',
-  text: 'Ya no se ofrece para registrar nada nuevo. Sus Gastos y Presupuestos pasados se conservan y se siguen viendo.',
+  title: t('Esta Categoría ya está archivada'),
+  text: t('Ya no se ofrece para registrar nada nuevo. Sus Gastos y Presupuestos pasados se conservan y se siguen viendo.'),
 }
 
 function LoadedCategory({
@@ -33,7 +34,7 @@ function LoadedCategory({
     return (
       <>
         <ScreenHeader title={title} back={categoriesBack} />
-        <Pending state={state} retry={retry} loading="Cargando la Categoría…" />
+        <Pending state={state} retry={retry} loading={t('Cargando la Categoría…')} />
       </>
     )
   }

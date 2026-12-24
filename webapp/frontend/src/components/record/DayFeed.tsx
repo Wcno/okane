@@ -5,6 +5,7 @@ import type { RecordFeed } from '../../lib/useRecordFeed'
 import { smallSecondaryButtonClassName } from '../buttons'
 import { FormAlert } from '../FormAlert'
 import { cardClassName } from '../screen/Screen'
+import { t } from '../../i18n/t'
 
 /**
  * After "Mostrar más" the keyboard stays where it was: on the button while
@@ -96,7 +97,7 @@ export function DayFeed<Entry extends { id: number; date: string }>({
             }}
             className={`${smallSecondaryButtonClassName} justify-center aria-disabled:opacity-70`}
           >
-            {isLoadingMore ? 'Cargando…' : feed.more.status === 'failed' ? 'Reintentar' : 'Mostrar más'}
+            {isLoadingMore ? t('Cargando…') : feed.more.status === 'failed' ? t('Reintentar') : t('Mostrar más')}
           </button>
         )}
       </div>

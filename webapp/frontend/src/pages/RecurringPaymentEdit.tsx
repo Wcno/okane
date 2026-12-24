@@ -8,6 +8,7 @@ import { offeredAccounts } from '../accounts/presentation'
 import { updateRecurringPayment, type RecurringPayment } from '../recurringPayments/api'
 import { recurringPaymentsBack, ruleTitle } from '../recurringPayments/presentation'
 import { useAfterRecurringPaymentChange } from '../recurringPayments/useAfterRecurringPaymentChange'
+import { t } from '../i18n/t'
 
 function EditForm({ rule, accounts }: { rule: RecurringPayment; accounts: Account[] }) {
   const { csrfToken } = useSignedInUser()
@@ -18,9 +19,9 @@ function EditForm({ rule, accounts }: { rule: RecurringPayment; accounts: Accoun
   return (
     <>
       <ScreenHeader
-        title="Editar pago recurrente"
+        title={t('Editar pago recurrente')}
         back={recurringPaymentsBack}
-        intro="Los cambios valen para las reservas que aún no se crearon. Las que ya existen no cambian."
+        intro={t('Los cambios valen para las reservas que aún no se crearon. Las que ya existen no cambian.')}
       />
       <RecurringPaymentEditor
         idPrefix="rule"
@@ -35,15 +36,15 @@ function EditForm({ rule, accounts }: { rule: RecurringPayment; accounts: Accoun
         accounts={offeredAccounts(accounts, rule.accountId)}
         save={(input) => updateRecurringPayment(rule.id, input, csrfToken)}
         onSaved={(saved) => afterRuleChange('updated', ruleTitle(saved), saved.amount)}
-        submitLabel="Guardar cambios"
-        submittingLabel="Guardando…"
+        submitLabel={t('Guardar cambios')}
+        submittingLabel={t('Guardando…')}
         accountNote={
           isOnArchivedAccount
-            ? 'Esta Cuenta está archivada. Elige otra Cuenta para que el pago siga reservándose.'
+            ? t('Esta Cuenta está archivada. Elige otra Cuenta para que el pago siga reservándose.')
             : undefined
         }
       >
-        <DeleteLink to={`/recurring-payments/${rule.id}/delete`}>Eliminar este pago recurrente</DeleteLink>
+        <DeleteLink to={`/recurring-payments/${rule.id}/delete`}>{t('Eliminar este pago recurrente')}</DeleteLink>
       </RecurringPaymentEditor>
     </>
   )
@@ -52,7 +53,7 @@ function EditForm({ rule, accounts }: { rule: RecurringPayment; accounts: Accoun
 /** Corrects a rule: any field. Only the reservations not yet created follow. */
 export function RecurringPaymentEdit() {
   return (
-    <OneRecurringPaymentScreen title="Editar pago recurrente">
+    <OneRecurringPaymentScreen title={t('Editar pago recurrente')}>
       {(rule, accounts) => <EditForm key={rule.id} rule={rule} accounts={accounts} />}
     </OneRecurringPaymentScreen>
   )

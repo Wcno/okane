@@ -6,6 +6,7 @@ import { CategoryChip } from '../components/expenses/CategoryChip'
 import { RecordRow } from '../components/screen/RecordRow'
 import { EmptyState, NoticeBanner, ScreenHeader, cardClassName } from '../components/screen/Screen'
 import { useScreenNotice } from '../lib/notice'
+import { t } from '../i18n/t'
 
 function Group({
   id,
@@ -31,7 +32,7 @@ function Group({
           <RecordRow
             key={category.id}
             to={editable ? `/categories/${category.id}/edit` : undefined}
-            action="Editar Categoría"
+            action={t('Editar Categoría')}
             icon={<CategoryChip categoryId={category.id} />}
             title={category.name}
           />
@@ -41,7 +42,7 @@ function Group({
   )
 }
 
-const createAction = { to: '/categories/create', label: 'Nueva Categoría', shortLabel: 'Nueva' }
+const createAction = { to: '/categories/create', label: t('Nueva Categoría'), shortLabel: t('Nueva') }
 
 /** The Categories of the User: the ones in use and the archived ones. */
 export function Categories() {
@@ -52,8 +53,8 @@ export function Categories() {
   return (
     <>
       <ScreenHeader
-        title="Categorías"
-        intro="Con ellas ordenas tus Gastos y pones límites en tus Presupuestos."
+        title={t('Categorías')}
+        intro={t('Con ellas ordenas tus Gastos y pones límites en tus Presupuestos.')}
         action={active.length > 0 || archived.length > 0 ? createAction : undefined}
       />
 
@@ -62,18 +63,18 @@ export function Categories() {
       {active.length === 0 && archived.length === 0 ? (
         <EmptyState
           icon={Tags}
-          title="No tienes Categorías"
-          text="Crea las que necesites para ordenar tus Gastos y ponerles límite en tus Presupuestos."
-          action={{ to: createAction.to, label: 'Crear una Categoría' }}
+          title={t('No tienes Categorías')}
+          text={t('Crea las que necesites para ordenar tus Gastos y ponerles límite en tus Presupuestos.')}
+          action={{ to: createAction.to, label: t('Crear una Categoría') }}
         />
       ) : (
         <div className="space-y-4 lg:space-y-5">
-          {active.length > 0 && <Group id="active-title" title="Tus Categorías" categories={active} editable />}
+          {active.length > 0 && <Group id="active-title" title={t('Tus Categorías')} categories={active} editable />}
           {archived.length > 0 && (
             <Group
               id="archived-title"
-              title="Archivadas"
-              note="No se ofrecen para Gastos ni Presupuestos nuevos; los pasados se siguen viendo."
+              title={t('Archivadas')}
+              note={t('No se ofrecen para Gastos ni Presupuestos nuevos; los pasados se siguen viendo.')}
               categories={archived}
               editable={false}
             />

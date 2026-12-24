@@ -2,6 +2,7 @@ import type { Account } from '../accounts/api'
 import { checkMoney, type MoneyDraft } from '../lib/recordForm'
 import type { Validated } from '../lib/useRecordForm'
 import type { TransferErrors, TransferField, TransferInput } from './api'
+import { t } from '../i18n/t'
 
 /** What the form holds while the User types. */
 export interface TransferDraft extends MoneyDraft {
@@ -9,10 +10,10 @@ export interface TransferDraft extends MoneyDraft {
   destinationAccountId: number | null
 }
 
-const SOURCE_REQUIRED = 'Elige la Cuenta de la que sale el dinero.'
-const DESTINATION_REQUIRED = 'Elige la Cuenta a la que llega el dinero.'
-const SAME_ACCOUNT = 'El origen y el destino deben ser Cuentas distintas.'
-const DATE_INVALID = 'Elige la fecha de la transferencia.'
+const SOURCE_REQUIRED = t('Elige la Cuenta de la que sale el dinero.')
+const DESTINATION_REQUIRED = t('Elige la Cuenta a la que llega el dinero.')
+const SAME_ACCOUNT = t('El origen y el destino deben ser Cuentas distintas.')
+const DATE_INVALID = t('Elige la fecha de la transferencia.')
 
 /**
  * Checks what the browser can know before sending; api-service has the last

@@ -1,6 +1,7 @@
 import { MAX_QUANTITY_DECIMALS, parseQuantity } from '../lib/amount'
 import { isCalendarDay, todayInPanama } from '../lib/dates'
 import type { PriceErrors, PriceInput } from './price'
+import { t } from '../i18n/t'
 
 /** What the form holds while the User types. */
 export interface PriceDraft {
@@ -8,10 +9,10 @@ export interface PriceDraft {
   date: string
 }
 
-const VALUE_INVALID = `Escribe el precio mayor que cero, con ${MAX_QUANTITY_DECIMALS} decimales como máximo. Ejemplo: 187.35`
-const VALUE_TOO_LARGE = 'El precio es demasiado grande. El máximo es $999,999,999,999.'
-const DATE_INVALID = 'Elige la fecha del precio.'
-const DATE_IN_FUTURE = 'La fecha no puede ser futura. Elige hoy o un día anterior.'
+const VALUE_INVALID = t('Escribe el precio mayor que cero, con {max} decimales como máximo. Ejemplo: 187.35', { max: MAX_QUANTITY_DECIMALS })
+const VALUE_TOO_LARGE = t('El precio es demasiado grande. El máximo es $999,999,999,999.')
+const DATE_INVALID = t('Elige la fecha del precio.')
+const DATE_IN_FUTURE = t('La fecha no puede ser futura. Elige hoy o un día anterior.')
 
 export type PriceOutcome = { ok: true; price: PriceInput } | { ok: false; errors: PriceErrors }
 

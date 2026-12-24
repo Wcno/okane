@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { isOffered, useCatalog } from '../../categories/catalog'
 import { CategoryChip } from '../expenses/CategoryChip'
 import { FieldError } from './RecordFields'
+import { t } from '../../i18n/t'
 
 /**
  * The two-column picker of the User's Categories, for every form that names one
@@ -27,7 +28,7 @@ export function CategoryField({
 
   return (
     <fieldset aria-describedby={errors.categoryId ? id('category-error') : undefined}>
-      <legend className="text-[0.9rem] font-medium text-ink-2">Categoría</legend>
+      <legend className="text-[0.9rem] font-medium text-ink-2">{t('Categoría')}</legend>
       <div className="mt-2 grid grid-cols-2 gap-1.5">
         {options.map((option) => {
           const selected = draft.categoryId === option.id

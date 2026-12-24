@@ -1,5 +1,6 @@
 import { readJson, write, type FieldErrors, type Outcome } from '../lib/http'
 import type { RecordField } from '../lib/recordForm'
+import { t } from '../i18n/t'
 
 /** An Income as api-service describes it. The amount stays a decimal string. */
 export interface Income {
@@ -20,10 +21,10 @@ export type IncomeField = RecordField | 'incomeSourceId'
 
 export type IncomeErrors = FieldErrors<IncomeField>
 
-const LIST_FAILED = 'Okane no pudo consultar tus ingresos. Espera un momento e inténtalo de nuevo.'
-const INCOME_GONE = 'Este ingreso ya no existe. Vuelve a tus ingresos para ver la lista al día.'
+const LIST_FAILED = t('Okane no pudo consultar tus ingresos. Espera un momento e inténtalo de nuevo.')
+const INCOME_GONE = t('Este ingreso ya no existe. Vuelve a tus ingresos para ver la lista al día.')
 const INCOME_OR_ACCOUNT_GONE =
-  'No encontramos este ingreso, la Cuenta o la Fuente elegida. Vuelve a tus ingresos para ver la lista al día.'
+  t('No encontramos este ingreso, la Cuenta o la Fuente elegida. Vuelve a tus ingresos para ver la lista al día.')
 
 
 interface IncomeBody {
@@ -74,7 +75,7 @@ export function createIncome(income: IncomeInput, csrfToken: string): Promise<Ou
     csrfToken,
     body: toBody(income),
     fields: FORM_FIELDS,
-    gone: 'La Cuenta o la Fuente elegida ya no existe. Elige otra para registrar el ingreso.',
+    gone: t('La Cuenta o la Fuente elegida ya no existe. Elige otra para registrar el ingreso.'),
     read: readIncome,
   })
 }

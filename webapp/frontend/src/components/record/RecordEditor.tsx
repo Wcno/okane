@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { primaryButtonClassName, secondaryButtonClassName } from '../buttons'
 import { FormAlert } from '../FormAlert'
 import { cardClassName } from '../screen/Screen'
+import { t } from '../../i18n/t'
 
 /**
  * The card around the form that registers or corrects one record of money
@@ -58,7 +59,7 @@ export function RecordEditor({
           }
         >
           <Link to={cancelTo} className={`${secondaryButtonClassName} ${stickyActions ? 'flex-1' : 'sm:flex-1'}`}>
-            Cancelar
+            {t('Cancelar')}
           </Link>
           <button type="submit" disabled={isSubmitting} className={`${primaryButtonClassName} ${stickyActions ? 'flex-[1.6]' : 'sm:flex-[1.6]'}`}>
             {isSubmitting ? submittingLabel : submitLabel}

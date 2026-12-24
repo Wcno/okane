@@ -1,4 +1,5 @@
 import { readJson, write, type FieldErrors, type Outcome } from '../lib/http'
+import { t } from '../i18n/t'
 
 /**
  * One Category in a month, with or without a Budget. Amounts stay decimal
@@ -42,8 +43,8 @@ export interface BudgetInput {
 export type BudgetField = 'categoryId' | 'month' | 'amount'
 export type BudgetErrors = FieldErrors<BudgetField>
 
-const LIST_FAILED = 'Okane no pudo consultar tus Presupuestos. Espera un momento e inténtalo de nuevo.'
-const BUDGET_GONE = 'Este Presupuesto ya no existe. Vuelve a tus Presupuestos para ver la lista al día.'
+const LIST_FAILED = t('Okane no pudo consultar tus Presupuestos. Espera un momento e inténtalo de nuevo.')
+const BUDGET_GONE = t('Este Presupuesto ya no existe. Vuelve a tus Presupuestos para ver la lista al día.')
 
 export interface BudgetBody {
   id: number | null

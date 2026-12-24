@@ -9,6 +9,7 @@ import { deleteExpense, type Expense } from '../expenses/api'
 import { describeExpense, expensesBack } from '../expenses/presentation'
 import { useAfterExpenseChange } from '../expenses/useAfterExpenseChange'
 import { formatMoney } from '../lib/money'
+import { t } from '../i18n/t'
 
 function Confirmation({ expense, accounts }: { expense: Expense; accounts: Account[] }) {
   const { csrfToken } = useSignedInUser()
@@ -18,7 +19,7 @@ function Confirmation({ expense, accounts }: { expense: Expense; accounts: Accou
 
   return (
     <>
-      <ScreenHeader title="Eliminar gasto" back={expensesBack} />
+      <ScreenHeader title={t('Eliminar gasto')} back={expensesBack} />
       {expense.recurringPaymentOccurrenceId !== null && <RecurringOriginNote change="delete" />}
       <ConfirmCard
         summary={
@@ -31,20 +32,20 @@ function Confirmation({ expense, accounts }: { expense: Expense; accounts: Accou
         }
         message={
           <>
-            Se borrará por completo y no podrás recuperarlo.
+            {t('Se borrará por completo y no podrás recuperarlo.')}
             {account &&
               (expense.date < account.openingDate
-                ? ' Es un gasto histórico. El saldo de la cuenta no cambiará.'
-                : ` El Saldo de ${account.name} subirá ${formatMoney(expense.amount)}.`)}
+                ? ` ${t('Es un gasto histórico. El saldo de la cuenta no cambiará.')}`
+                : ` ${t('El Saldo de {account} subirá {amount}.', { account: account.name, amount: formatMoney(expense.amount) })}`)}
           </>
         }
-        cancel={{ to: '/expenses', label: 'Cancelar' }}
+        cancel={{ to: '/expenses', label: t('Cancelar') }}
         confirm={{
-          label: 'Eliminar gasto',
-          busyLabel: 'Eliminando…',
+          label: t('Eliminar gasto'),
+          busyLabel: t('Eliminando…'),
           run: () => deleteExpense(expense.id, csrfToken),
           onSaved: () => afterChange('deleted', expense),
-          failure: 'No pudimos eliminar el gasto. Inténtalo de nuevo.',
+          failure: t('No pudimos eliminar el gasto. Inténtalo de nuevo.'),
         }}
       />
     </>
@@ -54,7 +55,7 @@ function Confirmation({ expense, accounts }: { expense: Expense; accounts: Accou
 /** Deletes an Expense on its own screen, saying what happens to the Balance first. */
 export function ExpenseDelete() {
   return (
-    <OneExpenseScreen title="Eliminar gasto">
+    <OneExpenseScreen title={t('Eliminar gasto')}>
       {(expense, accounts) => <Confirmation expense={expense} accounts={accounts} />}
     </OneExpenseScreen>
   )

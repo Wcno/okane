@@ -1,5 +1,6 @@
 import { readJson } from '../lib/http'
 import { toAsset, type Asset, type AssetBody, type ReferencePrice } from './api'
+import { t } from '../i18n/t'
 
 /** Money gained or lost; the percent does not apply (null) without a positive base. */
 export interface Return {
@@ -113,8 +114,8 @@ export const toPortfolio = (body: PortfolioBody): Portfolio => ({
   })),
 })
 
-const DASHBOARD_FAILED = 'Okane no pudo consultar tus inversiones. Espera un momento e inténtalo de nuevo.'
-const PERFORMANCE_FAILED = 'Okane no pudo consultar tu Rendimiento. Espera un momento e inténtalo de nuevo.'
+const DASHBOARD_FAILED = t('Okane no pudo consultar tus inversiones. Espera un momento e inténtalo de nuevo.')
+const PERFORMANCE_FAILED = t('Okane no pudo consultar tu Rendimiento. Espera un momento e inténtalo de nuevo.')
 
 export async function getDashboard(): Promise<InvestmentsDashboard> {
   const body = await readJson<

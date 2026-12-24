@@ -4,6 +4,7 @@ import { useSessionEnd } from '../lib/useSessionEnd'
 import { SessionEndedError } from '../lib/http'
 import { smallSecondaryButtonClassName } from './buttons'
 import { workbookSheets, type ExcelSheet } from '../lib/workbook'
+import { t } from '../i18n/t'
 export type { ExcelSheet } from '../lib/workbook'
 
 export function ExcelButton({
@@ -50,11 +51,11 @@ export function ExcelButton({
         onClick={download}
       >
         <Download size={16} aria-hidden="true" />
-        {status === 'busy' ? 'Preparando Excel…' : 'Exportar a Excel'}
+        {status === 'busy' ? t('Preparando Excel…') : t('Exportar a Excel')}
       </button>
       {status === 'error' && (
         <span role="alert" className="text-sm text-critical">
-          No se pudo generar el archivo. Vuelve a intentarlo.
+          {t('No se pudo generar el archivo. Vuelve a intentarlo.')}
         </span>
       )}
     </div>

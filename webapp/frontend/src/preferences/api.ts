@@ -3,6 +3,7 @@ import { readJson, write, type FieldErrors, type Outcome } from '../lib/http'
 import { monthOf } from '../lib/months'
 import { INVESTMENTS, INVESTMENT_TYPES } from '../movements/views'
 import { isMovementType, type MovementFilter, type MovementType } from '../movements/api'
+import { t } from '../i18n/t'
 
 export type Period = 'current_month' | 'all' | 'custom'
 export type Grouping = 'date' | 'type'
@@ -46,8 +47,8 @@ interface PreferencesBody {
   visible_sections: DashboardSection[]
 }
 
-const LOAD_FAILED = 'Okane no pudo consultar tus preferencias. Espera un momento e inténtalo de nuevo.'
-const SAVE_UNAVAILABLE = 'Okane no pudo comprobar tu Cuenta ahora. Espera un momento e inténtalo de nuevo.'
+const LOAD_FAILED = t('Okane no pudo consultar tus preferencias. Espera un momento e inténtalo de nuevo.')
+const SAVE_UNAVAILABLE = t('Okane no pudo comprobar tu Cuenta ahora. Espera un momento e inténtalo de nuevo.')
 
 const FORM_FIELDS: Record<string, PreferenceField> = {
   movement_type: 'movementType',

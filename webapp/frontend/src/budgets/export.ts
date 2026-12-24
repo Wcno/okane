@@ -3,19 +3,20 @@ import type { ExcelSheet } from '../components/ExcelButton'
 import { sumAmounts } from '../lib/decimal'
 import { hasBudget, type BudgetLine } from './api'
 import { unbudgetedWithSpending } from './presentation'
+import { t } from '../i18n/t'
 
 export const BUDGET_HEADERS = [
-  'Mes',
-  'Categoría',
-  'Presupuesto',
-  'Gastado',
-  'Comprometido del mes',
-  'Arrastre',
-  'Restante',
-  'Estado',
+  t('Mes'),
+  t('Categoría'),
+  t('Presupuesto'),
+  t('Gastado'),
+  t('Comprometido del mes'),
+  t('Arrastre'),
+  t('Restante'),
+  t('Estado'),
 ]
 
-const statusOf = (line: BudgetLine) => (line.id === null ? 'Sin Presupuesto' : line.exceeded ? 'Excedido' : 'Dentro del Presupuesto')
+const statusOf = (line: BudgetLine) => (line.id === null ? t('Sin Presupuesto') : line.exceeded ? t('Excedido') : t('Dentro del Presupuesto'))
 
 /**
  * One row of the Budgets sheet. What is held back splits like on screen: the
@@ -41,14 +42,14 @@ export function budgetSummary(month: string, lines: BudgetLine[]): (string | num
   const budgetedSpent = sumAmounts(budgets.map((budget) => budget.spent))
   const unbudgetedSpent = sumAmounts(unbudgeted.map((line) => line.spent))
   return [
-    ['Mes', month],
-    ['Presupuestado', Number(sumAmounts(budgets.map((budget) => budget.amount)))],
-    ['Gastado en Categorías con Presupuesto', Number(budgetedSpent)],
-    ['Comprometido', Number(sumAmounts(budgets.map((budget) => budget.committed)))],
-    ['Restante', Number(sumAmounts(budgets.map((budget) => budget.remaining)))],
-    ['Gastado sin Presupuesto', Number(unbudgetedSpent)],
-    ['Total gastado', Number(sumAmounts([budgetedSpent, unbudgetedSpent]))],
-    ['Presupuestos excedidos', budgets.filter((budget) => budget.exceeded).length],
+    [t('Mes'), month],
+    [t('Presupuestado'), Number(sumAmounts(budgets.map((budget) => budget.amount)))],
+    [t('Gastado en Categorías con Presupuesto'), Number(budgetedSpent)],
+    [t('Comprometido'), Number(sumAmounts(budgets.map((budget) => budget.committed)))],
+    [t('Restante'), Number(sumAmounts(budgets.map((budget) => budget.remaining)))],
+    [t('Gastado sin Presupuesto'), Number(unbudgetedSpent)],
+    [t('Total gastado'), Number(sumAmounts([budgetedSpent, unbudgetedSpent]))],
+    [t('Presupuestos excedidos'), budgets.filter((budget) => budget.exceeded).length],
   ]
 }
 
@@ -56,7 +57,7 @@ export function budgetSummary(month: string, lines: BudgetLine[]): (string | num
 export function budgetSheets(month: string, lines: BudgetLine[]): ExcelSheet[] {
   const shown = [...lines.filter(hasBudget), ...unbudgetedWithSpending(lines)]
   return [
-    { name: 'Presupuestos', headers: BUDGET_HEADERS, rows: shown.map(budgetRow) },
-    { name: 'Resumen', headers: ['Concepto', 'Valor'], rows: budgetSummary(month, lines) },
+    { name: t('Presupuestos'), headers: BUDGET_HEADERS, rows: shown.map(budgetRow) },
+    { name: t('Resumen'), headers: [t('Concepto'), t('Valor')], rows: budgetSummary(month, lines) },
   ]
 }

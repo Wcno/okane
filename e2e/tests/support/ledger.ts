@@ -200,7 +200,7 @@ export async function createRecurringPayment(
     category_id,
   })
   expect(response.status()).toBe(201)
-  return (await response.json()) as { id: number }
+  return (await response.json()) as { id: number; occurrences: { id: number }[] }
 }
 
 /** Sets the User's own Reference Price of an Asset for a day, as the price screen does. */

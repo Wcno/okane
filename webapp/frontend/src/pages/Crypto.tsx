@@ -19,31 +19,32 @@ import {
 import { buyPresetOf, sellPresetOf } from '../investments/tradePreset'
 import { formatMoney } from '../lib/money'
 import { useLoaded } from '../lib/useLoaded'
+import { t } from '../i18n/t'
 
-const title = 'Criptomonedas'
-const intro = 'Lo que tienes en criptomonedas: cuánto vale, cuánto te costó y cuánto ha rendido.'
+const title = t('Criptomonedas')
+const intro = t('Lo que tienes en criptomonedas: cuánto vale, cuánto te costó y cuánto ha rendido.')
 const buyPath = '/investments/transactions/buy'
 
-const share = (percent: string | null) => (percent === null ? 'No aplica' : `${percent} %`)
+const share = (percent: string | null) => (percent === null ? t('No aplica') : `${percent} %`)
 
 /** What the cryptocurrencies are worth together, what they cost and their share of every Position. */
 function SummaryCard({ summary }: { summary: CryptoSummary }) {
   return (
-    <Card summary id="crypto-value" title="Valor en criptomonedas" link={{ to: '/investments/positions', text: 'Posiciones' }}>
+    <Card summary id="crypto-value" title={t('Valor en criptomonedas')} link={{ to: '/investments/positions', text: t('Posiciones') }}>
       <BigFigure amount={summary.value} />
       <div className="mt-3.5">
-        <ReturnLine value={summary.return} suffix="sobre lo que te costaron" />
+        <ReturnLine value={summary.return} suffix={t('sobre lo que te costaron')} />
       </div>
       {summary.estimated && (
         <p className="mt-2 max-w-[52ch] text-[0.87rem] text-ink-3">
-          Algunos precios son estimados: vienen de tu última operación. Corrígelos para valorar con tu precio.
+          {t('Algunos precios son estimados: vienen de tu última operación. Corrígelos para valorar con tu precio.')}
         </p>
       )}
       <dl className="mt-5 grid grid-cols-1 gap-3 min-[420px]:grid-cols-2">
-        <Figure label="Costo" hint="Lo que pagaste por lo que aún tienes">
+        <Figure label={t('Costo')} hint={t('Lo que pagaste por lo que aún tienes')}>
           {formatMoney(summary.cost)}
         </Figure>
-        <Figure label="Del portafolio" hint="Parte del valor de tus Posiciones">
+        <Figure label={t('Del portafolio')} hint={t('Parte del valor de tus Posiciones')}>
           {share(summary.portfolioPercent)}
         </Figure>
       </dl>
@@ -62,12 +63,12 @@ function HoldingRow({ holding, tone, onChange }: { holding: CryptoHolding; tone:
         <div className="min-w-0 flex-1">
           <h3 className="break-words text-[1.05rem] font-semibold">{describeAsset(asset)}</h3>
           <p className="mt-0.5 break-words text-[0.87rem] leading-snug text-ink-3">
-            {unitsPhrase(position.units)} · costo promedio {formatPrice(position.averageCost)}
+            {t('{units} · costo promedio {price}', { units: unitsPhrase(position.units), price: formatPrice(position.averageCost) })}
           </p>
           <PositionPrice position={position} onChange={onChange} />
           {accounts.length > 1 && (
             <p className="mt-0.5 break-words text-[0.87rem] leading-snug text-ink-3">
-              En {accounts.length} Cuentas:{' '}
+              {t('En {count} Cuentas:', { count: accounts.length })}{' '}
               {accounts.map((item) => `${item.accountName} ${formatUnits(item.units)}`).join(' · ')}
             </p>
           )}
@@ -78,33 +79,33 @@ function HoldingRow({ holding, tone, onChange }: { holding: CryptoHolding; tone:
             <Link
               to={buyPath}
               state={buyPresetOf(position)}
-              aria-label={`Comprar más ${asset.symbol}`}
+              aria-label={t('Comprar más {symbol}', { symbol: asset.symbol })}
               className={smallSecondaryButtonClassName}
             >
               <Plus size={17} aria-hidden="true" />
-              Comprar más
+              {t('Comprar más')}
             </Link>
             <Link
               to="/investments/transactions/sell"
               state={sellPresetOf(position)}
-              aria-label={`Vender ${asset.symbol}`}
+              aria-label={t('Vender {symbol}', { symbol: asset.symbol })}
               className={smallSecondaryButtonClassName}
             >
               <TrendingDown size={17} aria-hidden="true" />
-              Vender
+              {t('Vender')}
             </Link>
             <Link
               to={`/investments/assets/${asset.id}/price`}
               className="inline-flex min-h-[44px] items-center text-[0.87rem] font-semibold text-primary underline underline-offset-2 hover:text-ink"
             >
-              Corregir precio de {asset.symbol}
+              {t('Corregir precio de {symbol}', { symbol: asset.symbol })}
             </Link>
           </div>
         </div>
         <div className="max-w-[44%] wrap-anywhere text-right">
           <p className="text-[1rem] font-semibold tabular-nums">{formatMoney(position.value)}</p>
           <p className="mt-0.5 text-[0.87rem] font-semibold text-series">
-            <span className="sr-only">Parte de tus criptomonedas: </span>
+            <span className="sr-only">{t('Parte de tus criptomonedas:')} </span>
             {share(holding.cryptoPercent)}
           </p>
         </div>
@@ -124,7 +125,7 @@ function HoldingsCard({ summary, onChange }: { summary: CryptoSummary; onChange:
   const total = holdings.reduce((sum, holding) => sum + Number(holding.position.value), 0)
 
   return (
-    <Card id="crypto-holdings" title="Tus criptomonedas">
+    <Card id="crypto-holdings" title={t('Tus criptomonedas')}>
       {total > 0 && (
         <div aria-hidden="true" className="mt-4 flex h-2 gap-0.5 overflow-hidden rounded-full">
           {holdings.map((holding, index) => (
@@ -157,17 +158,17 @@ export function Crypto() {
         title={title}
         intro={intro}
         // With nothing held, the empty state already asks for the first purchase.
-        action={hasHoldings ? { to: buyPath, label: 'Registrar compra' } : undefined}
+        action={hasHoldings ? { to: buyPath, label: t('Registrar compra') } : undefined}
       />
 
       {state.status !== 'ready' ? (
-        <Pending state={state} retry={retry} loading="Cargando tus criptomonedas…" />
+        <Pending state={state} retry={retry} loading={t('Cargando tus criptomonedas…')} />
       ) : state.value.holdings.length === 0 ? (
         <EmptyState
           icon={Coins}
-          title="Aún no tienes criptomonedas"
-          text="Registra la compra de una criptomoneda, como BTC/USD, en tu Cuenta de inversión. Aquí verás cuánto vale, cuánto te costó y cuánto ha rendido."
-          action={{ to: buyPath, label: 'Registrar tu primera compra' }}
+          title={t('Aún no tienes criptomonedas')}
+          text={t('Registra la compra de una criptomoneda, como BTC/USD, en tu Cuenta de inversión. Aquí verás cuánto vale, cuánto te costó y cuánto ha rendido.')}
+          action={{ to: buyPath, label: t('Registrar tu primera compra') }}
         />
       ) : (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-start lg:gap-5">

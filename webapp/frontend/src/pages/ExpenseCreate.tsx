@@ -8,6 +8,7 @@ import { NEEDS_AN_ACCOUNT_FOR_EXPENSE, expensesBack } from '../expenses/presenta
 import { useAfterExpenseChange } from '../expenses/useAfterExpenseChange'
 import { useExpenseAccounts } from '../expenses/useExpenseAccounts'
 import { todayInPanama } from '../lib/dates'
+import { t } from '../i18n/t'
 
 /** Registers an Expense: amount, Category and Account; the date starts as today, the Account as the last one used. */
 export function ExpenseCreate() {
@@ -18,12 +19,12 @@ export function ExpenseCreate() {
   return (
     <>
       <ScreenHeader
-        title="Nuevo gasto"
+        title={t('Nuevo gasto')}
         back={expensesBack}
-        intro="Anota lo que gastaste. Se descuenta del Saldo de la Cuenta, aunque la deje en negativo."
+        intro={t('Anota lo que gastaste. Se descuenta del Saldo de la Cuenta, aunque la deje en negativo.')}
       />
       {state.status !== 'ready' ? (
-        <Pending state={state} retry={retry} loading="Cargando tus Cuentas…" />
+        <Pending state={state} retry={retry} loading={t('Cargando tus Cuentas…')} />
       ) : state.value.accounts.length === 0 ? (
         <NeedsAnAccountCard text={NEEDS_AN_ACCOUNT_FOR_EXPENSE} />
       ) : (
@@ -39,8 +40,8 @@ export function ExpenseCreate() {
           accounts={state.value.accounts}
           save={(expense) => createExpense(expense, csrfToken)}
           onSaved={(expense) => afterChange('created', expense)}
-          submitLabel="Registrar gasto"
-          submittingLabel="Registrando…"
+          submitLabel={t('Registrar gasto')}
+          submittingLabel={t('Registrando…')}
           cancelTo="/expenses"
         />
       )}

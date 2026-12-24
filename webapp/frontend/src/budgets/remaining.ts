@@ -3,6 +3,7 @@ import { sumAmounts } from '../lib/decimal'
 import { formatMoney } from '../lib/money'
 import { monthName, monthOf } from '../lib/months'
 import type { BudgetMonth } from './api'
+import { t } from '../i18n/t'
 
 const lineOf = (month: BudgetMonth, categoryId: number) => month.lines.find((line) => line.categoryId === categoryId)
 
@@ -30,17 +31,17 @@ export function remainingAfter(month: BudgetMonth, categoryId: number, amount: s
 }
 
 /** "este mes" for the current month; "en Noviembre 2026" for any other, which an Expense may be dated in. */
-const whenOf = (month: string, currentMonth: string) => (month === currentMonth ? 'este mes' : `en ${monthName(month)}`)
+const whenOf = (month: string, currentMonth: string) => (month === currentMonth ? t('este mes') : t('en {month}', { month: monthName(month) }))
 
 /** The line under the Category while the form is open. */
 export function previewText(category: string, remaining: Remaining, currentMonth = monthOf(todayInPanama())): string {
   switch (remaining.kind) {
     case 'no-budget':
-      return `${category} no tiene Presupuesto ${whenOf(remaining.month, currentMonth)}; el gasto se registra igual.`
+      return t('{category} no tiene Presupuesto {when}; el gasto se registra igual.', { category, when: whenOf(remaining.month, currentMonth) })
     case 'exceeded':
-      return `${category} quedará excedida por ${formatMoney(remaining.excess)}; el gasto se registra igual.`
+      return t('{category} quedará excedida por {excess}; el gasto se registra igual.', { category, excess: formatMoney(remaining.excess) })
     case 'remaining':
-      return `Restante en ${category}: de ${formatMoney(remaining.before)} a ${formatMoney(remaining.after)}.`
+      return t('Restante en {category}: de {before} a {after}.', { category, before: formatMoney(remaining.before), after: formatMoney(remaining.after) })
   }
 }
 
@@ -52,10 +53,10 @@ export function confirmationText(
 ): string {
   switch (remaining.kind) {
     case 'no-budget':
-      return `${category} no tiene Presupuesto ${whenOf(remaining.month, currentMonth)}.`
+      return t('{category} no tiene Presupuesto {when}.', { category, when: whenOf(remaining.month, currentMonth) })
     case 'exceeded':
-      return `${category} queda excedida por ${formatMoney(remaining.excess)}.`
+      return t('{category} queda excedida por {excess}.', { category, excess: formatMoney(remaining.excess) })
     case 'remaining':
-      return `Restante en ${category}: ${formatMoney(remaining.after)}.`
+      return t('Restante en {category}: {after}.', { category, after: formatMoney(remaining.after) })
   }
 }

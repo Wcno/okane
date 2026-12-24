@@ -1,5 +1,6 @@
 import { write, type Outcome } from '../lib/http'
 import type { Credentials, CredentialsMode, FormErrors, PasswordChange } from './validation'
+import { t, tServer } from '../i18n/t'
 
 export interface SessionUser {
   id: number
@@ -19,9 +20,9 @@ export type SessionOutcome<Field extends string> = { ok: true; session: Session 
 
 export type CredentialsOutcome = SessionOutcome<keyof Credentials>
 
-const CONNECTION_LOST = 'No pudimos conectar con Okane. Revisa tu conexión e inténtalo de nuevo.'
-const SERVER_FAILED = 'Okane no pudo responder. Espera un momento e inténtalo de nuevo.'
-const SESSION_ENDED = 'Tu sesión se cerró. Inicia sesión de nuevo para cambiar tu contraseña.'
+const CONNECTION_LOST = t('No pudimos conectar con Okane. Revisa tu conexión e inténtalo de nuevo.')
+const SERVER_FAILED = t('Okane no pudo responder. Espera un momento e inténtalo de nuevo.')
+const SESSION_ENDED = t('Tu sesión se cerró. Inicia sesión de nuevo para cambiar tu contraseña.')
 
 interface SessionBody {
   user: SessionUser | null
@@ -60,7 +61,10 @@ function sendJson(method: 'POST' | 'PUT', path: string, csrfToken: string, body?
 async function readErrors(response: Response): Promise<FormErrors<string>> {
   try {
     const body = await response.json()
-    if (body && typeof body.errors === 'object') return body.errors
+    if (body && typeof body.errors === 'object') {
+      const errors = Object.entries(body.errors as Record<string, string[]>)
+      return Object.fromEntries(errors.map(([field, messages]) => [field, messages.map(tServer)]))
+    }
   } catch {
     // A proxy or crash page is not JSON; fall through to the generic message.
   }
@@ -154,7 +158,7 @@ export async function endSession(csrfToken: string): Promise<void> {
 }
 
 const API_SERVICE_DOWN =
-  'No pudimos borrar tus datos porque el servicio financiero no responde. No se eliminó nada: inténtalo de nuevo en un momento.'
+  t('No pudimos borrar tus datos porque el servicio financiero no responde. No se eliminó nada: inténtalo de nuevo en un momento.')
 
 /** Deletes the User and their financial data; webapp keeps the User unless api-service confirms. */
 export function deleteUser(password: string, csrfToken: string): Promise<Outcome<void, 'password'>> {

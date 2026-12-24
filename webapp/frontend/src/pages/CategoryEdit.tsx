@@ -7,6 +7,8 @@ import { CategoryEditor } from '../components/categories/CategoryEditor'
 import { OneCategoryScreen } from '../components/categories/OneCategoryScreen'
 import { DeleteLink } from '../components/screen/DeleteLink'
 import { ScreenHeader } from '../components/screen/Screen'
+import { storedName } from '../i18n/initialNames'
+import { t } from '../i18n/t'
 
 function EditForm({ category }: { category: Category }) {
   const { csrfToken } = useSignedInUser()
@@ -15,20 +17,20 @@ function EditForm({ category }: { category: Category }) {
   return (
     <>
       <ScreenHeader
-        title="Editar Categoría"
+        title={t('Editar Categoría')}
         back={categoriesBack}
-        intro="El nombre y el icono nuevos se ven también en tus Gastos y Presupuestos pasados."
+        intro={t('El nombre y el icono nuevos se ven también en tus Gastos y Presupuestos pasados.')}
       />
       <CategoryEditor
         initial={{ name: category.name, icon: category.icon }}
         tone={toneOf(category.key)}
-        save={(input) => renameCategory(category.id, input, csrfToken)}
+        save={(input) => renameCategory(category.id, { ...input, name: storedName(category.key, input.name) }, csrfToken)}
         onSaved={(saved) => afterChange('renamed', saved)}
-        submitLabel="Guardar cambios"
-        submittingLabel="Guardando…"
+        submitLabel={t('Guardar cambios')}
+        submittingLabel={t('Guardando…')}
       >
         <DeleteLink to={`/categories/${category.id}/archive`} icon={category.hasRecords ? 'archive' : 'delete'}>
-          {category.hasRecords ? 'Archivar esta Categoría' : 'Eliminar esta Categoría'}
+          {category.hasRecords ? t('Archivar esta Categoría') : t('Eliminar esta Categoría')}
         </DeleteLink>
       </CategoryEditor>
     </>
@@ -38,7 +40,7 @@ function EditForm({ category }: { category: Category }) {
 /** Renames one of the User's Categories, initial ones included, or changes its icon. */
 export function CategoryEdit() {
   return (
-    <OneCategoryScreen title="Editar Categoría">
+    <OneCategoryScreen title={t('Editar Categoría')}>
       {(category) => <EditForm key={category.id} category={category} />}
     </OneCategoryScreen>
   )

@@ -4,6 +4,7 @@ import type { ExpenseErrors } from '../../expenses/api'
 import type { ExpenseDraft } from '../../expenses/form'
 import { CategoryField } from '../record/CategoryField'
 import { AccountAndDateFields, AmountField, DescriptionField } from '../record/RecordFields'
+import { t } from '../../i18n/t'
 
 /**
  * The fields of an Expense, shared by the quick sheet and the full screens:
@@ -52,7 +53,7 @@ export function ExpenseFields({
         draft={draft}
         onChange={onChange}
         errors={errors}
-        placeholder="Supermercado, taxi, farmacia"
+        placeholder={t('Supermercado, taxi, farmacia')}
       />
     </>
   )

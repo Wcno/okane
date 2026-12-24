@@ -1,4 +1,5 @@
 import type { CategoryErrors, CategoryInput } from './api'
+import { t } from '../i18n/t'
 
 export const NAME_MAX_LENGTH = 40
 
@@ -9,8 +10,8 @@ export interface CategoryDraft {
   icon: string
 }
 
-const NAME_REQUIRED = 'Escribe el nombre de la Categoría.'
-const NAME_TOO_LONG = `El nombre puede tener hasta ${NAME_MAX_LENGTH} caracteres.`
+const NAME_REQUIRED = t('Escribe el nombre de la Categoría.')
+const NAME_TOO_LONG = t('El nombre puede tener hasta {max} caracteres.', { max: NAME_MAX_LENGTH })
 
 export type CategoryOutcome = { ok: true; value: CategoryInput } | { ok: false; errors: CategoryErrors }
 

@@ -17,16 +17,17 @@ import { sumAmounts } from '../lib/decimal'
 import { formatMoney } from '../lib/money'
 import { isMonth, monthName, monthOf } from '../lib/months'
 import { useScreenNotice } from '../lib/notice'
+import { t } from '../i18n/t'
 
 function UnbudgetedRow({ line }: { line: BudgetLine }) {
   const name = categoryById(line.categoryId).name
   return (
     <RecordRow
       to={`/budgets/create?month=${line.month}&category=${line.categoryId}`}
-      action="Crear Presupuesto"
+      action={t('Crear Presupuesto')}
       icon={<CategoryChip categoryId={line.categoryId} />}
       title={name}
-      details="Sin Presupuesto · solo lo gastado"
+      details={t('Sin Presupuesto · solo lo gastado')}
       amount={line.spent}
     />
   )
@@ -34,12 +35,12 @@ function UnbudgetedRow({ line }: { line: BudgetLine }) {
 
 function Totals({ budgets }: { budgets: Budget[] }) {
   const figures = [
-    { label: 'Presupuestado', value: formatMoney(sumAmounts(budgets.map((budget) => budget.amount))) },
-    { label: 'Gastado', value: formatMoney(sumAmounts(budgets.map((budget) => budget.spent))) },
-    { label: 'Restante', value: <Money amount={sumAmounts(budgets.map((budget) => budget.remaining))} /> },
+    { label: t('Presupuestado'), value: formatMoney(sumAmounts(budgets.map((budget) => budget.amount))) },
+    { label: t('Gastado'), value: formatMoney(sumAmounts(budgets.map((budget) => budget.spent))) },
+    { label: t('Restante'), value: <Money amount={sumAmounts(budgets.map((budget) => budget.remaining))} /> },
   ]
   return (
-    <section aria-label="Resumen del mes" className="rounded-card border border-primary/15 bg-summary p-4 shadow-card sm:p-6">
+    <section aria-label={t('Resumen del mes')} className="rounded-card border border-primary/15 bg-summary p-4 shadow-card sm:p-6">
       <dl className="grid grid-cols-3 gap-2">
         {figures.map((figure) => (
           <div key={figure.label} className="min-w-0">
@@ -60,7 +61,7 @@ function Month({ budgets, unbudgeted }: { budgets: Budget[]; unbudgeted: BudgetL
           <Totals budgets={budgets} />
           <section aria-labelledby="budgeted-title" className={cardClassName}>
             <h2 id="budgeted-title" className="text-[1.08rem] font-semibold tracking-[-0.01em]">
-              Restante por Categoría
+              {t('Restante por Categoría')}
             </h2>
             <ul className="mt-3 divide-y divide-line">
               {budgets.map((budget) => (
@@ -73,7 +74,7 @@ function Month({ budgets, unbudgeted }: { budgets: Budget[]; unbudgeted: BudgetL
       {unbudgeted.length > 0 && (
         <section aria-labelledby="unbudgeted-title" className={cardClassName}>
           <h2 id="unbudgeted-title" className="text-[1.08rem] font-semibold tracking-[-0.01em]">
-            Gastado sin Presupuesto
+            {t('Gastado sin Presupuesto')}
           </h2>
           <ul className="mt-3 divide-y divide-line">
             {unbudgeted.map((line) => (
@@ -92,8 +93,8 @@ function Loaded({ budgets, unbudgeted, month }: { budgets: Budget[]; unbudgeted:
     return (
       <EmptyState
         icon={PiggyBank}
-        title={`Sin Presupuestos en ${monthName(month)}`}
-        text="Ponle un límite mensual a una Categoría y verás cuánto te queda a medida que registras gastos."
+        title={t('Sin Presupuestos en {month}', { month: monthName(month) })}
+        text={t('Ponle un límite mensual a una Categoría y verás cuánto te queda a medida que registras gastos.')}
         action={createAction(month)}
       />
     )
@@ -101,7 +102,7 @@ function Loaded({ budgets, unbudgeted, month }: { budgets: Budget[]; unbudgeted:
   return <Month budgets={budgets} unbudgeted={unbudgeted} />
 }
 
-const createAction = (month: string) => ({ to: `/budgets/create?month=${month}`, label: 'Crear un Presupuesto' })
+const createAction = (month: string) => ({ to: `/budgets/create?month=${month}`, label: t('Crear un Presupuesto') })
 
 export function Budgets() {
   const [params] = useSearchParams()
@@ -119,16 +120,16 @@ export function Budgets() {
   return (
     <>
       <ScreenHeader
-        title="Presupuestos"
-        intro="Cuánto te queda en cada Categoría después de lo gastado y lo comprometido."
-        action={isPopulated ? { ...createAction(month), label: 'Nuevo Presupuesto', shortLabel: 'Nuevo' } : undefined}
+        title={t('Presupuestos')}
+        intro={t('Cuánto te queda en cada Categoría después de lo gastado y lo comprometido.')}
+        action={isPopulated ? { ...createAction(month), label: t('Nuevo Presupuesto'), shortLabel: t('Nuevo') } : undefined}
       />
       <MonthSwitcher month={month} currentMonth={currentMonth} />
 
       <NoticeBanner notice={notice} className="max-w-[44rem]" />
 
       {state.status !== 'ready' ? (
-        <Pending state={state} retry={retry} loading="Cargando tus Presupuestos…" />
+        <Pending state={state} retry={retry} loading={t('Cargando tus Presupuestos…')} />
       ) : (
         <>
           {isPopulated && (

@@ -8,6 +8,7 @@ import { ScreenHeader } from '../components/screen/Screen'
 import { findCategory, isOffered } from '../categories/catalog'
 import { todayInPanama } from '../lib/dates'
 import { isMonth, monthOf } from '../lib/months'
+import { t } from '../i18n/t'
 
 /** Creates a Budget: one per Category and month. The month and Category can arrive in the address. */
 export function BudgetCreate() {
@@ -22,16 +23,16 @@ export function BudgetCreate() {
   return (
     <>
       <ScreenHeader
-        title="Nuevo Presupuesto"
+        title={t('Nuevo Presupuesto')}
         back={budgetsBack}
-        intro="Define cuánto quieres gastar en una Categoría durante un mes. Solo puede haber uno por Categoría y mes."
+        intro={t('Define cuánto quieres gastar en una Categoría durante un mes. Solo puede haber uno por Categoría y mes.')}
       />
       <BudgetEditor
         initial={{ categoryId: category?.id ?? null, month, amount: '' }}
         save={(budget) => createBudget(budget, csrfToken)}
         onSaved={(budget) => afterChange('created', budget)}
-        submitLabel="Crear Presupuesto"
-        submittingLabel="Creando…"
+        submitLabel={t('Crear Presupuesto')}
+        submittingLabel={t('Creando…')}
         cancelTo={budgetsOf(month)}
       />
     </>

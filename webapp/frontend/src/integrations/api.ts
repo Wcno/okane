@@ -1,17 +1,18 @@
 import { readJson, write, type FieldErrors, type Outcome } from '../lib/http'
+import { t } from '../i18n/t'
 
 export type TokenScope = 'finance:read' | 'movements:create'
 
 /** The permissions a token may be given, in display order (docs/contratos.md). */
 export const TOKEN_SCOPES: { value: TokenScope; label: string; hint: string }[] = [
-  { value: 'finance:read', label: 'Leer datos financieros', hint: 'Cuentas con su Saldo, Presupuestos y Movimientos.' },
-  { value: 'movements:create', label: 'Crear Movimientos', hint: 'Registrar ingresos, gastos, transferencias y operaciones de inversión.' },
+  { value: 'finance:read', label: t('Leer datos financieros'), hint: t('Cuentas con su Saldo, Presupuestos y Movimientos.') },
+  { value: 'movements:create', label: t('Crear Movimientos'), hint: t('Registrar ingresos, gastos, transferencias y operaciones de inversión.') },
 ]
 
 export const NAME_MAX_LENGTH = 60
-const NAME_REQUIRED = 'Escribe un nombre para reconocer este token, por ejemplo Google Sheets.'
-const NAME_TOO_LONG = `El nombre admite hasta ${NAME_MAX_LENGTH} caracteres.`
-const SCOPES_REQUIRED = 'Elige al menos un permiso para el token.'
+const NAME_REQUIRED = t('Escribe un nombre para reconocer este token, por ejemplo Google Sheets.')
+const NAME_TOO_LONG = t('El nombre admite hasta {max} caracteres.', { max: NAME_MAX_LENGTH })
+const SCOPES_REQUIRED = t('Elige al menos un permiso para el token.')
 
 /** The prefix is public: it tells tokens apart. The secret is never kept after creation. */
 export interface PersonalToken {
@@ -39,9 +40,9 @@ interface TokenBody {
   revoked_at: string | null
 }
 
-const LIST_FAILED = 'No pudimos cargar tus tokens. Revisa tu conexión e inténtalo de nuevo.'
-const REVOKE_FAILED = 'No pudimos revocar el token. Inténtalo de nuevo.'
-const TOKEN_GONE = 'Este token ya no existe. Actualiza la lista.'
+const LIST_FAILED = t('No pudimos cargar tus tokens. Revisa tu conexión e inténtalo de nuevo.')
+const REVOKE_FAILED = t('No pudimos revocar el token. Inténtalo de nuevo.')
+const TOKEN_GONE = t('Este token ya no existe. Actualiza la lista.')
 
 const toToken = (body: TokenBody): PersonalToken => ({
   id: body.id,

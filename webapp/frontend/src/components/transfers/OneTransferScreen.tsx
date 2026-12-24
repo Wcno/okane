@@ -3,13 +3,14 @@ import type { Account } from '../../accounts/api'
 import { getTransfer, type Transfer } from '../../transfers/api'
 import { transfersBack } from '../../transfers/presentation'
 import { OneRecordScreen, type OneRecordWording } from '../record/OneRecordScreen'
+import { t } from '../../i18n/t'
 
 const wording: OneRecordWording = {
   back: transfersBack,
-  loading: 'Cargando la transferencia…',
+  loading: t('Cargando la transferencia…'),
   notHere: {
-    title: 'No encontramos esta transferencia',
-    text: 'Puede que la hayas eliminado o que la dirección esté incompleta. Vuelve a tus transferencias para elegirla de la lista.',
+    title: t('No encontramos esta transferencia'),
+    text: t('Puede que la hayas eliminado o que la dirección esté incompleta. Vuelve a tus transferencias para elegirla de la lista.'),
   },
 }
 

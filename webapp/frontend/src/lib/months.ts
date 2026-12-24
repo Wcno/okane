@@ -1,6 +1,8 @@
+import { language } from '../i18n/t'
+
 const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/
 
-const longMonth = new Intl.DateTimeFormat('es', {
+const longMonth = new Intl.DateTimeFormat(language, {
   timeZone: 'UTC',
   month: 'long',
 })
@@ -18,7 +20,10 @@ export function shiftMonth(month: string, offset: number): string {
   return `${String(year).padStart(4, '0')}-${String((total % 12) + 1).padStart(2, '0')}`
 }
 
-const SHORT_NAMES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic']
+const SHORT_NAMES = {
+  es: ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'],
+  en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+}[language]
 
 /** 2026-11 as "nov 26", short enough for a chart axis. */
 export const shortMonthName = (month: string) => `${SHORT_NAMES[Number(month.slice(5, 7)) - 1]} ${month.slice(2, 4)}`

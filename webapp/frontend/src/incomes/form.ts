@@ -1,13 +1,14 @@
 import type { Account } from '../accounts/api'
 import { checkRecord, type RecordDraft, type RecordWording } from '../lib/recordForm'
 import type { IncomeErrors, IncomeInput } from './api'
+import { t } from '../i18n/t'
 
 /** What the form holds while the User types; an Income has no Category, and its Income Source is optional. */
 export type IncomeDraft = RecordDraft & { incomeSourceId: number | null }
 
 const wording: RecordWording = {
-  accountRequired: 'Elige la Cuenta a la que entró el dinero.',
-  dateInvalid: 'Elige la fecha del ingreso.',
+  accountRequired: t('Elige la Cuenta a la que entró el dinero.'),
+  dateInvalid: t('Elige la fecha del ingreso.'),
 }
 
 export type IncomeOutcome = { ok: true; income: IncomeInput } | { ok: false; errors: IncomeErrors }

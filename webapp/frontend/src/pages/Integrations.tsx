@@ -19,8 +19,9 @@ import type { FieldErrors } from '../lib/http'
 import { useFieldErrors } from '../lib/useFieldErrors'
 import { useLoaded } from '../lib/useLoaded'
 import { useSubmission } from '../lib/useSubmission'
+import { language, t } from '../i18n/t'
 
-const dayInPanama = new Intl.DateTimeFormat('es', { timeZone: 'America/Panama', day: 'numeric', month: 'short', year: 'numeric' })
+const dayInPanama = new Intl.DateTimeFormat(language, { timeZone: 'America/Panama', day: 'numeric', month: 'short', year: 'numeric' })
 const formatTimestamp = (timestamp: string) => dayInPanama.format(new Date(timestamp))
 const scopeLabel = (scope: TokenScope) => TOKEN_SCOPES.find((known) => known.value === scope)?.label ?? scope
 
@@ -36,9 +37,9 @@ export function Integrations() {
   return (
     <>
       <ScreenHeader
-        title="Integraciones"
-        back={{ to: '/menu', label: 'Secciones', desktop: { to: '/settings', label: 'Preferencias' } }}
-        intro="Los tokens personales dejan que tus propios scripts lean tus datos o creen Movimientos. No dan acceso a otras personas ni a tu contraseña."
+        title={t('Integraciones')}
+        back={{ to: '/menu', label: t('Secciones'), desktop: { to: '/settings', label: t('Preferencias') } }}
+        intro={t('Los tokens personales dejan que tus propios scripts lean tus datos o creen Movimientos. No dan acceso a otras personas ni a tu contraseña.')}
       />
       <div className="max-w-[40rem] space-y-5">
         <NewTokenCard
@@ -68,7 +69,7 @@ export function Integrations() {
             }}
           />
         ) : (
-          state.status !== 'gone' && <Pending state={state} retry={retry} loading="Cargando tus tokens…" />
+          state.status !== 'gone' && <Pending state={state} retry={retry} loading={t('Cargando tus tokens…')} />
         )}
       </div>
     </>
@@ -112,25 +113,25 @@ function NewTokenCard({ onCreated }: { onCreated: (created: { name: string; secr
   return (
     <section aria-labelledby="new-token-title" className={cardClassName}>
       <h2 id="new-token-title" className="text-[1.15rem] font-semibold">
-        Crear token
+        {t('Crear token')}
       </h2>
       <form onSubmit={handleSubmit} noValidate className="mt-4 space-y-5">
         {errors.form && <FormAlert>{errors.form.join(' ')}</FormAlert>}
         <TextField
           ref={nameField}
           id="token-name"
-          label="Nombre"
+          label={t('Nombre')}
           autoComplete="off"
           value={name}
           onChange={(event) => {
             setName(event.target.value)
             clearErrors('name')
           }}
-          hint="Para reconocerlo después, por ejemplo Google Sheets."
+          hint={t('Para reconocerlo después, por ejemplo Google Sheets.')}
           errors={errors.name}
         />
         <fieldset aria-describedby={errors.scopes ? 'token-scopes-error' : undefined}>
-          <legend className="text-[0.9rem] font-medium text-ink-2">Permisos</legend>
+          <legend className="text-[0.9rem] font-medium text-ink-2">{t('Permisos')}</legend>
           <div className="mt-1.5 space-y-2">
             {TOKEN_SCOPES.map((scope) => (
               <label key={scope.value} className="flex min-h-[44px] cursor-pointer items-start gap-3 rounded-xl border border-line p-3 has-checked:border-primary has-checked:bg-selected">
@@ -154,7 +155,7 @@ function NewTokenCard({ onCreated }: { onCreated: (created: { name: string; secr
           )}
         </fieldset>
         <button type="submit" disabled={isSubmitting} className={primaryButtonClassName}>
-          {isSubmitting ? 'Creando token…' : 'Crear token'}
+          {isSubmitting ? t('Creando token…') : t('Crear token')}
         </button>
       </form>
     </section>
@@ -180,11 +181,10 @@ function SecretCard({ name, secret, onDone }: { name: string; secret: string; on
   }
 
   return (
-    <section ref={card} tabIndex={-1} aria-label="Token nuevo" className={`${cardClassName} focus:outline-none`}>
-      <h2 className="text-[1.15rem] font-semibold">Copia tu token ahora</h2>
+    <section ref={card} tabIndex={-1} aria-label={t('Token nuevo')} className={`${cardClassName} focus:outline-none`}>
+      <h2 className="text-[1.15rem] font-semibold">{t('Copia tu token ahora')}</h2>
       <p className="mt-1 text-ink-2">
-        «{name}» se creó. Por seguridad no volverá a mostrarse: guárdalo en un lugar seguro, como las propiedades de tu
-        script.
+        {t('«{name}» se creó. Por seguridad no volverá a mostrarse: guárdalo en un lugar seguro, como las propiedades de tu script.', { name })}
       </p>
       <code
         data-testid="token-secret"
@@ -195,10 +195,10 @@ function SecretCard({ name, secret, onDone }: { name: string; secret: string; on
       <div className="mt-4 flex flex-wrap gap-3">
         <button type="button" onClick={copy} className={smallSecondaryButtonClassName}>
           {copied ? <Check size={17} aria-hidden="true" /> : <Copy size={17} aria-hidden="true" />}
-          {copied ? 'Copiado' : 'Copiar token'}
+          {copied ? t('Copiado') : t('Copiar token')}
         </button>
         <button type="button" onClick={onDone} className={smallSecondaryButtonClassName}>
-          Ya lo guardé
+          {t('Ya lo guardé')}
         </button>
       </div>
     </section>
@@ -217,10 +217,10 @@ function TokenList({
   return (
     <section aria-labelledby="tokens-title" className={cardClassName}>
       <h2 id="tokens-title" ref={headingRef} tabIndex={-1} className="text-[1.15rem] font-semibold focus:outline-none">
-        Tus tokens
+        {t('Tus tokens')}
       </h2>
       {tokens.length === 0 ? (
-        <p className="mt-2 text-ink-2">Todavía no creaste ningún token.</p>
+        <p className="mt-2 text-ink-2">{t('Todavía no creaste ningún token.')}</p>
       ) : (
         <ul className="mt-3 divide-y divide-line">
           {tokens.map((token) => (
@@ -242,7 +242,7 @@ function TokenRow({ token, onRevoked }: { token: PersonalToken; onRevoked: () =>
   const revoke = async () => {
     setFailure(null)
     const outcome = await submit(() => revokeToken(token.id, csrfToken), onRevoked)
-    if (outcome && !outcome.ok) setFailure(outcome.errors.form?.join(' ') ?? 'No pudimos revocar el token.')
+    if (outcome && !outcome.ok) setFailure(outcome.errors.form?.join(' ') ?? t('No pudimos revocar el token.'))
     setAsking(false)
   }
 
@@ -255,35 +255,35 @@ function TokenRow({ token, onRevoked }: { token: PersonalToken; onRevoked: () =>
         <div className="min-w-0 flex-1">
           <h3 className="break-words text-[1rem] font-medium">{token.name}</h3>
           <p className="text-[0.87rem] text-ink-3">
-            <span className="sr-only">Identificador </span>
+            <span className="sr-only">{t('Identificador')} </span>
             <code>okt_{token.prefix}…</code>
           </p>
           <p className="mt-1 text-[0.9rem] text-ink-2">{token.scopes.map(scopeLabel).join(' · ')}</p>
           <p className="mt-1 text-[0.87rem] text-ink-3">
-            Creado el {formatTimestamp(token.createdAt)}
-            {isRevoked && token.revokedAt && ` · Revocado el ${formatTimestamp(token.revokedAt)}`}
+            {t('Creado el {date}', { date: formatTimestamp(token.createdAt) })}
+            {isRevoked && token.revokedAt && ` ${t('· Revocado el {date}', { date: formatTimestamp(token.revokedAt) })}`}
           </p>
         </div>
         {!isRevoked && !asking && (
           <button
             type="button"
             onClick={() => setAsking(true)}
-            aria-label={`Revocar token ${token.name}`}
+            aria-label={t('Revocar token {token}', { token: token.name })}
             className={smallSecondaryButtonClassName}
           >
-            Revocar
+            {t('Revocar')}
           </button>
         )}
       </div>
       {asking && (
-        <div role="group" aria-label={`Confirmar revocación de ${token.name}`} className="mt-3 rounded-2xl bg-critical/10 p-3.5">
-          <p className="text-[0.95rem]">Los scripts que usen este token dejarán de funcionar de inmediato.</p>
+        <div role="group" aria-label={t('Confirmar revocación de {token}', { token: token.name })} className="mt-3 rounded-2xl bg-critical/10 p-3.5">
+          <p className="text-[0.95rem]">{t('Los scripts que usen este token dejarán de funcionar de inmediato.')}</p>
           <div className="mt-3 flex flex-wrap gap-3">
             <button type="button" onClick={revoke} disabled={isSubmitting} className="min-h-[44px] wrap-anywhere rounded-full bg-critical px-4 py-2 font-semibold text-surface">
-              {isSubmitting ? 'Revocando…' : `Sí, revocar ${token.name}`}
+              {isSubmitting ? t('Revocando…') : t('Sí, revocar {token}', { token: token.name })}
             </button>
             <button type="button" onClick={() => setAsking(false)} className={smallSecondaryButtonClassName}>
-              Cancelar
+              {t('Cancelar')}
             </button>
           </div>
         </div>

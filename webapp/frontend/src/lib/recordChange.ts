@@ -1,9 +1,11 @@
-/** What happened to a record; the notice says it in Spanish. */
+import { t } from '../i18n/t'
+
+/** What happened to a record; the notice says it in words. */
 export type RecordChange = 'created' | 'updated' | 'deleted'
 
 /** The verb of the notice, in the past and in the second person. */
 export const changeVerbs: Record<RecordChange, string> = {
-  created: 'Registraste',
-  updated: 'Guardaste',
-  deleted: 'Eliminaste',
+  created: t('Registraste'),
+  updated: t('Guardaste'),
+  deleted: t('Eliminaste'),
 }

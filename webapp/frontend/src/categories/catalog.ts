@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react'
 import { toneOf } from './appearance'
 import { DEFAULT_ICON, iconBySlug } from './icons'
 import { listCategories, type Category } from './api'
+import { t } from '../i18n/t'
 
 /** A Category with what is needed to draw it. */
 export interface CategoryView extends Omit<Category, 'icon'> {
@@ -41,7 +42,7 @@ const view = (category: Category): CategoryView => ({
   tone: toneOf(category.key),
 })
 
-const UNKNOWN: Category = { id: 0, name: 'Sin Categoría', key: null, icon: DEFAULT_ICON, hasRecords: false, archivedAt: null }
+const UNKNOWN: Category = { id: 0, name: t('Sin Categoría'), key: null, icon: DEFAULT_ICON, hasRecords: false, archivedAt: null }
 
 export const findCategory = (id: number | null): Category | undefined =>
   catalog.find((category) => category.id === id)

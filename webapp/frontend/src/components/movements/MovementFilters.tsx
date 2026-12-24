@@ -11,14 +11,13 @@ import {
   type MovementFilter,
   type MovementType,
 } from '../../movements/api'
-import { movementTypeFilterNames } from '../../movements/presentation'
+import { movementTypeFilterNames, PERIOD_REVERSED } from '../../movements/presentation'
 import { INVESTMENT_TYPES, INVESTMENTS, investmentChoice, sameTypes } from '../../movements/views'
 import { smallSecondaryButtonClassName } from '../buttons'
 import { SelectField } from '../SelectField'
 import { TextField } from '../TextField'
 import { cardClassName } from '../screen/Screen'
-
-export const PERIOD_REVERSED = 'El período no puede terminar antes de empezar.'
+import { t } from '../../i18n/t'
 
 /** What the type select shows for the types chosen: one type, the investments or all. */
 const typeChoice = (types: MovementType[]) =>
@@ -63,21 +62,21 @@ export function MovementFilters({
   const month = todayInPanama().slice(0, 7)
   const dates =
     filter.from === month + '-01' && filter.to === lastDayOfMonth(month)
-      ? 'Este mes'
+      ? t('Este mes')
       : [filter.from && displayDay(filter.from), filter.to && displayDay(filter.to)].filter(Boolean).join(' – ')
   const summary = [
     type === INVESTMENTS
       ? investmentChoice
-      : filter.types.map((value) => movementTypeFilterNames[value]).join(', ') || 'Todos los tipos',
+      : filter.types.map((value) => movementTypeFilterNames[value]).join(', ') || t('Todos los tipos'),
     filter.accountId === null
-      ? 'Todas las cuentas'
-      : (accounts.find((a) => a.id === filter.accountId)?.name ?? 'Cuenta seleccionada'),
+      ? t('Todas las cuentas')
+      : (accounts.find((a) => a.id === filter.accountId)?.name ?? t('Cuenta seleccionada')),
     filter.incomeSource === null
       ? null
       : filter.incomeSource === 'none'
         ? UNASSIGNED_NAME
-        : (sources.find((s) => s.id === filter.incomeSource)?.name ?? 'Fuente seleccionada'),
-    dates ? (!filter.from ? 'Hasta ' : !filter.to ? 'Desde ' : '') + dates : 'Todas las fechas',
+        : (sources.find((s) => s.id === filter.incomeSource)?.name ?? t('Fuente seleccionada')),
+    dates ? (!filter.from ? `${t('Hasta')} ` : !filter.to ? `${t('Desde')} ` : '') + dates : t('Todas las fechas'),
   ]
     .filter(Boolean)
     .join(' · ')
@@ -85,7 +84,7 @@ export function MovementFilters({
   return (
     <section
       ref={section}
-      aria-label="Filtros"
+      aria-label={t('Filtros')}
       className={`${cardClassName} min-w-0 max-w-[44rem] xl:sticky xl:top-6 ${compact ? 'max-sm:p-3' : ''}`}
     >
       {compact && (
@@ -99,7 +98,7 @@ export function MovementFilters({
         >
           <ListFilter aria-hidden="true" size={19} className="shrink-0" />
           <span className="min-w-0 flex-1">
-            <span className="block text-sm font-semibold">Filtros</span>
+            <span className="block text-sm font-semibold">{t('Filtros')}</span>
             <span className="block text-xs leading-5 text-ink-2 wrap-anywhere">{summary}</span>
           </span>
           <ChevronDown aria-hidden="true" size={18} className={open ? 'rotate-180' : ''} />
@@ -108,16 +107,16 @@ export function MovementFilters({
       <div id="movement-filter-fields" className={compact ? (open ? 'max-sm:mt-3' : 'max-sm:hidden') : ''}>
         <h2 className="mb-4 hidden items-center gap-2 text-[1.08rem] font-semibold xl:flex">
           <ListFilter size={19} className="text-primary" aria-hidden="true" />
-          Filtros
+          {t('Filtros')}
         </h2>
         <div className="flex flex-col gap-x-3 gap-y-4 min-[380px]:grid min-[380px]:grid-cols-2 sm:gap-x-4 xl:flex">
           <SelectField
             id="movement-type"
-            label="Tipo"
+            label={t('Tipo')}
             value={typeChoice(filter.types)}
             onChange={(value) => onChange({ ...filter, types: typesOfChoice(value) })}
           >
-            <option value="">Todos los tipos</option>
+            <option value="">{t('Todos los tipos')}</option>
             {MOVEMENT_TYPES.map((type) => (
               <option key={type} value={type}>
                 {movementTypeFilterNames[type]}
@@ -127,30 +126,30 @@ export function MovementFilters({
           </SelectField>
           <SelectField
             id="movement-account"
-            label="Cuenta"
+            label={t('Cuenta')}
             value={filter.accountId === null ? '' : String(filter.accountId)}
             onChange={(value) => onChange({ ...filter, accountId: value === '' ? null : Number(value) })}
           >
-            <option value="">Todas las Cuentas</option>
+            <option value="">{t('Todas las Cuentas')}</option>
             {accounts.map((account) => (
               <option key={account.id} value={account.id}>
                 {account.name}
-                {account.archivedAt === null ? '' : ' (archivada)'}
+                {account.archivedAt === null ? '' : ` ${t('(archivada)')}`}
               </option>
             ))}
           </SelectField>
           {onlyIncomes(filter.types) && (
             <SelectField
               id="movement-source"
-              label="Fuente de ingreso"
+              label={t('Fuente de ingreso')}
               value={sourceChoice(filter.incomeSource)}
               onChange={(value) => onChange({ ...filter, incomeSource: sourceOfChoice(value) })}
             >
-              <option value="">Todas las Fuentes</option>
+              <option value="">{t('Todas las Fuentes')}</option>
               {sources.map((source) => (
                 <option key={source.id} value={source.id}>
                   {source.name}
-                  {isOffered(source) ? '' : ' (archivada)'}
+                  {isOffered(source) ? '' : ` ${t('(archivada)')}`}
                 </option>
               ))}
               <option value="none">{UNASSIGNED_NAME}</option>
@@ -158,14 +157,14 @@ export function MovementFilters({
           )}
           <TextField
             id="movement-from"
-            label="Desde"
+            label={t('Desde')}
             type="date"
             value={filter.from}
             onChange={(event) => onChange({ ...filter, from: event.target.value })}
           />
           <TextField
             id="movement-to"
-            label="Hasta"
+            label={t('Hasta')}
             type="date"
             value={filter.to}
             errors={reversed ? [PERIOD_REVERSED] : undefined}
@@ -182,7 +181,7 @@ export function MovementFilters({
               section.current?.querySelector<HTMLElement>('select, input')?.focus()
             }}
           >
-            Quitar filtros
+            {t('Quitar filtros')}
           </button>
         )}
       </div>

@@ -8,22 +8,23 @@ import {
 } from '../../recurringPayments/api'
 import { recurringPaymentsBack } from '../../recurringPayments/presentation'
 import { OneRecordScreen, type OneRecordWording } from '../record/OneRecordScreen'
+import { t } from '../../i18n/t'
 
 const ruleWording: OneRecordWording = {
   back: recurringPaymentsBack,
-  loading: 'Cargando el pago recurrente…',
+  loading: t('Cargando el pago recurrente…'),
   notHere: {
-    title: 'No encontramos este pago recurrente',
-    text: 'Puede que lo hayas eliminado o que la dirección esté incompleta. Vuelve a tus pagos recurrentes para elegirlo de la lista.',
+    title: t('No encontramos este pago recurrente'),
+    text: t('Puede que lo hayas eliminado o que la dirección esté incompleta. Vuelve a tus pagos recurrentes para elegirlo de la lista.'),
   },
 }
 
 const occurrenceWording: OneRecordWording = {
   back: recurringPaymentsBack,
-  loading: 'Cargando la reserva…',
+  loading: t('Cargando la reserva…'),
   notHere: {
-    title: 'No encontramos esta reserva',
-    text: 'Puede que la dirección esté incompleta o que la reserva ya no exista. Vuelve a tus pagos recurrentes para elegirla de la lista.',
+    title: t('No encontramos esta reserva'),
+    text: t('Puede que la dirección esté incompleta o que la reserva ya no exista. Vuelve a tus pagos recurrentes para elegirla de la lista.'),
   },
 }
 

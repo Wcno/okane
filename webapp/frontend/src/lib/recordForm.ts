@@ -1,6 +1,7 @@
 import { MAX_AMOUNT_TEXT, parsePositiveAmount, typedAmount } from './amount'
 import { formatDay, isCalendarDay, todayInPanama } from './dates'
 import type { FieldErrors } from './http'
+import { t } from '../i18n/t'
 
 /** What the form of a record of money (an Expense, an Income) holds while the User types. */
 export interface RecordDraft {
@@ -24,10 +25,10 @@ export interface RecordAccount {
 
 export const DESCRIPTION_MAX_LENGTH = 140
 
-export const AMOUNT_TOO_LARGE = `El monto es demasiado grande. El máximo es ${MAX_AMOUNT_TEXT}.`
-export const AMOUNT_INVALID = 'Escribe un monto mayor que cero, con dos decimales como máximo. Ejemplo: 12.50'
-const DATE_IN_FUTURE = 'La fecha no puede ser futura. Elige hoy o un día anterior.'
-export const DESCRIPTION_TOO_LONG = `La descripción admite hasta ${DESCRIPTION_MAX_LENGTH} caracteres.`
+export const AMOUNT_TOO_LARGE = t('El monto es demasiado grande. El máximo es {max}.', { max: MAX_AMOUNT_TEXT })
+export const AMOUNT_INVALID = t('Escribe un monto mayor que cero, con dos decimales como máximo. Ejemplo: 12.50')
+const DATE_IN_FUTURE = t('La fecha no puede ser futura. Elige hoy o un día anterior.')
+export const DESCRIPTION_TOO_LONG = t('La descripción admite hasta {max} caracteres.', { max: DESCRIPTION_MAX_LENGTH })
 
 /** The messages that name the kind of record: whose money moved, which date. */
 export interface RecordWording {
@@ -67,7 +68,7 @@ export function checkMoney(draft: MoneyDraft, involved: RecordAccount[], dateInv
     const late = involved.find((account) => draft.date < account.openingDate)
     if (late) {
       const named = involved.length > 1 ? ` ${late.name}` : ''
-      errors.date = [`La fecha no puede ser anterior al inicio del registro de la Cuenta${named} (${formatDay(late.openingDate)}).`]
+      errors.date = [t('La fecha no puede ser anterior al inicio del registro de la Cuenta{named} ({openingDate}).', { named, openingDate: formatDay(late.openingDate) })]
     }
   }
   if (description.length > DESCRIPTION_MAX_LENGTH) errors.description = [DESCRIPTION_TOO_LONG]

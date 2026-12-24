@@ -4,6 +4,7 @@ import { isSignedOutState, isUserDeletedState, useSignOut } from '../auth/useSig
 import { AuthLayout } from '../components/AuthLayout'
 import { primaryButtonClassName, secondaryButtonClassName } from '../components/buttons'
 import { FormAlert } from '../components/FormAlert'
+import { t, tx } from '../i18n/t'
 
 /**
  * Opened by URL, it asks before closing the session, so a link from another
@@ -18,14 +19,14 @@ export function Logout() {
   if (!user && isUserDeletedState(location.state)) {
     return (
       <AuthLayout
-        title="Eliminaste tu usuario"
-        intro="Borramos tu usuario y todos tus datos financieros. Puedes registrarte de nuevo con el mismo correo."
+        title={t('Eliminaste tu usuario')}
+        intro={t('Borramos tu usuario y todos tus datos financieros. Puedes registrarte de nuevo con el mismo correo.')}
       >
         <p role="status" className="sr-only">
-          Usuario eliminado.
+          {t('Usuario eliminado.')}
         </p>
         <Link to="/register" className={primaryButtonClassName}>
-          Crear un usuario nuevo
+          {t('Crear un usuario nuevo')}
         </Link>
       </AuthLayout>
     )
@@ -34,14 +35,14 @@ export function Logout() {
   if (!user && isSignedOutState(location.state)) {
     return (
       <AuthLayout
-        title="Cerraste tu sesión"
-        intro="Nadie puede ver tus datos desde este dispositivo sin volver a iniciar sesión."
+        title={t('Cerraste tu sesión')}
+        intro={t('Nadie puede ver tus datos desde este dispositivo sin volver a iniciar sesión.')}
       >
         <p role="status" className="sr-only">
-          Sesión cerrada.
+          {t('Sesión cerrada.')}
         </p>
         <Link to="/login" className={primaryButtonClassName}>
-          Iniciar sesión de nuevo
+          {t('Iniciar sesión de nuevo')}
         </Link>
       </AuthLayout>
     )
@@ -49,9 +50,9 @@ export function Logout() {
 
   if (!user) {
     return (
-      <AuthLayout title="No hay una sesión abierta" intro="Inicia sesión para ver tus finanzas.">
+      <AuthLayout title={t('No hay una sesión abierta')} intro={t('Inicia sesión para ver tus finanzas.')}>
         <Link to="/login" className={primaryButtonClassName}>
-          Iniciar sesión
+          {t('Iniciar sesión')}
         </Link>
       </AuthLayout>
     )
@@ -60,21 +61,22 @@ export function Logout() {
   const isClosing = progress.status === 'closing'
   return (
     <AuthLayout
-      title="¿Cerrar tu sesión?"
+      title={t('¿Cerrar tu sesión?')}
       intro={
         <>
-          Sesión iniciada como <span className="font-medium text-ink">{user.email}</span>. Para volver a ver tus datos
-          tendrás que iniciar sesión de nuevo.
+          {tx('Sesión iniciada como {email}. Para volver a ver tus datos tendrás que iniciar sesión de nuevo.', {
+            email: <span className="font-medium text-ink">{user.email}</span>,
+          })}
         </>
       }
     >
       <div className="space-y-3">
         {progress.status === 'failed' && <FormAlert>{progress.message}</FormAlert>}
         <button type="button" onClick={signOutNow} disabled={isClosing} className={primaryButtonClassName}>
-          {isClosing ? 'Cerrando sesión…' : progress.status === 'failed' ? 'Reintentar' : 'Cerrar sesión'}
+          {isClosing ? t('Cerrando sesión…') : progress.status === 'failed' ? t('Reintentar') : t('Cerrar sesión')}
         </button>
         <Link to="/dashboard" className={secondaryButtonClassName}>
-          Volver al Panel
+          {t('Volver al Panel')}
         </Link>
       </div>
     </AuthLayout>

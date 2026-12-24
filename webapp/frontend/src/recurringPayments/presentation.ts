@@ -1,8 +1,9 @@
 import { categoryById } from '../categories/catalog'
 import { formatDay, todayInPanama } from '../lib/dates'
 import type { RecurringPayment, RecurringPaymentOccurrence } from './api'
+import { t } from '../i18n/t'
 
-export const recurringPaymentsBack = { to: '/recurring-payments', label: 'Pagos recurrentes' }
+export const recurringPaymentsBack = { to: '/recurring-payments', label: t('Pagos recurrentes') }
 
 /** What a rule is called: its description, else its Category. */
 export const ruleTitle = (rule: Pick<RecurringPayment, 'description' | 'categoryId'>) =>
@@ -15,7 +16,7 @@ export const occurrenceTitle = (occurrence: Pick<RecurringPaymentOccurrence, 'de
 /** A rule as a row of the list: the title, and what is known about it. */
 export function describeRule(rule: RecurringPayment, accountName: string | undefined) {
   const category = categoryById(rule.categoryId).name
-  const details = [rule.description && category, accountName, `Día ${rule.dayOfMonth} de cada mes`]
+  const details = [rule.description && category, accountName, t('Día {dayOfMonth} de cada mes', { dayOfMonth: rule.dayOfMonth })]
   return { title: ruleTitle(rule), details: details.filter(Boolean).join(' · ') }
 }
 
@@ -43,16 +44,16 @@ export function allOccurrences(rules: RecurringPayment[]): RecurringPaymentOccur
 /** "Vence 5 nov 2026", or "Venció 5 nov 2026" once the day is past, whatever became of the reservation. */
 export function dueText(occurrence: Pick<RecurringPaymentOccurrence, 'dueDate'>, today = todayInPanama()): string {
   const day = formatDay(occurrence.dueDate)
-  return occurrence.dueDate < today ? `Venció ${day}` : `Vence ${day}`
+  return occurrence.dueDate < today ? t('Venció {day}', { day }) : t('Vence {day}', { day })
 }
 
 export const STATUS_LABELS: Record<RecurringPaymentOccurrence['status'], string> = {
-  pending: 'Pendiente',
-  overdue: 'Vencido',
-  confirmed: 'Pagado',
-  cancelled: 'Cancelado',
+  pending: t('Pendiente'),
+  overdue: t('Vencido'),
+  confirmed: t('Pagado'),
+  cancelled: t('Cancelado'),
 }
 
 /** Why the screens that create a rule ask for an Account first. */
 export const NEEDS_AN_ACCOUNT_FOR_RULES =
-  'Un pago recurrente sale de una Cuenta de gastos o de ahorro. Crea la que usas para pagar y vuelve aquí.'
+  t('Un pago recurrente sale de una Cuenta de gastos o de ahorro. Crea la que usas para pagar y vuelve aquí.')

@@ -11,9 +11,10 @@ work and branches.
 ## Language
 
 Write source code, identifiers, source filenames, comments, test descriptions
-and new commit messages in English. Keep all public UI copy, accessible labels
-and localized presentation data in Spanish. Follow `docs/code-language.md` for
-the mapping between Spanish domain vocabulary and English code names.
+and new commit messages in English. Write all public UI copy, accessible labels
+and localized presentation data in Spanish, inside `t()`, and add their English
+translation in `webapp/frontend/src/i18n`. Follow `docs/code-language.md` for
+that and for the mapping between Spanish domain vocabulary and English code names.
 
 ## Spec before tickets before implementation
 

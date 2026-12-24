@@ -4,37 +4,38 @@ import { allPages } from '../lib/allPages'
 import { sumAmounts } from '../lib/decimal'
 import type { Account } from './api'
 import { listStatement, type StatementLine, type StatementLineKind } from './statement'
+import { t } from '../i18n/t'
 
 const kindNames: Record<StatementLineKind, string> = {
-  opening: 'Saldo inicial',
-  income: 'Ingreso',
-  expense: 'Gasto',
-  transfer_in: 'Transferencia recibida',
-  transfer_out: 'Transferencia enviada',
-  buy: 'Compra',
-  sell: 'Venta',
-  dividend: 'Dividendo',
+  opening: t('Saldo inicial'),
+  income: t('Ingreso'),
+  expense: t('Gasto'),
+  transfer_in: t('Transferencia recibida'),
+  transfer_out: t('Transferencia enviada'),
+  buy: t('Compra'),
+  sell: t('Venta'),
+  dividend: t('Dividendo'),
 }
 
 const accountTypeNames: Record<Account['type'], string> = {
-  spending: 'Gastos',
-  savings: 'Ahorro',
-  investment: 'Inversión',
+  spending: t('Gastos|tipo de Cuenta'),
+  savings: t('Ahorro'),
+  investment: t('Inversión'),
 }
 
 export const STATEMENT_HEADERS = [
-  'Fecha',
-  'Tipo',
-  'Descripción',
-  'Categoría',
-  'Cuenta relacionada',
-  'Activo',
-  'Nombre del Activo',
-  'Unidades',
-  'Comisión',
-  'Monto',
-  'Saldo',
-  'Nota',
+  t('Fecha'),
+  t('Tipo'),
+  t('Descripción'),
+  t('Categoría'),
+  t('Cuenta relacionada'),
+  t('Activo'),
+  t('Nombre del Activo'),
+  t('Unidades'),
+  t('Comisión'),
+  t('Monto'),
+  t('Saldo'),
+  t('Nota'),
 ]
 
 const numberOrNull = (value: string | null) => (value === null ? null : Number(value))
@@ -44,7 +45,7 @@ export function statementRow(line: StatementLine, accounts: Map<number, Account>
   const counterpart =
     line.counterpartAccountId === null
       ? null
-      : (accounts.get(line.counterpartAccountId)?.name ?? `Cuenta ${line.counterpartAccountId}`)
+      : (accounts.get(line.counterpartAccountId)?.name ?? t('Cuenta {counterpartAccountId}', { counterpartAccountId: line.counterpartAccountId }))
   return [
     line.date,
     kindNames[line.kind],
@@ -58,7 +59,7 @@ export function statementRow(line: StatementLine, accounts: Map<number, Account>
     Number(line.amount),
     numberOrNull(line.balance),
     // A line dated before the opening already sits inside the opening Balance.
-    line.balance === null ? 'Histórico: no suma al Saldo' : null,
+    line.balance === null ? t('Histórico: no suma al Saldo') : null,
   ]
 }
 
@@ -70,24 +71,24 @@ export function statementSummary(account: Account, lines: StatementLine[]): (str
   const outflows = movements.filter((line) => line.amount.startsWith('-')).map((line) => line.amount)
   const last = [...lines].reverse().find((line) => line.balance !== null)
   return [
-    ['Cuenta', account.name],
-    ['Tipo de Cuenta', accountTypeNames[account.type]],
-    ['Fecha del saldo inicial', account.openingDate],
-    ['Saldo inicial', Number(account.openingBalance)],
-    ['Entradas', Number(sumAmounts(inflows))],
-    ['Salidas', Number(sumAmounts(outflows))],
-    ['Saldo al final del estado', last ? Number(last.balance) : null],
-    ['Saldo actual de la Cuenta', Number(account.balance)],
-    ['Movimientos', movements.length],
-    ['Movimientos históricos', historical.length],
-    ['Total histórico (fuera del Saldo)', Number(sumAmounts(historical.map((line) => line.amount)))],
+    [t('Cuenta'), account.name],
+    [t('Tipo de Cuenta'), accountTypeNames[account.type]],
+    [t('Fecha del saldo inicial'), account.openingDate],
+    [t('Saldo inicial'), Number(account.openingBalance)],
+    [t('Entradas'), Number(sumAmounts(inflows))],
+    [t('Salidas'), Number(sumAmounts(outflows))],
+    [t('Saldo al final del estado'), last ? Number(last.balance) : null],
+    [t('Saldo actual de la Cuenta'), Number(account.balance)],
+    [t('Movimientos'), movements.length],
+    [t('Movimientos históricos'), historical.length],
+    [t('Total histórico (fuera del Saldo)'), Number(sumAmounts(historical.map((line) => line.amount)))],
   ]
 }
 
 export function statementSheets(account: Account, lines: StatementLine[], accounts: Map<number, Account>): ExcelSheet[] {
   return [
-    { name: 'Estado de cuenta', headers: STATEMENT_HEADERS, rows: lines.map((line) => statementRow(line, accounts)) },
-    { name: 'Resumen', headers: ['Concepto', 'Valor'], rows: statementSummary(account, lines) },
+    { name: t('Estado de cuenta'), headers: STATEMENT_HEADERS, rows: lines.map((line) => statementRow(line, accounts)) },
+    { name: t('Resumen'), headers: [t('Concepto'), t('Valor')], rows: statementSummary(account, lines) },
   ]
 }
 

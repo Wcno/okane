@@ -1,8 +1,9 @@
 import { Link } from 'react-router-dom'
+import { t } from '../i18n/t'
 
 export function Logo() {
   return (
-    <Link to="/dashboard" className="inline-flex items-center gap-2.5 rounded-lg" aria-label="Okane, ir al Panel">
+    <Link to="/dashboard" className="inline-flex items-center gap-2.5 rounded-lg" aria-label={t('Okane, ir al Panel')}>
       <svg viewBox="0 0 32 32" className="size-8" aria-hidden="true">
         <rect width="32" height="32" rx="9" className="fill-primary" />
         <circle cx="16" cy="16" r="7.5" fill="none" strokeWidth="3" className="stroke-on-primary" />

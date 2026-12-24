@@ -1,4 +1,5 @@
 import { readJson, write, type FieldErrors, type Outcome } from '../lib/http'
+import { t } from '../i18n/t'
 
 /** A Transfer as api-service describes it. The amount stays a decimal string. */
 export interface Transfer {
@@ -16,10 +17,10 @@ export type TransferInput = Omit<Transfer, 'id'>
 export type TransferField = 'amount' | 'sourceAccountId' | 'destinationAccountId' | 'date' | 'description'
 export type TransferErrors = FieldErrors<TransferField>
 
-const LIST_FAILED = 'Okane no pudo consultar tus transferencias. Espera un momento e inténtalo de nuevo.'
-const TRANSFER_GONE = 'Esta transferencia ya no existe. Vuelve a tus transferencias para ver la lista al día.'
+const LIST_FAILED = t('Okane no pudo consultar tus transferencias. Espera un momento e inténtalo de nuevo.')
+const TRANSFER_GONE = t('Esta transferencia ya no existe. Vuelve a tus transferencias para ver la lista al día.')
 const ACCOUNT_OR_TRANSFER_GONE =
-  'No encontramos esta transferencia o una de las Cuentas elegidas. Vuelve a tus transferencias para ver la lista al día.'
+  t('No encontramos esta transferencia o una de las Cuentas elegidas. Vuelve a tus transferencias para ver la lista al día.')
 
 
 interface TransferBody {
@@ -70,7 +71,7 @@ export function createTransfer(transfer: TransferInput, csrfToken: string): Prom
     csrfToken,
     body: toBody(transfer),
     fields: FORM_FIELDS,
-    gone: 'Una de las Cuentas ya no existe. Elige otra para registrar la transferencia.',
+    gone: t('Una de las Cuentas ya no existe. Elige otra para registrar la transferencia.'),
     read: readTransfer,
   })
 }

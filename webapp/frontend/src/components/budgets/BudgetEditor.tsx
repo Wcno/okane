@@ -6,6 +6,7 @@ import type { Outcome } from '../../lib/http'
 import { CategoryField } from '../record/CategoryField'
 import { RecordEditor } from '../record/RecordEditor'
 import { TextField } from '../TextField'
+import { t } from '../../i18n/t'
 
 /** The card with the form that creates or corrects one Budget; Create and Edit differ in what they pass. */
 export function BudgetEditor({
@@ -42,7 +43,7 @@ export function BudgetEditor({
           <CategoryField idPrefix="budget" draft={draft} onChange={change} errors={errors} />
           <TextField
             id="budget-month"
-            label="Mes"
+            label={t('Mes')}
             type="month"
             value={draft.month}
             onChange={(event) => change({ month: event.target.value })}
@@ -50,8 +51,8 @@ export function BudgetEditor({
           />
           <TextField
             id="budget-amount"
-            label="Monto del Presupuesto"
-            hint="Lo máximo que quieres gastar en esa Categoría durante el mes."
+            label={t('Monto del Presupuesto')}
+            hint={t('Lo máximo que quieres gastar en esa Categoría durante el mes.')}
             inputMode="decimal"
             autoComplete="off"
             placeholder="300.00"

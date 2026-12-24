@@ -4,17 +4,18 @@ import { getIncomeSource, type IncomeSource } from '../../incomeSources/api'
 import { incomeSourcesBack } from '../../incomeSources/presentation'
 import { useLoaded } from '../../lib/useLoaded'
 import { NotHere, Pending, ScreenHeader } from '../screen/Screen'
+import { t } from '../../i18n/t'
 
 const SOURCE_ID = /^[1-9]\d{0,17}$/
 
 const notHere = {
-  title: 'No encontramos esta Fuente de ingreso',
-  text: 'Puede que la hayas eliminado o que la dirección esté incompleta. Vuelve a tus Fuentes de ingreso para elegirla de la lista.',
+  title: t('No encontramos esta Fuente de ingreso'),
+  text: t('Puede que la hayas eliminado o que la dirección esté incompleta. Vuelve a tus Fuentes de ingreso para elegirla de la lista.'),
 }
 
 const archived = {
-  title: 'Esta Fuente de ingreso ya está archivada',
-  text: 'Ya no se ofrece para Ingresos nuevos. Sus Ingresos pasados la siguen mostrando.',
+  title: t('Esta Fuente de ingreso ya está archivada'),
+  text: t('Ya no se ofrece para Ingresos nuevos. Sus Ingresos pasados la siguen mostrando.'),
 }
 
 function LoadedSource({
@@ -33,7 +34,7 @@ function LoadedSource({
     return (
       <>
         <ScreenHeader title={title} back={incomeSourcesBack} />
-        <Pending state={state} retry={retry} loading="Cargando la Fuente de ingreso…" />
+        <Pending state={state} retry={retry} loading={t('Cargando la Fuente de ingreso…')} />
       </>
     )
   }
