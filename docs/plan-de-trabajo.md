@@ -124,3 +124,5 @@ El estado operativo y las verificaciones se registran en [HANDOFF.md](../HANDOFF
 - #109 · Confirmar la activación del proveedor y la ejecución completa del despliegue por SSH. Sin dependencias pendientes.
 
 - [#111](https://github.com/Wcno/okane/issues/111) · Registrar un Gasto desde Claude mediante un conector MCP en `webapp`. Requiere #32, integrado.
+
+- [#113](https://github.com/Wcno/okane/issues/113) · Ocultar y mostrar los montos en pantalla. Sin dependencias pendientes.

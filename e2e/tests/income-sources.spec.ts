@@ -56,7 +56,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
     const sourceSelect = page.getByLabel('Fuente de ingreso')
     await expect(sourceSelect).toHaveValue('')
     await expect(sourceSelect.locator('option', { hasText: 'Alquiler de cuarto' })).toHaveCount(1)
-    await page.getByLabel('Monto').fill('300')
+    await page.getByLabel('Monto', { exact: true }).fill('300')
     await sourceSelect.selectOption({ label: 'Alquiler de cuarto' })
     await expectScreenQuality(page, `income-sources-income-form-${colorScheme}`)
     await page.getByRole('button', { name: 'Registrar ingreso' }).click()

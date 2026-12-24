@@ -39,7 +39,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
 
     await expect(page).toHaveURL(/\/expenses\/create$/)
     await expect(page.getByLabel('Fecha')).toHaveValue(panamaToday())
-    await page.getByLabel('Monto').fill('12.50')
+    await page.getByLabel('Monto', { exact: true }).fill('12.50')
     await page.getByText('Alimentación', { exact: true }).click()
     await page.getByLabel('Descripción').fill('Supermercado')
     await expectScreenQuality(page, `expenses-create-filled-${colorScheme}`)
@@ -55,8 +55,8 @@ for (const colorScheme of ['light', 'dark'] as const) {
 
     // Correcting the amount and moving the Expense to another Account updates both Balances.
     await expenseRow(page, 'Supermercado').click()
-    await expect(page.getByLabel('Monto')).toHaveValue('12.50')
-    await page.getByLabel('Monto').fill('20')
+    await expect(page.getByLabel('Monto', { exact: true })).toHaveValue('12.50')
+    await page.getByLabel('Monto', { exact: true }).fill('20')
     await page.getByLabel('Cuenta', { exact: true }).selectOption({ label: 'Ahorro' })
     await expectScreenQuality(page, `expenses-edit-${colorScheme}`)
     await page.getByRole('button', { name: 'Guardar cambios' }).click()
@@ -93,8 +93,8 @@ test('the quick form proposes the last Account used, saves for real and lowers i
   await openQuickForm(page)
   const sheet = page.getByRole('dialog', { name: 'Registrar gasto' })
   await expect(sheet.getByLabel('Cuenta', { exact: true })).toHaveValue(String(savings.id))
-  await expect(sheet.getByLabel('Monto')).toBeFocused()
-  await sheet.getByLabel('Monto').fill('5')
+  await expect(sheet.getByLabel('Monto', { exact: true })).toBeFocused()
+  await sheet.getByLabel('Monto', { exact: true }).fill('5')
   await sheet.getByText('Transporte', { exact: true }).click()
   await expect(sheet.getByText('Transporte no tiene Presupuesto este mes; el gasto se registra igual.')).toBeVisible()
   await sheet.getByRole('button', { name: /Registrar gasto/ }).click()
@@ -130,17 +130,17 @@ test('the quick form shows what is wrong without losing what was typed', async (
   await sheet.getByRole('button', { name: /Registrar gasto/ }).click()
   await expect(sheet.getByText('Escribe un monto mayor que cero')).toBeVisible()
   await expect(sheet.getByText('Elige la Categoría del gasto.')).toBeVisible()
-  await expect(sheet.getByLabel('Monto')).toBeFocused()
+  await expect(sheet.getByLabel('Monto', { exact: true })).toBeFocused()
   await expectScreenQuality(page, 'expenses-quick-sheet-errors')
 
   // The Account is archived elsewhere while the sheet is open: api-service refuses and the draft stays.
   await sheet.getByLabel('Cuenta', { exact: true }).selectOption({ label: 'Cuenta vieja' })
   await archiveAccount(page.request, account.id)
-  await sheet.getByLabel('Monto').fill('7.25')
+  await sheet.getByLabel('Monto', { exact: true }).fill('7.25')
   await sheet.getByText('Salud', { exact: true }).click()
   await sheet.getByRole('button', { name: /Registrar gasto/ }).click()
   await expect(sheet.getByText('Esta Cuenta está archivada y no admite registros nuevos')).toBeVisible()
-  await expect(sheet.getByLabel('Monto')).toHaveValue('7.25')
+  await expect(sheet.getByLabel('Monto', { exact: true })).toHaveValue('7.25')
   await expect(sheet.getByLabel('Cuenta', { exact: true })).toBeFocused()
 })
 
@@ -152,7 +152,7 @@ test('registering rejects a future date and keeps the typed values', async ({ pa
   await createAccount(page.request)
 
   await page.goto('/expenses/create')
-  await page.getByLabel('Monto').fill('8')
+  await page.getByLabel('Monto', { exact: true }).fill('8')
   await page.getByText('Salud', { exact: true }).click()
   await page.getByLabel('Fecha').fill('2999-01-01')
   await submitButton(page).click()
@@ -160,7 +160,7 @@ test('registering rejects a future date and keeps the typed values', async ({ pa
   await expect(page.getByText('La fecha no puede ser futura')).toBeVisible()
   await expect(page.getByLabel('Fecha')).toBeFocused()
   await expectScreenQuality(page, 'expenses-create-future-date')
-  await expect(page.getByLabel('Monto')).toHaveValue('8')
+  await expect(page.getByLabel('Monto', { exact: true })).toHaveValue('8')
 })
 
 test('without a spending or savings Account the screens say what to do first', async ({ page }) => {
@@ -210,13 +210,13 @@ test('a save that fails offline is explained and can be repeated', async ({ page
   await signUp(page.request)
   await createAccount(page.request)
   await page.goto('/expenses/create')
-  await page.getByLabel('Monto').fill('9.99')
+  await page.getByLabel('Monto', { exact: true }).fill('9.99')
   await page.getByText('Otros', { exact: true }).click()
 
   await page.route('**/api/expenses', (route) => route.abort('failed'))
   await submitButton(page).click()
   await expect(page.getByRole('alert')).toContainText('No pudimos conectar con Okane')
-  await expect(page.getByLabel('Monto')).toHaveValue('9.99')
+  await expect(page.getByLabel('Monto', { exact: true })).toHaveValue('9.99')
 
   await page.unroute('**/api/expenses')
   await submitButton(page).click()
@@ -253,7 +253,7 @@ test('an Expense on an Account archived since can still be corrected and deleted
   await expenseRow(page, 'Cena').click()
   await expect(page.getByLabel('Cuenta', { exact: true })).toHaveValue(String(account.id))
   await expect(page.getByText('Esta Cuenta está archivada.')).toBeVisible()
-  await page.getByLabel('Monto').fill('60')
+  await page.getByLabel('Monto', { exact: true }).fill('60')
   await page.getByRole('button', { name: 'Guardar cambios' }).click()
   await expect(page.getByRole('status').filter({ hasText: 'Guardaste' })).toContainText('Saldo de Cuenta vieja: $240.00.')
 
@@ -331,7 +331,7 @@ test.describe('on a phone', () => {
     expect(await inViewport(page, submit)).toBe(true)
     const accountTop = (await sheet.getByLabel('Cuenta', { exact: true }).boundingBox())?.y
 
-    await sheet.getByLabel('Monto').fill('15')
+    await sheet.getByLabel('Monto', { exact: true }).fill('15')
     await expect(sheet.getByText(/Entretenimiento (quedará|no tiene)|Restante en Entretenimiento/)).toBeVisible()
     expect(await inViewport(page, submit)).toBe(true)
     expect((await sheet.getByLabel('Cuenta', { exact: true }).boundingBox())?.y).toBe(accountTop)
@@ -348,11 +348,11 @@ test.describe('on a phone', () => {
     await openQuickForm(page)
     const sheet = page.getByRole('dialog', { name: 'Registrar gasto' })
     await sheet.getByRole('button', { name: /Registrar gasto/ }).click()
-    await expect(sheet.getByLabel('Monto')).toHaveAttribute('aria-invalid', 'true')
+    await expect(sheet.getByLabel('Monto', { exact: true })).toHaveAttribute('aria-invalid', 'true')
     await expect(sheet.getByText('Elige la Categoría del gasto.')).toBeVisible()
 
-    await sheet.getByLabel('Monto').fill('3')
-    await expect(sheet.getByLabel('Monto')).toHaveAttribute('aria-invalid', 'false')
+    await sheet.getByLabel('Monto', { exact: true }).fill('3')
+    await expect(sheet.getByLabel('Monto', { exact: true })).toHaveAttribute('aria-invalid', 'false')
     await expect(sheet.getByText('Escribe un monto mayor que cero')).toHaveCount(0)
     await expect(sheet.getByText('Elige la Categoría del gasto.')).toBeVisible()
 
@@ -366,7 +366,7 @@ test.describe('on a phone', () => {
     await signUp(page.request)
     await createAccount(page.request, { opening_date: '2026-11-10' })
     await page.goto('/expenses/create')
-    await page.getByLabel('Monto').fill('4')
+    await page.getByLabel('Monto', { exact: true }).fill('4')
     await page.getByText('Salud', { exact: true }).click()
     await page.getByLabel('Fecha').fill('2999-01-01')
     await submitButton(page).click()
@@ -461,7 +461,7 @@ test.describe('on a phone', () => {
     await page.goto('/expenses/create')
     await expect(page.getByLabel('Fecha')).not.toHaveAttribute('min', '2026-11-10')
 
-    await page.getByLabel('Monto').fill('4')
+    await page.getByLabel('Monto', { exact: true }).fill('4')
     await page.getByText('Salud', { exact: true }).click()
     await page.getByLabel('Fecha').fill('2026-11-01')
     await expect(page.getByText(/como histórico/)).toBeVisible()
@@ -476,7 +476,7 @@ test('an amount past twelve digits says it is too large', async ({ page, expecte
   await signUp(page.request)
   await createAccount(page.request)
   await page.goto('/expenses/create')
-  await page.getByLabel('Monto').fill('1000000000000')
+  await page.getByLabel('Monto', { exact: true }).fill('1000000000000')
   await page.getByText('Salud', { exact: true }).click()
   await submitButton(page).click()
 
@@ -487,7 +487,7 @@ test('a comma works as the decimal separator', async ({ page }) => {
   await signUp(page.request)
   await createAccount(page.request, { opening_balance: '100.00' })
   await page.goto('/expenses/create')
-  await page.getByLabel('Monto').fill('12,5')
+  await page.getByLabel('Monto', { exact: true }).fill('12,5')
   await page.getByText('Salud', { exact: true }).click()
   await submitButton(page).click()
 
@@ -499,7 +499,7 @@ test('the full-page form offers no quick sheet, so its ids are never repeated', 
   await createAccount(page.request)
   await page.goto('/expenses/create')
   // The quick-register button lives only on Panel, Movimientos and Gastos (#75).
-  await expect(page.getByRole('main').getByLabel('Monto')).toBeVisible()
+  await expect(page.getByRole('main').getByLabel('Monto', { exact: true })).toBeVisible()
   // Only the form's own submit button carries the name; the shell adds none here.
   await expect(page.getByRole('button', { name: 'Registrar gasto' })).toHaveCount(1)
   await expect(page.getByRole('main').getByRole('button', { name: 'Registrar gasto' })).toHaveCount(1)

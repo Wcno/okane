@@ -330,3 +330,7 @@ La activación del mercado debe confirmar la recepción de cierres verificados i
 El Usuario puede dictarle un Gasto a Claude desde cualquier dispositivo y que quede registrado con su computadora apagada ([#111](https://github.com/Wcno/okane/issues/111)). `webapp` ofrece en `/mcp` un servidor MCP que usa los tokens personales, sus permisos y sus límites. Solo prepara y registra Gastos, con las mismas reglas que la aplicación. Repetir una operación no duplica el Gasto. Se conservan los cuatro contenedores. Véanse el [ADR 0007](adr/0007-claude-connector-inside-webapp.md) y la [guía](claude-connector.md).
 
 La API pública permite además consultar las Categorías, necesarias para crear un Gasto.
+
+## Ocultar montos (23 de diciembre de 2026)
+
+El Usuario puede ocultar y volver a mostrar los montos con un botón junto al logotipo, para usar Okane donde otros ven la pantalla ([#113](https://github.com/Wcno/okane/issues/113)). Mientras están ocultos, cada monto se ve como `$••••`, sin revelar tamaño, signo ni color, también en frases, avisos, ejes de gráficos y textos para lectores de pantalla. Los campos de los formularios, los porcentajes, las unidades y los archivos de Excel conservan sus valores. La elección se guarda en el dispositivo.

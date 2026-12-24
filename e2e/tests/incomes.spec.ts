@@ -41,7 +41,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await expect(page.getByLabel('Fecha')).toHaveValue(panamaToday())
     // An Income has no Category.
     await expect(page.getByText('Categoría', { exact: true })).toHaveCount(0)
-    await page.getByLabel('Monto').fill('250')
+    await page.getByLabel('Monto', { exact: true }).fill('250')
     await page.getByLabel('Descripción').fill('Salario')
     await expectScreenQuality(page, `incomes-create-filled-${colorScheme}`)
     await submitButton(page).click()
@@ -56,8 +56,8 @@ for (const colorScheme of ['light', 'dark'] as const) {
 
     // Correcting the amount and moving the Income to another Account updates both Balances.
     await incomeRow(page, 'Salario').click()
-    await expect(page.getByLabel('Monto')).toHaveValue('250.00')
-    await page.getByLabel('Monto').fill('100')
+    await expect(page.getByLabel('Monto', { exact: true })).toHaveValue('250.00')
+    await page.getByLabel('Monto', { exact: true }).fill('100')
     await page.getByLabel('Cuenta', { exact: true }).selectOption({ label: 'Ahorro' })
     await expectScreenQuality(page, `incomes-edit-${colorScheme}`)
     await page.getByRole('button', { name: 'Guardar cambios' }).click()
@@ -90,17 +90,17 @@ test('registering shows what is wrong, clears each error on change and keeps wha
   await page.goto('/incomes/create')
 
   await submitButton(page).click()
-  await expect(page.getByLabel('Monto')).toHaveAttribute('aria-invalid', 'true')
+  await expect(page.getByLabel('Monto', { exact: true })).toHaveAttribute('aria-invalid', 'true')
   await expect(page.getByText('Escribe un monto mayor que cero')).toBeVisible()
-  await expect(page.getByLabel('Monto')).toBeFocused()
+  await expect(page.getByLabel('Monto', { exact: true })).toBeFocused()
   await expectScreenQuality(page, 'incomes-create-errors')
-  await page.getByLabel('Monto').fill('1000000000000')
-  await expect(page.getByLabel('Monto')).toHaveAttribute('aria-invalid', 'false')
+  await page.getByLabel('Monto', { exact: true }).fill('1000000000000')
+  await expect(page.getByLabel('Monto', { exact: true })).toHaveAttribute('aria-invalid', 'false')
   await expect(page.getByText('Escribe un monto mayor que cero')).toHaveCount(0)
 
   await submitButton(page).click()
   await expect(page.getByText('El monto es demasiado grande.')).toBeVisible()
-  await page.getByLabel('Monto').fill('8')
+  await page.getByLabel('Monto', { exact: true }).fill('8')
 
   await page.getByLabel('Fecha').fill('2999-01-01')
   await submitButton(page).click()
@@ -110,7 +110,7 @@ test('registering shows what is wrong, clears each error on change and keeps wha
   await expect(page.getByLabel('Fecha')).toHaveAttribute('aria-invalid', 'false')
 
   await expect(page.getByText(/como histórico/)).toBeVisible()
-  await expect(page.getByLabel('Monto')).toHaveValue('8')
+  await expect(page.getByLabel('Monto', { exact: true })).toHaveValue('8')
 })
 
 test('the primary action is on screen and every control is a 44px target on a phone', async ({ page }) => {
@@ -170,7 +170,7 @@ test('an investment Account is not offered and an archived one only to its own I
   await expect(page.getByLabel('Cuenta', { exact: true })).toHaveValue(String(old.id))
   await expect(page.getByText('Esta Cuenta está archivada.')).toBeVisible()
   await expectScreenQuality(page, 'incomes-edit-on-archived-account')
-  await page.getByLabel('Monto').fill('60')
+  await page.getByLabel('Monto', { exact: true }).fill('60')
   await page.getByRole('button', { name: 'Guardar cambios' }).click()
   await expect(page.getByRole('status').filter({ hasText: 'Guardaste' })).toContainText('Saldo de Cuenta vieja: $360.00.')
 
@@ -233,12 +233,12 @@ test('a save that fails offline is explained and can be repeated', async ({ page
   await signUp(page.request)
   await createAccount(page.request)
   await page.goto('/incomes/create')
-  await page.getByLabel('Monto').fill('9.99')
+  await page.getByLabel('Monto', { exact: true }).fill('9.99')
 
   await page.route('**/api/incomes', (route) => route.abort('failed'))
   await submitButton(page).click()
   await expect(page.getByRole('alert')).toContainText('No pudimos conectar con Okane')
-  await expect(page.getByLabel('Monto')).toHaveValue('9.99')
+  await expect(page.getByLabel('Monto', { exact: true })).toHaveValue('9.99')
   await expectScreenQuality(page, 'incomes-create-save-failed')
 
   await page.unroute('**/api/incomes')

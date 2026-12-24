@@ -23,12 +23,12 @@ test.describe('quick expense sheet guards what was typed', () => {
 
   test('an untouched sheet still closes with Escape and with the backdrop', async ({ page }) => {
     await openQuickForm(page)
-    await expect(quickSheet(page).getByLabel('Monto')).toBeFocused()
+    await expect(quickSheet(page).getByLabel('Monto', { exact: true })).toBeFocused()
     await page.keyboard.press('Escape')
     await expect(quickSheet(page)).toBeHidden()
 
     await openQuickForm(page)
-    await expect(quickSheet(page).getByLabel('Monto')).toBeFocused()
+    await expect(quickSheet(page).getByLabel('Monto', { exact: true })).toBeFocused()
     await tapBackdrop(page)
     await expect(quickSheet(page)).toBeHidden()
   })
@@ -36,7 +36,7 @@ test.describe('quick expense sheet guards what was typed', () => {
   test('Escape with a typed amount asks before discarding, and keeps the amount', async ({ page }) => {
     await openQuickForm(page)
     const sheet = quickSheet(page)
-    await sheet.getByLabel('Monto').fill('42')
+    await sheet.getByLabel('Monto', { exact: true }).fill('42')
     await page.keyboard.press('Escape')
 
     await expect(sheet).toBeVisible()
@@ -45,14 +45,14 @@ test.describe('quick expense sheet guards what was typed', () => {
 
     await sheet.getByRole('button', { name: 'Seguir editando' }).click()
     await expect(sheet.getByText('¿Descartar este gasto?')).toBeHidden()
-    await expect(sheet.getByLabel('Monto')).toHaveValue('42')
+    await expect(sheet.getByLabel('Monto', { exact: true })).toHaveValue('42')
     await expect(sheet.getByRole('button', { name: /^Registrar gasto/ })).toBeVisible()
   })
 
   test('a tap on the backdrop with a typed amount asks before discarding', async ({ page }) => {
     await openQuickForm(page)
     const sheet = quickSheet(page)
-    await sheet.getByLabel('Monto').fill('42')
+    await sheet.getByLabel('Monto', { exact: true }).fill('42')
     await tapBackdrop(page)
 
     await expect(sheet).toBeVisible()
@@ -61,13 +61,13 @@ test.describe('quick expense sheet guards what was typed', () => {
 
     // Discarded means gone: the next sheet starts empty.
     await openQuickForm(page)
-    await expect(quickSheet(page).getByLabel('Monto')).toHaveValue('')
+    await expect(quickSheet(page).getByLabel('Monto', { exact: true })).toHaveValue('')
   })
 
   test('Cancelar still closes at once, without asking', async ({ page }) => {
     await openQuickForm(page)
     const sheet = quickSheet(page)
-    await sheet.getByLabel('Monto').fill('42')
+    await sheet.getByLabel('Monto', { exact: true }).fill('42')
     await sheet.getByRole('button', { name: 'Cancelar' }).click()
     await expect(sheet).toBeHidden()
   })
@@ -81,7 +81,7 @@ test('a notice waits while the pointer rests on it or the keyboard is inside it'
 
   await openQuickForm(page)
   const sheet = quickSheet(page)
-  await sheet.getByLabel('Monto').fill('5')
+  await sheet.getByLabel('Monto', { exact: true }).fill('5')
   await sheet.getByText('Transporte', { exact: true }).click()
   await sheet.getByRole('button', { name: /^Registrar gasto/ }).click()
   await expect(sheet).toBeHidden()

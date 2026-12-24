@@ -1,4 +1,5 @@
 /** Geometry of the Patrimonio line chart, kept apart from the markup so it can be tested. */
+import { amountsHidden, HIDDEN_AMOUNT } from '../lib/amountVisibility'
 
 export interface ChartBox {
   width: number
@@ -63,6 +64,7 @@ export function guideLines(values: number[], box: ChartBox): { value: number; y:
 
 /** An amount for an axis: $850, $9K, $1.65K, $2.4M. */
 export function compactMoney(value: number): string {
+  if (amountsHidden()) return HIDDEN_AMOUNT
   const sign = value < 0 ? '−' : ''
   const amount = Math.abs(value)
   const trim = (scaled: number) => String(Math.round(scaled * 100) / 100)

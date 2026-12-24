@@ -475,6 +475,9 @@ Ampliación aprobada por el equipo el 2026-12-15 ([#88](https://github.com/Wcno/
   inclusivos y en orden); `grouping` es `date` o `type`; `visible_sections` lista
   las secciones del Panel visibles entre `available`, `budgets`, `net_worth`,
   `upcoming` y `accounts`. `PUT` reemplaza el documento completo.
+- Ocultar los montos es una elección del dispositivo, no una preferencia del
+  Usuario: el navegador la guarda y no llega al servidor. Solo cambia lo que se
+  muestra; las respuestas de la API y los archivos de Excel llevan los valores.
 - Un valor inválido responde `400` con `{"errors": {campo: [...]}}` y no guarda
   nada. Una `account_id` se confirma contra `api-service` con el Usuario de la
   sesión: una Cuenta ajena o inexistente responde `400` en `account_id`, y si

@@ -36,7 +36,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
 
     await expect(page).toHaveURL(/\/recurring-payments\/create$/)
     await expect(page.getByLabel('Desde')).toHaveValue(panamaDay())
-    await page.getByLabel('Monto').fill('45')
+    await page.getByLabel('Monto', { exact: true }).fill('45')
     await page.getByText('Servicios', { exact: true }).click()
     await page.getByLabel('Día del mes').fill('31')
     await page.getByLabel('Descripción').fill('Internet')
@@ -56,9 +56,9 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await page.goBack()
 
     await ruleLink(page, 'Internet').click()
-    await expect(page.getByLabel('Monto')).toHaveValue('45.00')
+    await expect(page.getByLabel('Monto', { exact: true })).toHaveValue('45.00')
     await expect(page.getByRole('button', { name: 'Guardar cambios' })).toBeVisible()
-    await page.getByLabel('Monto').fill('50')
+    await page.getByLabel('Monto', { exact: true }).fill('50')
     await expectScreenQuality(page, `recurring-edit-${colorScheme}`)
     await page.getByRole('button', { name: 'Guardar cambios' }).click()
     await expect(page.getByRole('status').filter({ hasText: 'Guardaste' })).toHaveText(
@@ -107,10 +107,10 @@ for (const colorScheme of ['light', 'dark'] as const) {
     // Confirming reviews the amount; the Expense lowers the Balance by what was really paid.
     await reviewLink(page, 'Luz').click()
     await expect(page).toHaveURL(/\/recurring-payments\/occurrences\/\d+\/confirm$/)
-    await expect(page.getByLabel('Monto')).toHaveValue('100.00')
+    await expect(page.getByLabel('Monto', { exact: true })).toHaveValue('100.00')
     await expect(page.getByLabel('Fecha')).toHaveValue(panamaDay())
     await expect(page.getByText('Se registrará un gasto de $100.00 en Servicios desde Cuenta corriente.')).toBeVisible()
-    await page.getByLabel('Monto').fill('120')
+    await page.getByLabel('Monto', { exact: true }).fill('120')
     await expectScreenQuality(page, `recurring-confirm-${colorScheme}`)
     await page.getByRole('button', { name: 'Confirmar pago' }).click()
 
@@ -207,11 +207,11 @@ test('confirming rejects a bad date and keeps what was typed; a resolved reserva
 
   // Another tab cancels the reservation: the stale form is refused and says why.
   await page.getByLabel('Fecha').fill(panamaDay())
-  await page.getByLabel('Monto').fill('90')
+  await page.getByLabel('Monto', { exact: true }).fill('90')
   await cancelOccurrence(page.request, occurrenceId)
   await page.getByRole('button', { name: 'Confirmar pago' }).click()
   await expect(page.getByRole('alert')).toContainText('ya se canceló')
-  await expect(page.getByLabel('Monto')).toHaveValue('90')
+  await expect(page.getByLabel('Monto', { exact: true })).toHaveValue('90')
   // The reservation was answered elsewhere, so confirming is no longer offered.
   await expect(page.getByRole('button', { name: 'Confirmar pago' })).toBeHidden()
   await expect(page.getByRole('link', { name: 'Volver a pagos recurrentes' })).toBeVisible()
@@ -263,7 +263,7 @@ test('creating a rule shows what is wrong without losing what was typed', async 
   await expect(page.getByText('Escribe un monto mayor que cero')).toBeVisible()
   await expect(page.getByText('Elige la Categoría del pago.')).toBeVisible()
   await expect(page.getByText('Escribe un día del mes entre 1 y 31.')).toBeVisible()
-  await expect(page.getByLabel('Monto')).toBeFocused()
+  await expect(page.getByLabel('Monto', { exact: true })).toBeFocused()
   await expectScreenQuality(page, 'recurring-create-errors')
   await expect(page.getByLabel('Día del mes')).toHaveValue('32')
 })

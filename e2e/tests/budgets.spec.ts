@@ -98,7 +98,7 @@ test('the quick form reads the real Restante and accepts an Expense that exceeds
   await page.goto('/dashboard')
   await openQuickForm(page)
   const sheet = page.getByRole('dialog', { name: 'Registrar gasto' })
-  await sheet.getByLabel('Monto').fill('12')
+  await sheet.getByLabel('Monto', { exact: true }).fill('12')
   await sheet.getByText('Alimentación', { exact: true }).click()
   await expect(sheet.getByText('Restante en Alimentación: de $300.00 a $288.00.')).toBeVisible()
   await sheet.getByRole('button', { name: /Registrar gasto/ }).click()
@@ -108,7 +108,7 @@ test('the quick form reads the real Restante and accepts an Expense that exceeds
   )
 
   await openQuickForm(page)
-  await sheet.getByLabel('Monto').fill('400')
+  await sheet.getByLabel('Monto', { exact: true }).fill('400')
   await sheet.getByText('Alimentación', { exact: true }).click()
   await expect(sheet.getByText('Alimentación quedará excedida por $112.00; el gasto se registra igual.')).toBeVisible()
   await sheet.getByRole('button', { name: /Registrar gasto/ }).click()
@@ -118,7 +118,7 @@ test('the quick form reads the real Restante and accepts an Expense that exceeds
 
   await sheet.waitFor({ state: 'hidden' })
   await openQuickForm(page)
-  await sheet.getByLabel('Monto').fill('5')
+  await sheet.getByLabel('Monto', { exact: true }).fill('5')
   await sheet.getByText('Transporte', { exact: true }).click()
   await expect(sheet.getByText('Transporte no tiene Presupuesto este mes; el gasto se registra igual.')).toBeVisible()
 })
