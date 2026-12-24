@@ -3,6 +3,7 @@
 from django.http import HttpResponse, JsonResponse
 from django.views.decorators.http import require_http_methods
 
+from config.incoming import is_storable
 from users import tokens
 from users.models import PersonalToken
 from users.views import UNREADABLE_REQUEST, read_json_object, validation_errors
@@ -10,6 +11,7 @@ from users.views import UNREADABLE_REQUEST, read_json_object, validation_errors
 NAME_MAX_LENGTH = PersonalToken._meta.get_field("name").max_length
 NAME_REQUIRED = "Escribe un nombre para reconocer este token, por ejemplo Google Sheets."
 NAME_TOO_LONG = f"El nombre admite hasta {NAME_MAX_LENGTH} caracteres."
+NAME_INVALID = "El nombre tiene caracteres que no se pueden guardar. Escríbelo de nuevo."
 SCOPES_REQUIRED = "Elige al menos un permiso para el token."
 SCOPES_INVALID = "Elige los permisos de la lista."
 
@@ -38,6 +40,8 @@ def validated(data):
         errors["name"] = [NAME_REQUIRED]
     elif len(name.strip()) > NAME_MAX_LENGTH:
         errors["name"] = [NAME_TOO_LONG]
+    elif not is_storable(name):
+        errors["name"] = [NAME_INVALID]
     allowed = set(PersonalToken.Scope.values)
     if not isinstance(scopes, list) or not scopes:
         errors["scopes"] = [SCOPES_REQUIRED]

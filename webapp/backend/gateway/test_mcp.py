@@ -132,6 +132,11 @@ class ProtocolTests(McpTestCase):
             with self.subTest(message=message):
                 self.assertEqual(self.send(self.secret, message).status_code, 400)
 
+    def test_json_nested_without_end_is_a_parse_error(self):
+        response = self.send(self.secret, "[" * 200_000)
+
+        self.assertEqual((response.status_code, response.json()["error"]["code"]), (400, -32700))
+
     def test_an_unknown_method_tool_or_version_is_an_error(self):
         unknown_method = self.rpc(self.secret, "resources/list").json()
         unknown_tool = self.rpc(self.secret, "tools/call", {"name": "delete_expense"}).json()
@@ -217,6 +222,16 @@ class ExpenseToolTests(McpTestCase):
 
                 self.assertTrue(result["isError"])
                 self.assertIn(expected, result["content"][0]["text"])
+
+    def test_text_that_cannot_be_stored_reaches_the_assistant_as_the_refusal_of_api_service(self):
+        self.api_service.status = 400
+        self.api_service.body = json.dumps({"errors": {"description": ["No se puede guardar."]}}).encode()
+
+        result = self.expense(self.secret, description="Caf\ud800")
+
+        self.assertTrue(result["isError"])
+        self.assertIn("No se puede guardar.", result["content"][0]["text"])
+        self.assertEqual(json.loads(self.api_service.received[0].body)["description"], "Caf\ud800")
 
     def test_an_unconfirmed_write_asks_for_the_same_operation(self):
         self.api_service.status = 500

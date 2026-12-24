@@ -77,7 +77,7 @@ REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [],
     "DEFAULT_PERMISSION_CLASSES": [],
     "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
-    "DEFAULT_PARSER_CLASSES": ["rest_framework.parsers.JSONParser"],
+    "DEFAULT_PARSER_CLASSES": ["config.parsers.JSONParser"],
     "UNAUTHENTICATED_USER": None,
     "EXCEPTION_HANDLER": "config.rest.exception_handler",
 }
@@ -86,3 +86,12 @@ LANGUAGE_CODE = "es"
 TIME_ZONE = "America/Panama"
 USE_I18N = True
 USE_TZ = True
+
+# Without this, Django drops the traceback of an unhandled exception when DEBUG is off.
+# It carries no request body, headers or variables, so no password or token either.
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {"console": {"class": "logging.StreamHandler"}},
+    "loggers": {"django.request": {"handlers": ["console"], "level": "ERROR"}},
+}

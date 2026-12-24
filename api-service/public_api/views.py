@@ -9,7 +9,7 @@ import json
 
 from django.db import connection, transaction
 from rest_framework.decorators import api_view
-from rest_framework.exceptions import ValidationError
+from rest_framework.exceptions import ParseError, ValidationError
 from rest_framework.renderers import JSONRenderer
 from rest_framework.response import Response
 
@@ -56,8 +56,12 @@ def _key(request):
 
 
 def _fingerprint(body):
-    canonical = json.dumps(body, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
-    return hashlib.sha256(canonical.encode()).hexdigest()
+    try:
+        canonical = json.dumps(body, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    except RecursionError as error:
+        raise ParseError("The JSON is nested too deeply.") from error
+    # A lone surrogate passes here and is refused by the serializer, which names its field.
+    return hashlib.sha256(canonical.encode("utf-8", "surrogatepass")).hexdigest()
 
 
 def _lock_key(user_id, key):
@@ -90,7 +94,7 @@ def _record_movement(request):
     body = request.data
     if not isinstance(body, dict):
         _fail("form", BODY_INVALID)
-    if body.get("type") not in SERIALIZERS:
+    if not isinstance(body.get("type"), str) or body["type"] not in SERIALIZERS:
         _fail("type", TYPE_INVALID)
     fingerprint = _fingerprint(body)
 

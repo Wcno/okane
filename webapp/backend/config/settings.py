@@ -113,6 +113,15 @@ TIME_ZONE = "America/Panama"
 USE_I18N = True
 USE_TZ = True
 
+# Without this, Django drops the traceback of an unhandled exception when DEBUG is off.
+# It carries no request body, headers or variables, so no password or token either.
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {"console": {"class": "logging.StreamHandler"}},
+    "loggers": {"django.request": {"handlers": ["console"], "level": "ERROR"}},
+}
+
 # The built frontend. WhiteNoise serves its files; client-side routes fall back
 # to its entry page (spa.views).
 WHITENOISE_ROOT = Path(env("FRONTEND_DIST", str(BASE_DIR.parent / "frontend" / "dist")))

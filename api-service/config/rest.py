@@ -8,6 +8,14 @@ UNREADABLE_REQUEST = "No pudimos leer los datos enviados. Recarga la página e i
 
 DEFAULT_PAGE_SIZE = 50
 MAX_PAGE_SIZE = 200
+CHARACTER_NOT_ALLOWED = "Quita los caracteres que no se pueden guardar y vuelve a intentarlo."
+
+
+def _text(message):
+    # The framework has no Spanish for this one (rest_framework.validators).
+    if getattr(message, "code", None) == "surrogate_characters_not_allowed":
+        return CHARACTER_NOT_ALLOWED
+    return str(message)
 
 
 def field_errors(detail):
@@ -19,7 +27,7 @@ def field_errors(detail):
         name = "form" if field == "non_field_errors" else field
         if not isinstance(messages, (list, tuple)):
             messages = [messages]
-        errors.setdefault(name, []).extend(str(message) for message in messages)
+        errors.setdefault(name, []).extend(_text(message) for message in messages)
     return errors
 
 

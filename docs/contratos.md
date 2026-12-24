@@ -71,6 +71,11 @@ los Saldos iniciales y el Rendimiento mensual está en el
   inválidos repetidos desde un mismo origen se limitan como los inicios de sesión;
   un token válido sigue funcionando aunque su origen haya agotado esos intentos.
 - Estos límites se guardan en `webapp-db`; no requieren un quinto contenedor.
+- Un cuerpo que no se puede leer responde `400`, nunca `500`: JSON mal formado o
+  anidado en exceso, o texto que PostgreSQL no puede guardar (caracteres nulos y
+  sustitutos sin pareja). En `/mcp` es un error `-32700` o un resultado con `isError`.
+- Un error no controlado deja su traza en el log del contenedor, sin contraseñas,
+  tokens ni el cuerpo de la petición.
 
 ## Listados y calidad de la interfaz
 

@@ -181,6 +181,14 @@ class ForwardingTests(PublicApiTestCase):
         self.assertEqual(forwarded.body, b'{"type": "expense"}')
         self.assertNotIn("cookie", forwarded.headers)
 
+    def test_a_header_outside_ascii_is_for_api_service_to_judge(self):
+        _, secret = self.token()
+
+        response = self.post("/api/v1/movements", secret, key="clav\xe9")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(self.api_service.received[0].headers["idempotency-key"], "clav\xe9")
+
     def test_the_answer_of_api_service_comes_back_unchanged(self):
         _, secret = self.token()
         self.api_service.status = 409
