@@ -1,4 +1,5 @@
 import { readJson, write, type FieldErrors, type Outcome } from '../lib/http'
+import { t } from '../i18n/t'
 
 /** An Asset of the catalog: identified by provider, market and symbol, never by symbol alone. */
 export interface Asset {
@@ -110,14 +111,14 @@ export interface Position {
 /** Keep equal to QUERY_MAX_LENGTH in api-service/investments/views.py. */
 export const ASSET_QUERY_MAX_LENGTH = 60
 
-const SEARCH_FAILED = 'Okane no pudo buscar Activos. Espera un momento e inténtalo de nuevo.'
-const POSITIONS_FAILED = 'Okane no pudo consultar tus Posiciones. Espera un momento e inténtalo de nuevo.'
-const TRANSACTIONS_FAILED = 'Okane no pudo consultar tus Transacciones de inversión. Espera un momento e inténtalo de nuevo.'
-const TRANSACTION_GONE = 'Esta Transacción de inversión ya no existe. Vuelve a la lista para verla al día.'
+const SEARCH_FAILED = t('Okane no pudo buscar Activos. Espera un momento e inténtalo de nuevo.')
+const POSITIONS_FAILED = t('Okane no pudo consultar tus Posiciones. Espera un momento e inténtalo de nuevo.')
+const TRANSACTIONS_FAILED = t('Okane no pudo consultar tus Transacciones de inversión. Espera un momento e inténtalo de nuevo.')
+const TRANSACTION_GONE = t('Esta Transacción de inversión ya no existe. Vuelve a la lista para verla al día.')
 const ACCOUNT_OR_ASSET_GONE =
-  'La Cuenta o el Activo elegido ya no existe. Vuelve a elegirlos para registrar la operación.'
+  t('La Cuenta o el Activo elegido ya no existe. Vuelve a elegirlos para registrar la operación.')
 const TRANSACTION_OR_ACCOUNT_GONE =
-  'No encontramos esta Transacción de inversión o la Cuenta elegida. Vuelve a la lista para ver los datos al día.'
+  t('No encontramos esta Transacción de inversión o la Cuenta elegida. Vuelve a la lista para ver los datos al día.')
 
 export interface AssetBody {
   id: number

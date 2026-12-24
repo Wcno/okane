@@ -2,8 +2,9 @@ import { categoryById } from '../categories/catalog'
 import { sumAmounts } from '../lib/decimal'
 import { formatMoney } from '../lib/money'
 import type { Budget, BudgetLine } from './api'
+import { t } from '../i18n/t'
 
-export const budgetsBack = { to: '/budgets', label: 'Presupuestos' }
+export const budgetsBack = { to: '/budgets', label: t('Presupuestos') }
 
 /** The Budgets screen of a month. */
 export const budgetsOf = (month: string) => `/budgets?month=${month}`
@@ -20,10 +21,10 @@ export const unbudgetedWithSpending = (lines: BudgetLine[]) =>
 export function describeBudget(budget: Budget): { title: string; details: string } {
   const reserved = sumAmounts([budget.committed, `-${budget.carriedOver}`])
   const details = [
-    budget.exceeded && `Excedida por ${formatMoney(budget.remaining.slice(1))}`,
-    `Gastado ${formatMoney(budget.spent)} de ${formatMoney(budget.amount)}`,
-    reserved !== '0.00' && `Comprometido ${formatMoney(reserved)}`,
-    budget.carriedOver !== '0.00' && `Arrastre ${formatMoney(budget.carriedOver)}`,
+    budget.exceeded && t('Excedida por {excess}', { excess: formatMoney(budget.remaining.slice(1)) }),
+    t('Gastado {spent} de {amount}', { spent: formatMoney(budget.spent), amount: formatMoney(budget.amount) }),
+    reserved !== '0.00' && t('Comprometido {reserved}', { reserved: formatMoney(reserved) }),
+    budget.carriedOver !== '0.00' && t('Arrastre {carriedOver}', { carriedOver: formatMoney(budget.carriedOver) }),
   ]
   return { title: categoryById(budget.categoryId).name, details: details.filter(Boolean).join(' · ') }
 }

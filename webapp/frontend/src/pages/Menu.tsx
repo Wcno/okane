@@ -4,20 +4,21 @@ import { useSignedInUser } from '../auth/context'
 import { SignOutButton } from '../components/SignOutButton'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
 import { navigationGroups, profileDestinations } from '../navigation'
+import { t } from '../i18n/t'
 
 /** Mobile More screen for destinations outside the bottom bar, and the session. */
 export function Menu() {
   const { user } = useSignedInUser()
-  useDocumentTitle('Secciones')
+  useDocumentTitle(t('Secciones'))
   return (
     <>
       <header className="mb-5">
-        <h1 className="text-[1.65rem] font-semibold leading-tight tracking-[-0.025em]">Secciones</h1>
+        <h1 className="text-[1.65rem] font-semibold leading-tight tracking-[-0.025em]">{t('Secciones')}</h1>
       </header>
 
       <div className="space-y-5">
         {navigationGroups.map((group) => (
-          <section key={group.title ?? 'home'} aria-label={group.title ?? 'Inicio'}>
+          <section key={group.title ?? 'home'} aria-label={group.title ?? t('Inicio')}>
             {group.title && (
               <h2 className="mb-2 px-1 text-[0.95rem] font-semibold text-primary">{group.title}</h2>
             )}
@@ -41,11 +42,11 @@ export function Menu() {
           </section>
         ))}
 
-        <section aria-label="Tu usuario">
-          <h2 className="mb-2 px-1 text-[0.95rem] font-semibold text-primary">Tu usuario</h2>
+        <section aria-label={t('Tu usuario')}>
+          <h2 className="mb-2 px-1 text-[0.95rem] font-semibold text-primary">{t('Tu usuario')}</h2>
           <div className="overflow-hidden rounded-card border border-line bg-surface shadow-card">
             <p className="truncate border-b border-line px-4 py-3 text-[0.95rem] text-ink-2">
-              <span className="sr-only">Sesión iniciada como </span>
+              <span className="sr-only">{t('Sesión iniciada como')} </span>
               {user.email}
             </p>
             {profileDestinations.map((destination) => {

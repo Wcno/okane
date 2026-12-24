@@ -1,4 +1,5 @@
 import type { IncomeSourceErrors, IncomeSourceInput } from './api'
+import { t } from '../i18n/t'
 
 export const NAME_MAX_LENGTH = 40
 
@@ -7,8 +8,8 @@ export interface IncomeSourceDraft {
   name: string
 }
 
-const NAME_REQUIRED = 'Escribe el nombre de la Fuente de ingreso.'
-const NAME_TOO_LONG = `El nombre puede tener hasta ${NAME_MAX_LENGTH} caracteres.`
+const NAME_REQUIRED = t('Escribe el nombre de la Fuente de ingreso.')
+const NAME_TOO_LONG = t('El nombre puede tener hasta {max} caracteres.', { max: NAME_MAX_LENGTH })
 
 export type IncomeSourceOutcome = { ok: true; value: IncomeSourceInput } | { ok: false; errors: IncomeSourceErrors }
 

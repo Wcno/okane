@@ -6,6 +6,7 @@ import { categoriesBack } from '../categories/presentation'
 import { useAfterCategoryChange } from '../categories/useAfterCategoryChange'
 import { CategoryEditor } from '../components/categories/CategoryEditor'
 import { ScreenHeader } from '../components/screen/Screen'
+import { t } from '../i18n/t'
 
 /** Creates one of the User's own Categories. */
 export function CategoryCreate() {
@@ -15,17 +16,17 @@ export function CategoryCreate() {
   return (
     <>
       <ScreenHeader
-        title="Nueva Categoría"
+        title={t('Nueva Categoría')}
         back={categoriesBack}
-        intro="Ponle un nombre y un icono para reconocerla en tus Gastos y Presupuestos."
+        intro={t('Ponle un nombre y un icono para reconocerla en tus Gastos y Presupuestos.')}
       />
       <CategoryEditor
         initial={{ name: '', icon: DEFAULT_ICON }}
         tone={toneOf(null)}
         save={(input) => createCategory(input, csrfToken)}
         onSaved={(category) => afterChange('created', category)}
-        submitLabel="Crear Categoría"
-        submittingLabel="Creando…"
+        submitLabel={t('Crear Categoría')}
+        submittingLabel={t('Creando…')}
       />
     </>
   )

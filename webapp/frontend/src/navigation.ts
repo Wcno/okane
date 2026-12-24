@@ -15,6 +15,7 @@ import {
   Wallet,
   type LucideIcon,
 } from 'lucide-react'
+import { t } from './i18n/t'
 
 export interface Destination {
   path: string
@@ -30,16 +31,16 @@ export interface NavigationGroup {
   destinations: Destination[]
 }
 
-export const dashboard: Destination = { path: '/dashboard', name: 'Panel', icon: House }
+export const dashboard: Destination = { path: '/dashboard', name: t('Panel'), icon: House }
 const movements: Destination = {
   path: '/movements',
-  name: 'Movimientos',
+  name: t('Movimientos'),
   icon: List,
   alsoActiveOn: ['/expenses', '/incomes', '/transfers', '/investments/transactions'],
 }
 const budgets: Destination = {
   path: '/budgets',
-  name: 'Presupuestos',
+  name: t('Presupuestos'),
   icon: PiggyBank,
   iconClassName: 'text-budget-icon',
 }
@@ -48,45 +49,45 @@ const budgets: Destination = {
 export const navigationGroups: NavigationGroup[] = [
   { title: null, destinations: [dashboard, movements] },
   {
-    title: 'Planificación',
+    title: t('Planificación'),
     destinations: [
       budgets,
-      { path: '/categories', name: 'Categorías', icon: Tags },
-      { path: '/income-sources', name: 'Fuentes de ingreso', icon: HandCoins },
-      { path: '/recurring-payments', name: 'Pagos recurrentes', icon: Repeat },
+      { path: '/categories', name: t('Categorías'), icon: Tags },
+      { path: '/income-sources', name: t('Fuentes de ingreso'), icon: HandCoins },
+      { path: '/recurring-payments', name: t('Pagos recurrentes'), icon: Repeat },
     ],
   },
   {
-    title: 'Patrimonio',
+    title: t('Patrimonio'),
     destinations: [
-      { path: '/accounts', name: 'Cuentas', icon: Wallet, iconClassName: 'text-wallet-icon' },
+      { path: '/accounts', name: t('Cuentas'), icon: Wallet, iconClassName: 'text-wallet-icon' },
       {
         path: '/investments/dashboard',
-        name: 'Inversiones',
+        name: t('Inversiones'),
         icon: BriefcaseBusiness,
         iconClassName: 'text-investment-icon',
         alsoActiveOn: ['/investments/performance', '/investments/summary'],
       },
       {
         path: '/investments/securities',
-        name: 'Bolsa de valores',
+        name: t('Bolsa de valores'),
         icon: ChartLine,
         iconClassName: 'text-investment-icon',
         alsoActiveOn: ['/investments/assets'],
       },
-      { path: '/investments/crypto', name: 'Criptomonedas', icon: Coins, iconClassName: 'text-crypto-icon' },
+      { path: '/investments/crypto', name: t('Criptomonedas'), icon: Coins, iconClassName: 'text-crypto-icon' },
     ],
   },
 ]
 
 /** Reached from the User's own block of the sidebar and of Menú, not from the sections. */
-export const changePassword: Destination = { path: '/profile/change-password', name: 'Cambiar contraseña', icon: KeyRound }
+export const changePassword: Destination = { path: '/profile/change-password', name: t('Cambiar contraseña'), icon: KeyRound }
 
-export const integrations: Destination = { path: '/settings/integrations', name: 'Integraciones', icon: Plug }
+export const integrations: Destination = { path: '/settings/integrations', name: t('Integraciones'), icon: Plug }
 
-export const userDeletion: Destination = { path: '/profile/delete', name: 'Eliminar usuario', icon: UserX }
+export const userDeletion: Destination = { path: '/profile/delete', name: t('Eliminar usuario'), icon: UserX }
 
-export const preferences: Destination = { path: '/settings', name: 'Preferencias', icon: SlidersHorizontal }
+export const preferences: Destination = { path: '/settings', name: t('Preferencias'), icon: SlidersHorizontal }
 
 /** The profile links shown in the sidebar and in Menú, in display order. */
 export const profileDestinations: Destination[] = [preferences, integrations, changePassword, userDeletion]

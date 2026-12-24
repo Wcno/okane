@@ -14,6 +14,7 @@ import { monthName } from '../lib/months'
 import bay from '../panama-bay.webp'
 import { INITIAL_PREFERENCES, type DashboardSection } from '../preferences/api'
 import { usePreferences } from '../preferences/usePreferences'
+import { t } from '../i18n/t'
 
 function FirstAccount() {
   return (
@@ -23,22 +24,21 @@ function FirstAccount() {
     >
       <div className="p-6 lg:p-10">
         <h2 className="max-w-[24ch] text-[1.65rem] font-semibold leading-tight tracking-[-0.025em] lg:text-[2rem]">
-          Empieza creando tu primera Cuenta
+          {t('Empieza creando tu primera Cuenta')}
         </h2>
         <p className="mt-3 max-w-[46ch] text-ink-2">
-          Elige dónde guardas el dinero que usas a diario, como tu cuenta corriente o tu billetera.
-          Okane usa el Saldo de tus Cuentas de gastos para calcular cuánto puedes gastar hasta fin de mes.
+          {t('Elige dónde guardas el dinero que usas a diario, como tu cuenta corriente o tu billetera. Okane usa el Saldo de tus Cuentas de gastos para calcular cuánto puedes gastar hasta fin de mes.')}
         </p>
         <Link
           to="/accounts/create"
           state={{ fromDashboard: true }}
           className="mt-6 inline-flex min-h-12 items-center gap-2 rounded-full bg-primary px-5 font-semibold text-on-primary transition-transform hover:-translate-y-px active:scale-[0.98]"
         >
-          Crear tu primera Cuenta
+          {t('Crear tu primera Cuenta')}
           <ArrowRight size={18} aria-hidden="true" />
         </Link>
         <p className="mt-3 text-[0.9rem] text-ink-3">
-          Solo necesitas el nombre y el Saldo. No tienes que conectar tu banco.
+          {t('Solo necesitas el nombre y el Saldo. No tienes que conectar tu banco.')}
         </p>
       </div>
       <div className="bay relative aspect-[2.25] sm:aspect-auto">
@@ -93,13 +93,13 @@ export function Dashboard() {
   return (
     <>
       <ScreenHeader
-        title={ready ? monthName(ready.month) : 'Panel'}
+        title={ready ? monthName(ready.month) : t('Panel')}
         intro={ready && ready.accounts.length > 0 ? daysLeftText(ready.daysLeft) : undefined}
       />
       {state.status !== 'ready' ? (
-        <Pending state={state} retry={retry} loading="Cargando tu Panel…" />
+        <Pending state={state} retry={retry} loading={t('Cargando tu Panel…')} />
       ) : preferencesPending ? (
-        <Pending state={{ status: 'loading' }} retry={retry} loading="Cargando tu Panel…" />
+        <Pending state={{ status: 'loading' }} retry={retry} loading={t('Cargando tu Panel…')} />
       ) : state.value.accounts.length === 0 ? (
         <FirstAccount />
       ) : (

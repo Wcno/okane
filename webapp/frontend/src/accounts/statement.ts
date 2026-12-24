@@ -1,5 +1,6 @@
 import { readJson } from '../lib/http'
 import type { RecordPage } from '../lib/recordPage'
+import { t } from '../i18n/t'
 
 export type StatementLineKind = 'opening' | 'income' | 'expense' | 'transfer_in' | 'transfer_out' | 'buy' | 'sell' | 'dividend'
 
@@ -40,8 +41,8 @@ interface StatementLineBody {
   commission?: string | null
 }
 
-const STATEMENT_FAILED = 'Okane no pudo consultar el estado de cuenta. Espera un momento e inténtalo de nuevo.'
-const ACCOUNT_GONE = 'Esta Cuenta ya no existe. Vuelve a tus Cuentas para elegirla de la lista.'
+const STATEMENT_FAILED = t('Okane no pudo consultar el estado de cuenta. Espera un momento e inténtalo de nuevo.')
+const ACCOUNT_GONE = t('Esta Cuenta ya no existe. Vuelve a tus Cuentas para elegirla de la lista.')
 
 const STATEMENT_PAGE_SIZE = 50
 

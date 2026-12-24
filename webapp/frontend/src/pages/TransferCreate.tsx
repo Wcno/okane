@@ -10,6 +10,7 @@ import { createTransfer } from '../transfers/api'
 import { chooseDefaultAccounts } from '../transfers/form'
 import { NEEDS_TWO_ACCOUNTS, transferAccounts, transfersBack } from '../transfers/presentation'
 import { useAfterTransferChange } from '../transfers/useAfterTransferChange'
+import { t } from '../i18n/t'
 
 /** Registers a Transfer: amount, the Account it leaves and the one it reaches; the date starts as today. */
 export function TransferCreate() {
@@ -21,21 +22,21 @@ export function TransferCreate() {
   return (
     <>
       <ScreenHeader
-        title="Nueva transferencia"
+        title={t('Nueva transferencia')}
         back={transfersBack}
-        intro="Mueve dinero entre dos de tus Cuentas. No es un gasto ni un ingreso: el total de tus Saldos no cambia."
+        intro={t('Mueve dinero entre dos de tus Cuentas. No es un gasto ni un ingreso: el total de tus Saldos no cambia.')}
       />
       {state.status !== 'ready' ? (
-        <Pending state={state} retry={retry} loading="Cargando tus Cuentas…" />
+        <Pending state={state} retry={retry} loading={t('Cargando tus Cuentas…')} />
       ) : offered.length < 2 ? (
         <section className={`${cardClassName} max-w-[34rem]`}>
           <span className="grid size-11 place-items-center rounded-xl bg-surface-2 text-ink-2">
             <Wallet size={20} aria-hidden="true" />
           </span>
-          <h2 className="mt-4 mb-2 text-[1.2rem] font-semibold tracking-[-0.01em]">Primero necesitas dos Cuentas</h2>
+          <h2 className="mt-4 mb-2 text-[1.2rem] font-semibold tracking-[-0.01em]">{t('Primero necesitas dos Cuentas')}</h2>
           <p className="text-ink-2">{NEEDS_TWO_ACCOUNTS}</p>
           <Link to="/accounts/create" className={`${primaryButtonClassName} mt-4`}>
-            Crear cuenta
+            {t('Crear cuenta')}
           </Link>
         </section>
       ) : (
@@ -44,8 +45,8 @@ export function TransferCreate() {
           accounts={offered}
           save={(transfer) => createTransfer(transfer, csrfToken)}
           onSaved={(transfer) => afterChange('created', transfer)}
-          submitLabel="Registrar transferencia"
-          submittingLabel="Registrando…"
+          submitLabel={t('Registrar transferencia')}
+          submittingLabel={t('Registrando…')}
         />
       )}
     </>

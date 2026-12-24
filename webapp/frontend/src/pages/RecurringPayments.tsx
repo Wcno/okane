@@ -20,6 +20,7 @@ import {
   resolved,
   unresolved,
 } from '../recurringPayments/presentation'
+import { t } from '../i18n/t'
 
 interface Names {
   account: (id: number) => string | undefined
@@ -35,7 +36,7 @@ function PendingRow({ occurrence, names }: { occurrence: RecurringPaymentOccurre
     <RecordRow
       id={`occurrence-${occurrence.id}`}
       to={`/recurring-payments/occurrences/${occurrence.id}/confirm`}
-      action="Revisar pago"
+      action={t('Revisar pago')}
       icon={<CategoryChip categoryId={occurrence.categoryId} />}
       title={title}
       details={
@@ -84,10 +85,10 @@ function Rules({ rules, accounts }: { rules: RecurringPayment[]; accounts: Accou
       {toConfirm.length > 0 && (
         <section aria-labelledby="to-confirm" className={cardClassName}>
           <h2 id="to-confirm" className="text-[1.08rem] font-semibold tracking-[-0.01em]">
-            Por confirmar
+            {t('Por confirmar')}
           </h2>
           <p className="mt-1 text-[0.87rem] text-ink-3">
-            Este dinero está reservado. Confirma cada pago cuando lo hagas para registrar el gasto.
+            {t('Este dinero está reservado. Confirma cada pago cuando lo hagas para registrar el gasto.')}
           </p>
           <ul className="mt-3 divide-y divide-line">
             {toConfirm.map((occurrence) => (
@@ -100,7 +101,7 @@ function Rules({ rules, accounts }: { rules: RecurringPayment[]; accounts: Accou
       {active.length > 0 && (
         <section aria-labelledby="rules" className={cardClassName}>
           <h2 id="rules" className="text-[1.08rem] font-semibold tracking-[-0.01em]">
-            Tus pagos recurrentes
+            {t('Tus pagos recurrentes')}
           </h2>
           <ul className="mt-3 divide-y divide-line">
             {active.map((rule) => {
@@ -109,7 +110,7 @@ function Rules({ rules, accounts }: { rules: RecurringPayment[]; accounts: Accou
                 <RecordRow
                   key={rule.id}
                   to={`/recurring-payments/${rule.id}/edit`}
-                  action="Editar pago recurrente"
+                  action={t('Editar pago recurrente')}
                   icon={<CategoryChip categoryId={rule.categoryId} />}
                   title={title}
                   details={details}
@@ -124,7 +125,7 @@ function Rules({ rules, accounts }: { rules: RecurringPayment[]; accounts: Accou
       {answered.length > 0 && (
         <section aria-labelledby="answered" className={cardClassName}>
           <h2 id="answered" className="text-[1.08rem] font-semibold tracking-[-0.01em]">
-            Ya resueltos
+            {t('Ya resueltos')}
           </h2>
           <ul className="mt-3 divide-y divide-line">
             {answered.map((occurrence) => (
@@ -149,11 +150,11 @@ export function RecurringPayments() {
   return (
     <>
       <ScreenHeader
-        title="Pagos recurrentes"
-        intro="Reserva cada mes el dinero de tus pagos fijos. El gasto se registra cuando confirmas que lo pagaste."
+        title={t('Pagos recurrentes')}
+        intro={t('Reserva cada mes el dinero de tus pagos fijos. El gasto se registra cuando confirmas que lo pagaste.')}
         action={
           state.status === 'ready' && state.value.length > 0 && canCreate
-            ? { to: '/recurring-payments/create', label: 'Nuevo pago recurrente', shortLabel: 'Nuevo' }
+            ? { to: '/recurring-payments/create', label: t('Nuevo pago recurrente'), shortLabel: t('Nuevo') }
             : undefined
         }
       />
@@ -161,20 +162,20 @@ export function RecurringPayments() {
       <NoticeBanner notice={notice} className="max-w-[44rem]" />
 
       {state.status !== 'ready' ? (
-        <Pending state={state} retry={retry} loading="Cargando tus pagos recurrentes…" />
+        <Pending state={state} retry={retry} loading={t('Cargando tus pagos recurrentes…')} />
       ) : state.value.length === 0 ? (
         <EmptyState
           icon={Repeat}
-          title="Aún no tienes pagos recurrentes"
+          title={t('Aún no tienes pagos recurrentes')}
           text={
             canCreate
-              ? 'Crea el alquiler, un servicio o una suscripción: el monto, su Categoría, la Cuenta y el día del mes. Okane reserva ese dinero cada mes hasta que confirmes el pago.'
+              ? t('Crea el alquiler, un servicio o una suscripción: el monto, su Categoría, la Cuenta y el día del mes. Okane reserva ese dinero cada mes hasta que confirmes el pago.')
               : NEEDS_AN_ACCOUNT_FOR_RULES
           }
           action={
             canCreate
-              ? { to: '/recurring-payments/create', label: 'Crear tu primer pago recurrente' }
-              : { to: '/accounts/create', label: 'Crear tu primera cuenta' }
+              ? { to: '/recurring-payments/create', label: t('Crear tu primer pago recurrente') }
+              : { to: '/accounts/create', label: t('Crear tu primera cuenta') }
           }
         />
       ) : (

@@ -1,10 +1,34 @@
 # Code and product language
 
 Okane serves a Spanish-speaking public. Product copy, accessibility text,
-validation messages and presentation labels remain in Spanish. Source code,
+validation messages and presentation labels are written in Spanish and
+translated to English for who chooses it. Source code,
 identifiers, source filenames, comments and test descriptions use English.
 Developer tooling and new commit messages also use English. Existing Git
 history is preserved.
+
+## Texts of the interface
+
+Everything a person reads or hears goes through `t` (`webapp/frontend/src/i18n/t.ts`),
+which takes the Spanish text and answers it in the language of the device:
+
+```ts
+t('Mostrando {shown} de {total} líneas.', { shown, total })
+```
+
+- Write whole sentences with `{values}`; pieces joined by code rarely fit another
+  grammar. `tx` is `t` for a sentence with elements inside.
+- Write the text in place, not in a variable, and add its English to `en.ts`.
+  `texts.test.ts` fails when one is missing or left over, or when Spanish is
+  written outside `t`.
+- When one Spanish text needs two translations, tell them apart after a bar, which
+  is never shown: `t('Gastos|tipo de Cuenta')`.
+- The servers write Spanish only. The translation of what they answer to a form is
+  in `enServer.ts`.
+- Labels are read once, when the page loads; changing the language loads it again.
+- Do not compare a value with a label, nor send a label to the server.
+
+## Domain vocabulary
 
 The Spanish [domain glossary](../GLOSSARY.md) defines product meaning. The
 following names express the same concepts in code; they are not replacement

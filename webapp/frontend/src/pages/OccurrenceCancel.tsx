@@ -7,6 +7,7 @@ import { categoryById } from '../categories/catalog'
 import { cancelOccurrence, type RecurringPaymentOccurrence } from '../recurringPayments/api'
 import { dueText, occurrenceTitle, recurringPaymentsBack, STATUS_LABELS } from '../recurringPayments/presentation'
 import { useAfterRecurringPaymentChange } from '../recurringPayments/useAfterRecurringPaymentChange'
+import { t } from '../i18n/t'
 
 function Confirmation({ occurrence, name }: { occurrence: RecurringPaymentOccurrence; name: string }) {
   const { csrfToken } = useSignedInUser()
@@ -16,7 +17,7 @@ function Confirmation({ occurrence, name }: { occurrence: RecurringPaymentOccurr
 
   return (
     <>
-      <ScreenHeader title="Cancelar reserva" back={recurringPaymentsBack} />
+      <ScreenHeader title={t('Cancelar reserva')} back={recurringPaymentsBack} />
       <ConfirmCard
         summary={
           <RecordSummary
@@ -28,20 +29,20 @@ function Confirmation({ occurrence, name }: { occurrence: RecurringPaymentOccurr
         }
         message={
           isOpen
-            ? 'El dinero reservado queda libre y no se registra ningún gasto. Esta reserva ya no se podrá confirmar.'
+            ? t('El dinero reservado queda libre y no se registra ningún gasto. Esta reserva ya no se podrá confirmar.')
             : occurrence.status === 'confirmed'
-              ? 'Este pago ya se confirmó y su gasto está registrado. No se puede cancelar.'
-              : 'Esta reserva ya estaba cancelada.'
+              ? t('Este pago ya se confirmó y su gasto está registrado. No se puede cancelar.')
+              : t('Esta reserva ya estaba cancelada.')
         }
-        cancel={{ to: recurringPaymentsBack.to, label: isOpen ? 'Volver' : 'Volver a pagos recurrentes' }}
+        cancel={{ to: recurringPaymentsBack.to, label: isOpen ? t('Volver') : t('Volver a pagos recurrentes') }}
         confirm={
           isOpen
             ? {
-                label: 'Cancelar reserva',
-                busyLabel: 'Cancelando…',
+                label: t('Cancelar reserva'),
+                busyLabel: t('Cancelando…'),
                 run: () => cancelOccurrence(occurrence.id, csrfToken),
                 onSaved: () => afterCancellation(name, occurrence.amount),
-                failure: 'No pudimos cancelar la reserva. Inténtalo de nuevo.',
+                failure: t('No pudimos cancelar la reserva. Inténtalo de nuevo.'),
               }
             : undefined
         }
@@ -53,7 +54,7 @@ function Confirmation({ occurrence, name }: { occurrence: RecurringPaymentOccurr
 /** Releases a reservation without registering an Expense. */
 export function OccurrenceCancel() {
   return (
-    <OneOccurrenceScreen title="Cancelar reserva">
+    <OneOccurrenceScreen title={t('Cancelar reserva')}>
       {(occurrence) => <Confirmation key={occurrence.id} occurrence={occurrence} name={occurrenceTitle(occurrence)} />}
     </OneOccurrenceScreen>
   )

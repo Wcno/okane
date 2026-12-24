@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from './context'
+import { t } from '../i18n/t'
 
 export type SignOutProgress = { status: 'idle' } | { status: 'closing' } | { status: 'failed'; message: string }
 
@@ -30,7 +31,7 @@ export function useSignOut() {
     } catch (error) {
       setProgress({
         status: 'failed',
-        message: `No pudimos cerrar tu sesión. ${(error as Error).message}`,
+        message: t('No pudimos cerrar tu sesión. {message}', { message: (error as Error).message }),
       })
     }
   }, [signOut, navigate])

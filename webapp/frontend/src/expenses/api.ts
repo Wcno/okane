@@ -1,4 +1,5 @@
 import { RequestError, readJson, write, type FieldErrors, type Outcome } from '../lib/http'
+import { t } from '../i18n/t'
 
 /** An Expense as api-service describes it. The amount stays a decimal string. */
 export interface Expense {
@@ -27,10 +28,10 @@ export interface ExpensePage {
   lastUsedAccountId: number | null
 }
 
-const LIST_FAILED = 'Okane no pudo consultar tus gastos. Espera un momento e inténtalo de nuevo.'
-const EXPENSE_GONE = 'Este gasto ya no existe. Vuelve a tus gastos para ver la lista al día.'
+const LIST_FAILED = t('Okane no pudo consultar tus gastos. Espera un momento e inténtalo de nuevo.')
+const EXPENSE_GONE = t('Este gasto ya no existe. Vuelve a tus gastos para ver la lista al día.')
 const EXPENSE_OR_ACCOUNT_GONE =
-  'No encontramos este gasto o la Cuenta elegida. Vuelve a tus gastos para ver la lista al día.'
+  t('No encontramos este gasto o la Cuenta elegida. Vuelve a tus gastos para ver la lista al día.')
 
 const EXPENSES_PAGE_SIZE = 50
 
@@ -109,7 +110,7 @@ export function createExpense(expense: ExpenseInput, csrfToken: string): Promise
     csrfToken,
     body: toBody(expense),
     fields: FORM_FIELDS,
-    gone: 'Esta Cuenta ya no existe. Elige otra para registrar el gasto.',
+    gone: t('Esta Cuenta ya no existe. Elige otra para registrar el gasto.'),
     read: readExpense,
   })
 }

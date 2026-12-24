@@ -9,6 +9,7 @@ import { updateExpense, type Expense } from '../expenses/api'
 import { offeredAccounts } from '../accounts/presentation'
 import { expensesBack } from '../expenses/presentation'
 import { useAfterExpenseChange } from '../expenses/useAfterExpenseChange'
+import { t } from '../i18n/t'
 
 function EditForm({ expense, accounts }: { expense: Expense; accounts: Account[] }) {
   const { csrfToken } = useSignedInUser()
@@ -18,7 +19,7 @@ function EditForm({ expense, accounts }: { expense: Expense; accounts: Account[]
 
   return (
     <>
-      <ScreenHeader title="Editar gasto" back={expensesBack} />
+      <ScreenHeader title={t('Editar gasto')} back={expensesBack} />
       {expense.recurringPaymentOccurrenceId !== null && <RecurringOriginNote change="edit" />}
       <ExpenseEditor
         idPrefix="expense"
@@ -33,16 +34,16 @@ function EditForm({ expense, accounts }: { expense: Expense; accounts: Account[]
         accounts={offeredAccounts(accounts, expense.accountId)}
         save={(input) => updateExpense(expense.id, input, csrfToken)}
         onSaved={(saved) => afterChange('updated', saved)}
-        submitLabel="Guardar cambios"
-        submittingLabel="Guardando…"
+        submitLabel={t('Guardar cambios')}
+        submittingLabel={t('Guardando…')}
         cancelTo="/expenses"
         accountNote={
           isOnArchivedAccount
-            ? 'Esta Cuenta está archivada. Puedes corregir el gasto, pero ya no se ofrece para gastos nuevos.'
+            ? t('Esta Cuenta está archivada. Puedes corregir el gasto, pero ya no se ofrece para gastos nuevos.')
             : undefined
         }
       >
-        <DeleteLink to={`/expenses/${expense.id}/delete`}>Eliminar este gasto</DeleteLink>
+        <DeleteLink to={`/expenses/${expense.id}/delete`}>{t('Eliminar este gasto')}</DeleteLink>
       </ExpenseEditor>
     </>
   )
@@ -51,7 +52,7 @@ function EditForm({ expense, accounts }: { expense: Expense; accounts: Account[]
 /** Corrects an Expense: any field, including its Account. The Balances follow. */
 export function ExpenseEdit() {
   return (
-    <OneExpenseScreen title="Editar gasto">
+    <OneExpenseScreen title={t('Editar gasto')}>
       {(expense, accounts) => <EditForm key={expense.id} expense={expense} accounts={accounts} />}
     </OneExpenseScreen>
   )

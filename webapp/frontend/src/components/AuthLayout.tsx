@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
 import bay from '../panama-bay.webp'
 import { Logo } from './Logo'
+import { t } from '../i18n/t'
 
 /** Keep the form in reach on phones and give the illustration its own column on larger screens. */
 export function AuthLayout({ title, intro, children }: { title: string; intro?: ReactNode; children: ReactNode }) {
@@ -18,7 +19,7 @@ export function AuthLayout({ title, intro, children }: { title: string; intro?: 
         <div className="flex h-[clamp(9rem,24svh,15rem)] items-start justify-center pt-5 sm:pt-7 lg:h-auto lg:flex-col lg:p-[clamp(2.5rem,min(4.5vw,8vh),6rem)]">
           <Logo />
           <p className="mt-[clamp(3rem,9vh,8rem)] hidden max-w-[16ch] text-[clamp(2.6rem,min(3.9vw,7vh),5rem)] font-semibold leading-[1.06] tracking-[-0.035em] text-balance lg:block">
-            Tus finanzas en un solo lugar.
+            {t('Tus finanzas en un solo lugar.')}
           </p>
         </div>
       </header>

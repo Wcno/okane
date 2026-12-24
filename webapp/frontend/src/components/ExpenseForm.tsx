@@ -23,6 +23,7 @@ import { primaryButtonClassName, secondaryButtonClassName } from './buttons'
 import { ExpenseFields } from './expenses/ExpenseFields'
 import { NeedsAnAccount } from './record/NeedsAnAccount'
 import { FormAlert } from './FormAlert'
+import { t } from '../i18n/t'
 
 /**
  * The consequence of the Expense on the Restante of its Category, read from
@@ -34,7 +35,7 @@ function RemainingHint({ categoryId, amount, date }: { categoryId: number | null
   let text = ''
   if (categoryId !== null) {
     const category = categoryById(categoryId).name
-    if (amount === null) text = `Escribe el monto para ver lo que queda en ${category}.`
+    if (amount === null) text = t('Escribe el monto para ver lo que queda en {category}.', { category })
     else if (state.status === 'ready') text = previewText(category, remainingAfter(state.value, categoryId, amount))
   }
 
@@ -55,12 +56,12 @@ function SheetTitle({ onClose }: { onClose: () => void }) {
   return (
     <div className="flex items-center justify-between">
       <h2 id="expense-form-title" className="text-[1.25rem] font-semibold tracking-[-0.01em]">
-        Registrar gasto
+        {t('Registrar gasto')}
       </h2>
       <button
         type="button"
         onClick={onClose}
-        aria-label="Cerrar"
+        aria-label={t('Cerrar')}
         className="-mr-3 grid size-[44px] place-items-center rounded-full text-ink-2 transition-colors duration-150 hover:bg-surface-2 hover:text-ink"
       >
         <X size={20} aria-hidden="true" />
@@ -117,7 +118,7 @@ function QuickForm({
     onSaved: async (expense) => {
       const [account, consequence] = await Promise.all([currentAccount(expense.accountId), restanteSentence(expense)])
       announce(
-        [`Gasto de ${formatMoney(expense.amount)} registrado.`, consequence, balanceSentence(account)]
+        [t('Gasto de {amount} registrado.', { amount: formatMoney(expense.amount) }), consequence, balanceSentence(account)]
           .filter(Boolean)
           .join(' '),
       )
@@ -168,28 +169,28 @@ function QuickForm({
           // Asked only after a tap on the backdrop or Escape; Cancelar and Cerrar still close at once.
           <div role="group" aria-labelledby="expense-discard-question" className="space-y-3">
             <p id="expense-discard-question" className="text-[0.95rem] font-medium">
-              ¿Descartar este gasto? Perderás lo que escribiste.
+              {t('¿Descartar este gasto? Perderás lo que escribiste.')}
             </p>
             <div className="flex gap-3">
               <button ref={keepEditingButton} type="button" onClick={keepEditing} className={`${secondaryButtonClassName} flex-1`}>
-                Seguir editando
+                {t('Seguir editando')}
               </button>
               <button type="button" onClick={closeForm} className={`${primaryButtonClassName} flex-1`}>
-                Descartar
+                {t('Descartar')}
               </button>
             </div>
           </div>
         ) : (
           <div className="flex gap-3">
             <button type="button" onClick={closeForm} className={`${secondaryButtonClassName} flex-1`}>
-              Cancelar
+              {t('Cancelar')}
             </button>
             <button type="submit" disabled={isSubmitting} className={`${primaryButtonClassName} flex-[1.6]`}>
-              {isSubmitting ? 'Registrando…' : 'Registrar gasto'}
+              {isSubmitting ? t('Registrando…') : t('Registrar gasto')}
               {!isSubmitting && amount !== null && draft.categoryId !== null && (
                 <span className="sr-only">
                   {' '}
-                  de {formatMoney(amount)} en {categoryById(draft.categoryId).name}
+                  {t('de {amount} en {category}', { amount: formatMoney(amount), category: categoryById(draft.categoryId).name })}
                 </span>
               )}
             </button>
@@ -213,14 +214,14 @@ function QuickSheetContent({ registerCloseGuard }: { registerCloseGuard: Registe
       <SheetTitle onClose={closeForm} />
       {state.status === 'loading' && (
         <p role="status" className="text-ink-3">
-          Cargando tus Cuentas…
+          {t('Cargando tus Cuentas…')}
         </p>
       )}
       {(state.status === 'failed' || state.status === 'gone') && (
         <>
           <FormAlert>{state.message}</FormAlert>
           <button type="button" onClick={retry} className={secondaryButtonClassName}>
-            Reintentar
+            {t('Reintentar')}
           </button>
         </>
       )}

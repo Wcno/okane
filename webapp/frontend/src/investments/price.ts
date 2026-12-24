@@ -1,5 +1,6 @@
 import { readJson, write, type FieldErrors, type Outcome } from '../lib/http'
 import { toAsset, type Asset, type AssetBody, type ReferencePrice } from './api'
+import { t } from '../i18n/t'
 
 /** An Asset with the price the User's valuations use for it; null when nothing gives it one. */
 export interface AssetPrice {
@@ -20,8 +21,8 @@ interface AssetPriceBody {
   price: ReferencePrice | null
 }
 
-const PRICE_FAILED = 'Okane no pudo consultar el precio. Espera un momento e inténtalo de nuevo.'
-const ASSET_GONE = 'Este Activo ya no existe. Vuelve a tus Posiciones para ver la lista al día.'
+const PRICE_FAILED = t('Okane no pudo consultar el precio. Espera un momento e inténtalo de nuevo.')
+const ASSET_GONE = t('Este Activo ya no existe. Vuelve a tus Posiciones para ver la lista al día.')
 
 const toAssetPrice = (body: AssetPriceBody): AssetPrice => ({ asset: toAsset(body.asset), price: body.price })
 
@@ -32,8 +33,8 @@ export function refreshMarketClose(assetId: number, csrfToken: string) {
     method: 'POST',
     path: `/api/investments/assets/${assetId}/price/refresh`,
     csrfToken,
-    gone: 'Ya no tienes una Posición abierta en este Activo.',
-    unavailable: 'No se pudo consultar el cierre. Conservamos el último precio conocido.',
+    gone: t('Ya no tienes una Posición abierta en este Activo.'),
+    unavailable: t('No se pudo consultar el cierre. Conservamos el último precio conocido.'),
     read: async (response) => (await response.json()).status,
   })
 }

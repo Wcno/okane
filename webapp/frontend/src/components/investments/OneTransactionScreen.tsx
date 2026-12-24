@@ -3,13 +3,14 @@ import type { Account } from '../../accounts/api'
 import { getTransaction, type Transaction } from '../../investments/api'
 import { transactionsBack } from '../../investments/presentation'
 import { OneRecordScreen, type OneRecordWording } from '../record/OneRecordScreen'
+import { t } from '../../i18n/t'
 
 const wording: OneRecordWording = {
   back: transactionsBack,
-  loading: 'Cargando la Transacción de inversión…',
+  loading: t('Cargando la Transacción de inversión…'),
   notHere: {
-    title: 'No encontramos esta Transacción de inversión',
-    text: 'Puede que la hayas eliminado o que la dirección esté incompleta. Vuelve a la lista para elegirla.',
+    title: t('No encontramos esta Transacción de inversión'),
+    text: t('Puede que la hayas eliminado o que la dirección esté incompleta. Vuelve a la lista para elegirla.'),
   },
 }
 

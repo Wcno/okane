@@ -8,6 +8,7 @@ import { ScreenHeader } from '../components/screen/Screen'
 import { updateIncome, type Income } from '../incomes/api'
 import { incomesBack } from '../incomes/presentation'
 import { useAfterIncomeChange } from '../incomes/useAfterIncomeChange'
+import { t } from '../i18n/t'
 
 function EditForm({ income, accounts }: { income: Income; accounts: Account[] }) {
   const { csrfToken } = useSignedInUser()
@@ -17,7 +18,7 @@ function EditForm({ income, accounts }: { income: Income; accounts: Account[] })
 
   return (
     <>
-      <ScreenHeader title="Editar ingreso" back={incomesBack} />
+      <ScreenHeader title={t('Editar ingreso')} back={incomesBack} />
       <IncomeEditor
         initial={{
           amount: income.amount,
@@ -31,15 +32,15 @@ function EditForm({ income, accounts }: { income: Income; accounts: Account[] })
         onSaved={(saved) => afterChange('updated', saved)}
         idPrefix="income"
         cancelTo={incomesBack.to}
-        submitLabel="Guardar cambios"
-        submittingLabel="Guardando…"
+        submitLabel={t('Guardar cambios')}
+        submittingLabel={t('Guardando…')}
         accountNote={
           isOnArchivedAccount
-            ? 'Esta Cuenta está archivada. Puedes corregir el ingreso, pero ya no se ofrece para ingresos nuevos.'
+            ? t('Esta Cuenta está archivada. Puedes corregir el ingreso, pero ya no se ofrece para ingresos nuevos.')
             : undefined
         }
       >
-        <DeleteLink to={`/incomes/${income.id}/delete`}>Eliminar este ingreso</DeleteLink>
+        <DeleteLink to={`/incomes/${income.id}/delete`}>{t('Eliminar este ingreso')}</DeleteLink>
       </IncomeEditor>
     </>
   )
@@ -48,7 +49,7 @@ function EditForm({ income, accounts }: { income: Income; accounts: Account[] })
 /** Corrects an Income: any field, including its Account. The Balances follow. */
 export function IncomeEdit() {
   return (
-    <OneIncomeScreen title="Editar ingreso">
+    <OneIncomeScreen title={t('Editar ingreso')}>
       {(income, accounts) => <EditForm key={income.id} income={income} accounts={accounts} />}
     </OneIncomeScreen>
   )

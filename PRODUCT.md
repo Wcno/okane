@@ -33,7 +33,7 @@ Cada cifra que Okane muestra se puede explicar con lo que el Usuario registró. 
 
 - El registro es manual o mediante integraciones autenticadas iniciadas por el Usuario. La rapidez para anotar un Gasto es un criterio de diseño de primer nivel.
 - El sistema informa, no autoriza: acepta gastos que exceden el presupuesto y saldos negativos, y lo señala.
-- Una sola moneda, dólares estadounidenses. La interfaz está en español.
+- Una sola moneda, dólares estadounidenses. La interfaz está en español y se puede ver en inglés.
 - El Usuario contrasta sus cifras con las de su banco y su bróker; el Estado de cuenta existe para eso.
 
 ## Capabilities and Constraints

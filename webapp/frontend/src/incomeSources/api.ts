@@ -1,4 +1,6 @@
 import { readJson, write, type FieldErrors, type Outcome } from '../lib/http'
+import { shownName } from '../i18n/initialNames'
+import { t } from '../i18n/t'
 
 /**
  * An Income Source of the User, theirs to rename, archive or delete. `key` says which of the
@@ -32,8 +34,8 @@ export interface IncomeSourceInput {
 export type IncomeSourceField = 'name'
 export type IncomeSourceErrors = FieldErrors<IncomeSourceField>
 
-const LIST_FAILED = 'Okane no pudo consultar tus Fuentes de ingreso. Espera un momento e inténtalo de nuevo.'
-const SOURCE_GONE = 'Esta Fuente de ingreso ya no existe. Vuelve a tus Fuentes para ver la lista al día.'
+const LIST_FAILED = t('Okane no pudo consultar tus Fuentes de ingreso. Espera un momento e inténtalo de nuevo.')
+const SOURCE_GONE = t('Esta Fuente de ingreso ya no existe. Vuelve a tus Fuentes para ver la lista al día.')
 
 interface IncomeSourceBody {
   id: number
@@ -53,7 +55,7 @@ interface MonthBody {
 
 const toSource = (body: IncomeSourceBody): IncomeSource => ({
   id: body.id,
-  name: body.name,
+  name: shownName(body.key, body.name),
   key: body.key,
   hasRecords: body.has_records,
   archivedAt: body.archived_at,

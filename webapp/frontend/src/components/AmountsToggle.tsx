@@ -1,11 +1,12 @@
 import { Eye, EyeOff } from 'lucide-react'
 import { setAmountsHidden, useAmountsHidden } from '../lib/amountVisibility'
+import { t } from '../i18n/t'
 
 /** Hides or shows every amount on screen, for using Okane where others can see it. */
 export function AmountsToggle({ className = '' }: { className?: string }) {
   const hidden = useAmountsHidden()
   const Icon = hidden ? EyeOff : Eye
-  const label = hidden ? 'Mostrar montos' : 'Ocultar montos'
+  const label = hidden ? t('Mostrar montos') : t('Ocultar montos')
   return (
     <button
       type="button"

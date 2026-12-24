@@ -1,5 +1,6 @@
 import { CATEGORY_ICONS } from '../../categories/icons'
 import { FieldError } from '../record/RecordFields'
+import { t } from '../../i18n/t'
 
 /** Preview the selected icon in the Category chip beside the name. */
 export function IconField({
@@ -13,7 +14,7 @@ export function IconField({
 }) {
   return (
     <fieldset aria-describedby={errors ? 'category-icon-error' : undefined}>
-      <legend className="text-[0.9rem] font-medium text-ink-2">Icono</legend>
+      <legend className="text-[0.9rem] font-medium text-ink-2">{t('Icono')}</legend>
       <div className="mt-2 grid grid-cols-[repeat(auto-fill,minmax(44px,1fr))] gap-1.5">
         {CATEGORY_ICONS.map(({ slug, icon: Icon, label }) => {
           const selected = value === slug

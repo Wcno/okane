@@ -3,13 +3,14 @@ import type { Account } from '../../accounts/api'
 import { getExpense, type Expense } from '../../expenses/api'
 import { expensesBack } from '../../expenses/presentation'
 import { OneRecordScreen, type OneRecordWording } from '../record/OneRecordScreen'
+import { t } from '../../i18n/t'
 
 const wording: OneRecordWording = {
   back: expensesBack,
-  loading: 'Cargando el gasto…',
+  loading: t('Cargando el gasto…'),
   notHere: {
-    title: 'No encontramos este gasto',
-    text: 'Puede que lo hayas eliminado o que la dirección esté incompleta. Vuelve a tus gastos para elegirlo de la lista.',
+    title: t('No encontramos este gasto'),
+    text: t('Puede que lo hayas eliminado o que la dirección esté incompleta. Vuelve a tus gastos para elegirlo de la lista.'),
   },
 }
 

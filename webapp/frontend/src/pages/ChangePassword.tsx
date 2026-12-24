@@ -6,12 +6,13 @@ import { primaryButtonClassName } from '../components/buttons'
 import { FormAlert, FormNotice } from '../components/FormAlert'
 import { TextField } from '../components/TextField'
 import { useDocumentTitle } from '../lib/useDocumentTitle'
+import { t } from '../i18n/t'
 
 type ChangeErrors = FormErrors<keyof PasswordChange>
 
 export function ChangePassword() {
   const { adopt } = useAuth()
-  useDocumentTitle('Cambiar contraseña')
+  useDocumentTitle(t('Cambiar contraseña'))
   const { user, csrfToken } = useSignedInUser()
   const currentField = useRef<HTMLInputElement>(null)
   const newField = useRef<HTMLInputElement>(null)
@@ -55,17 +56,17 @@ export function ChangePassword() {
     <>
       <header className="mb-5 lg:mb-7 lg:pr-48">
         <h1 className="text-[1.65rem] font-semibold leading-tight tracking-[-0.025em] lg:text-[1.95rem]">
-          Cambiar contraseña
+          {t('Cambiar contraseña')}
         </h1>
         <p className="mt-2 max-w-[60ch] text-ink-2">
-          Al cambiarla seguirás con la sesión abierta aquí y se cerrarán las que tengas en otros dispositivos.
+          {t('Al cambiarla seguirás con la sesión abierta aquí y se cerrarán las que tengas en otros dispositivos.')}
         </p>
       </header>
 
       <section className="max-w-[28rem] rounded-card border border-line bg-surface p-5 shadow-card lg:p-6">
         <form onSubmit={handleSubmit} noValidate className="space-y-5">
           {errors.form && <FormAlert>{errors.form.join(' ')}</FormAlert>}
-          {isChanged && <FormNotice>Tu contraseña se cambió. Cerramos tus otras sesiones.</FormNotice>}
+          {isChanged && <FormNotice>{t('Tu contraseña se cambió. Cerramos tus otras sesiones.')}</FormNotice>}
 
           {/* Tells password managers which user these passwords belong to. */}
           <input type="text" name="username" autoComplete="username" value={user.email} readOnly hidden />
@@ -73,7 +74,7 @@ export function ChangePassword() {
           <TextField
             ref={currentField}
             id="current-password"
-            label="Contraseña actual"
+            label={t('Contraseña actual')}
             type="password"
             autoComplete="current-password"
             value={currentPassword}
@@ -84,7 +85,7 @@ export function ChangePassword() {
           <TextField
             ref={newField}
             id="new-password"
-            label="Contraseña nueva"
+            label={t('Contraseña nueva')}
             type="password"
             autoComplete="new-password"
             value={newPassword}
@@ -94,7 +95,7 @@ export function ChangePassword() {
           />
 
           <button type="submit" disabled={isSubmitting} className={primaryButtonClassName}>
-            {isSubmitting ? 'Cambiando contraseña…' : 'Cambiar contraseña'}
+            {isSubmitting ? t('Cambiando contraseña…') : t('Cambiar contraseña')}
           </button>
         </form>
       </section>

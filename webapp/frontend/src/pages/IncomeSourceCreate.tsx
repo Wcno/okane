@@ -4,6 +4,7 @@ import { ScreenHeader } from '../components/screen/Screen'
 import { createIncomeSource } from '../incomeSources/api'
 import { incomeSourcesBack } from '../incomeSources/presentation'
 import { useAfterIncomeSourceChange } from '../incomeSources/useAfterIncomeSourceChange'
+import { t } from '../i18n/t'
 
 /** Creates one of the User's own Income Sources. */
 export function IncomeSourceCreate() {
@@ -13,17 +14,17 @@ export function IncomeSourceCreate() {
   return (
     <>
       <ScreenHeader
-        title="Nueva Fuente de ingreso"
+        title={t('Nueva Fuente de ingreso')}
         back={incomeSourcesBack}
-        intro="Ponle un nombre para reconocerla al registrar tus Ingresos."
+        intro={t('Ponle un nombre para reconocerla al registrar tus Ingresos.')}
       />
       <IncomeSourceEditor
         initial={{ name: '' }}
         sourceKey={null}
         save={(input) => createIncomeSource(input, csrfToken)}
         onSaved={(source) => afterChange('created', source)}
-        submitLabel="Crear Fuente"
-        submittingLabel="Creando…"
+        submitLabel={t('Crear Fuente')}
+        submittingLabel={t('Creando…')}
       />
     </>
   )

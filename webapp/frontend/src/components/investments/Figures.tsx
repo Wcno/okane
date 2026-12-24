@@ -3,11 +3,12 @@ import type { ReactNode } from 'react'
 import type { Return } from '../../investments/portfolio'
 import { formatPercent, trendOf } from '../../investments/presentation'
 import { formatMoney, moneyColor } from '../../lib/money'
+import { t } from '../../i18n/t'
 
 const trendStyle = {
-  gain: { icon: TrendingUp, word: 'Ganancia' },
-  loss: { icon: TrendingDown, word: 'Pérdida' },
-  flat: { icon: Minus, word: 'Sin cambio' },
+  gain: { icon: TrendingUp, word: t('Ganancia') },
+  loss: { icon: TrendingDown, word: t('Pérdida') },
+  flat: { icon: Minus, word: t('Sin cambio') },
 } as const
 
 /** A Return in money and percent; its tone comes with an icon and a word, never alone. */

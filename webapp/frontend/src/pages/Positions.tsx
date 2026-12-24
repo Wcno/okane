@@ -14,33 +14,34 @@ import { positionTotals } from '../investments/valuation'
 import { formatMoney } from '../lib/money'
 import { useScreenNotice } from '../lib/notice'
 import { useLoaded } from '../lib/useLoaded'
+import { t } from '../i18n/t'
 
 function PositionsSummary({ positions }: { positions: Position[] }) {
   const totals = positionTotals(positions)
   const allAtClose = positions.every(({ price }) => price.source === 'provider')
   return (
-    <Card summary id="positions-value" title="Valor de las posiciones" link={{ to: performancePath, text: 'Rendimiento' }}>
+    <Card summary id="positions-value" title={t('Valor de las posiciones')} link={{ to: performancePath, text: t('Rendimiento') }}>
       <BigFigure amount={totals.value} />
       <div className="mt-3.5">
-        <ReturnLine value={totals.return} suffix="sobre el costo" />
+        <ReturnLine value={totals.return} suffix={t('sobre el costo')} />
       </div>
       <p className="mt-2 text-[0.87rem] text-ink-3">
-        {allAtClose ? 'A precios de cierre, sin el efectivo del bróker.' : 'Con tus precios de referencia, sin el efectivo del bróker.'}
+        {allAtClose ? t('A precios de cierre, sin el efectivo del bróker.') : t('Con tus precios de referencia, sin el efectivo del bróker.')}
       </p>
       <dl className="mt-5 grid grid-cols-1 gap-3">
-        <Figure label="Costo de compra">{formatMoney(totals.cost)}</Figure>
+        <Figure label={t('Costo de compra')}>{formatMoney(totals.cost)}</Figure>
         {totals.marketValue !== null && !allAtClose && (
-          <Figure label="Valor a precios de cierre">{formatMoney(totals.marketValue)}</Figure>
+          <Figure label={t('Valor a precios de cierre')}>{formatMoney(totals.marketValue)}</Figure>
         )}
       </dl>
       <p className="mt-4 text-[0.9rem] font-semibold text-ink-2">
         {totals.marketCount
-          ? `Con cierre de mercado · ${totals.marketCount} de ${positions.length}`
-          : 'Sin cotizaciones de mercado'}
+          ? t('Con cierre de mercado · {marketCount} de {length}', { marketCount: totals.marketCount, length: positions.length })
+          : t('Sin cotizaciones de mercado')}
       </p>
       {positions.every(({ asset }) => asset.provider === 'sample') && (
         <p className="mt-1 text-[0.87rem] text-ink-3">
-          El catálogo de ejemplo permite fijar precios en USD. Los precios estimados corresponden a tu última operación.
+          {t('El catálogo de ejemplo permite fijar precios en USD. Los precios estimados corresponden a tu última operación.')}
         </p>
       )}
     </Card>
@@ -49,8 +50,8 @@ function PositionsSummary({ positions }: { positions: Position[] }) {
 
 function Row({ position, onChange, justBought }: { position: Position; onChange: () => void; justBought: boolean }) {
   const { asset, accounts } = position
-  const share = position.portfolioPercent === null ? 'No aplica' : `${position.portfolioPercent} %`
-  const holding = `${unitsPhrase(position.units)} · costo promedio ${formatPrice(position.averageCost)}`
+  const share = position.portfolioPercent === null ? t('No aplica') : `${position.portfolioPercent} %`
+  const holding = t('{units} · costo promedio {price}', { units: unitsPhrase(position.units), price: formatPrice(position.averageCost) })
 
   return (
     <li className="py-3.5">
@@ -61,7 +62,7 @@ function Row({ position, onChange, justBought }: { position: Position; onChange:
           <PositionPrice position={position} onChange={onChange} justBought={justBought} />
           {accounts.length > 1 && (
             <p className="mt-0.5 break-words text-[0.87rem] leading-snug text-ink-3">
-              En {accounts.length} Cuentas:{' '}
+              {t('En {count} Cuentas:', { count: accounts.length })}{' '}
               {accounts.map((item) => `${item.accountName} ${formatUnits(item.units)}`).join(' · ')}
             </p>
           )}
@@ -69,24 +70,24 @@ function Row({ position, onChange, justBought }: { position: Position; onChange:
             <Link
               to="/investments/transactions/sell"
               state={sellPresetOf(position)}
-              aria-label={`Vender ${asset.symbol}`}
+              aria-label={t('Vender {symbol}', { symbol: asset.symbol })}
               className={smallSecondaryButtonClassName}
             >
               <TrendingDown size={17} aria-hidden="true" />
-              Vender
+              {t('Vender')}
             </Link>
             <Link
               to={`/investments/assets/${asset.id}/price`}
               className="inline-flex min-h-[44px] items-center text-[0.87rem] font-semibold text-primary underline underline-offset-2 hover:text-ink"
             >
-              Corregir precio de {asset.symbol}
+              {t('Corregir precio de {symbol}', { symbol: asset.symbol })}
             </Link>
           </div>
         </div>
         <div className="max-w-[44%] wrap-anywhere text-right">
           <p className="text-[1rem] font-semibold tabular-nums">{formatMoney(position.value)}</p>
           <p className="mt-0.5 text-[0.87rem] font-semibold text-series">
-            <span className="sr-only">Porcentaje del portafolio: </span>
+            <span className="sr-only">{t('Porcentaje del portafolio:')} </span>
             {share}
           </p>
         </div>
@@ -106,36 +107,36 @@ export function Positions() {
   return (
     <>
       <ScreenHeader
-        title="Posiciones"
-        intro="Valor en USD de tus Activos, costo promedio y fecha del precio de referencia."
+        title={t('Posiciones')}
+        intro={t('Valor en USD de tus Activos, costo promedio y fecha del precio de referencia.')}
         // With nothing held, the empty state already asks for the first purchase.
-        action={hasPositions ? { to: '/investments/transactions/buy', label: 'Registrar compra' } : undefined}
+        action={hasPositions ? { to: '/investments/transactions/buy', label: t('Registrar compra') } : undefined}
       />
 
       <div className="mb-5 lg:mb-6">
         <Link to="/investments/transactions" className={smallSecondaryButtonClassName}>
           <History size={17} aria-hidden="true" />
-          Ver transacciones
+          {t('Ver transacciones')}
         </Link>
       </div>
 
       <NoticeBanner notice={notice} className="max-w-[44rem]" />
 
       {state.status !== 'ready' ? (
-        <Pending state={state} retry={retry} loading="Cargando tus Posiciones…" />
+        <Pending state={state} retry={retry} loading={t('Cargando tus Posiciones…')} />
       ) : state.value.length === 0 ? (
         <EmptyState
           icon={ChartLine}
-          title="Aún no tienes Posiciones"
-          text="Registra la compra de un Activo en tu Cuenta de inversión y aparecerá aquí con su costo promedio y su valor."
-          action={{ to: '/investments/transactions/buy', label: 'Registrar tu primera compra' }}
+          title={t('Aún no tienes Posiciones')}
+          text={t('Registra la compra de un Activo en tu Cuenta de inversión y aparecerá aquí con su costo promedio y su valor.')}
+          action={{ to: '/investments/transactions/buy', label: t('Registrar tu primera compra') }}
         />
       ) : (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-start lg:gap-5">
           <div className="min-w-0 lg:col-span-5">
             <PositionsSummary positions={state.value} />
           </div>
-          <section aria-label="Posiciones" className={`${cardClassName} min-w-0 lg:col-span-7`}>
+          <section aria-label={t('Posiciones')} className={`${cardClassName} min-w-0 lg:col-span-7`}>
             <ul className="divide-y divide-line">
               {state.value.map((position) => (
                 <Row

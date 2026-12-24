@@ -20,11 +20,12 @@ import { useRecordForm } from '../lib/useRecordForm'
 import { dueText, occurrenceTitle, recurringPaymentsBack, STATUS_LABELS } from '../recurringPayments/presentation'
 import { useAfterRecurringPaymentChange } from '../recurringPayments/useAfterRecurringPaymentChange'
 import { validateConfirmation, type ConfirmationDraft } from '../recurringPayments/form'
+import { t } from '../i18n/t'
 
 function AlreadyResolved({ occurrence, name }: { occurrence: RecurringPaymentOccurrence; name: string }) {
   return (
     <>
-      <ScreenHeader title="Confirmar pago" back={recurringPaymentsBack} />
+      <ScreenHeader title={t('Confirmar pago')} back={recurringPaymentsBack} />
       <ConfirmCard
         summary={
           <RecordSummary
@@ -36,10 +37,10 @@ function AlreadyResolved({ occurrence, name }: { occurrence: RecurringPaymentOcc
         }
         message={
           occurrence.status === 'confirmed'
-            ? 'Este pago ya se confirmó y su gasto está registrado. No se puede confirmar otra vez.'
-            : 'Esta reserva se canceló y su dinero está libre. No se puede confirmar.'
+            ? t('Este pago ya se confirmó y su gasto está registrado. No se puede confirmar otra vez.')
+            : t('Esta reserva se canceló y su dinero está libre. No se puede confirmar.')
         }
-        cancel={{ to: recurringPaymentsBack.to, label: 'Volver a pagos recurrentes' }}
+        cancel={{ to: recurringPaymentsBack.to, label: t('Volver a pagos recurrentes') }}
       />
     </>
   )
@@ -80,9 +81,9 @@ function ConfirmForm({ occurrence, accounts }: { occurrence: RecurringPaymentOcc
   return (
     <>
       <ScreenHeader
-        title="Confirmar pago"
+        title={t('Confirmar pago')}
         back={recurringPaymentsBack}
-        intro="Revisa lo que pagaste de verdad. Al confirmar se registra el gasto y la reserva se libera."
+        intro={t('Revisa lo que pagaste de verdad. Al confirmar se registra el gasto y la reserva se libera.')}
       />
       <section className={`${cardClassName} max-w-[34rem]`}>
         <RecordSummary
@@ -99,16 +100,18 @@ function ConfirmForm({ occurrence, accounts }: { occurrence: RecurringPaymentOcc
 
           <p aria-live="polite" className="text-[0.9rem] text-ink-2">
             {amount !== null &&
-              `Se registrará un gasto de ${formatMoney(amount)} en ${category}${chosen ? ` desde ${chosen.name}` : ''}.`}
+              (chosen
+                ? t('Se registrará un gasto de {amount} en {category} desde {account}.', { amount: formatMoney(amount), category, account: chosen.name })
+                : t('Se registrará un gasto de {amount} en {category}.', { amount: formatMoney(amount), category }))}
           </p>
 
           <div className="flex flex-col-reverse gap-3 pt-1 sm:flex-row">
             <Link to={recurringPaymentsBack.to} className={`${secondaryButtonClassName} sm:flex-1`}>
-              {settled ? 'Volver a pagos recurrentes' : 'Volver'}
+              {settled ? t('Volver a pagos recurrentes') : t('Volver')}
             </Link>
             {!settled && (
               <button type="submit" disabled={isSubmitting} className={`${primaryButtonClassName} sm:flex-[1.6]`}>
-                {isSubmitting ? 'Confirmando…' : 'Confirmar pago'}
+                {isSubmitting ? t('Confirmando…') : t('Confirmar pago')}
               </button>
             )}
           </div>
@@ -121,7 +124,7 @@ function ConfirmForm({ occurrence, accounts }: { occurrence: RecurringPaymentOcc
             className="-ml-3 inline-flex h-[44px] items-center gap-2 rounded-full px-3 text-[0.95rem] font-medium text-ink-2 transition-colors duration-150 hover:bg-surface-2 hover:text-ink"
           >
             <Ban size={17} aria-hidden="true" />
-            No lo voy a pagar: cancelar esta reserva
+            {t('No lo voy a pagar: cancelar esta reserva')}
           </Link>
         </div>
         )}
@@ -133,7 +136,7 @@ function ConfirmForm({ occurrence, accounts }: { occurrence: RecurringPaymentOcc
 /** Confirms a reservation: the User reviews amount, Account and date, and one Expense is born. */
 export function OccurrenceConfirm() {
   return (
-    <OneOccurrenceScreen title="Confirmar pago">
+    <OneOccurrenceScreen title={t('Confirmar pago')}>
       {(occurrence, accounts) =>
         occurrence.status === 'pending' || occurrence.status === 'overdue' ? (
           <ConfirmForm key={occurrence.id} occurrence={occurrence} accounts={accounts} />

@@ -243,7 +243,8 @@ de aceptación y dependencias nativas de GitHub.
 ## Idioma
 
 - Textos de la interfaz, etiquetas accesibles y datos de presentación
-  localizados: **español**.
+  localizados: **español**, con su traducción al inglés en
+  `webapp/frontend/src/i18n`.
 - Código fuente, identificadores, nombres de archivo, comentarios, descripciones
   de pruebas y mensajes de commit: **inglés**.
 

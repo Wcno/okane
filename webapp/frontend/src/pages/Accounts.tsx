@@ -12,16 +12,17 @@ import { smallSecondaryButtonClassName } from '../components/buttons'
 import { formatDay } from '../lib/dates'
 import { sumAmounts } from '../lib/decimal'
 import { useScreenNotice } from '../lib/notice'
+import { t } from '../i18n/t'
 
 function Row({ account }: { account: Account }) {
-  const details = [`Desde ${formatDay(account.openingDate)}`]
-  if (account.annualInterestRate !== null) details.push(`Tasa anual ${formatRate(account.annualInterestRate)}`)
+  const details = [t('Desde {openingDate}', { openingDate: formatDay(account.openingDate) })]
+  if (account.annualInterestRate !== null) details.push(t('Tasa anual {annualInterestRate}', { annualInterestRate: formatRate(account.annualInterestRate) }))
   if (account.archivedAt !== null) details.unshift(accountTypeLabels[account.type])
 
   return (
     <RecordRow
       to={`/accounts/${account.id}/edit`}
-      action="Editar cuenta"
+      action={t('Editar cuenta')}
       icon={<AccountIcon account={account} />}
       title={account.name}
       details={details.join(' · ')}
@@ -59,17 +60,17 @@ function Total({ accounts }: { accounts: Account[] }) {
   return (
     <section aria-labelledby="accounts-total-title" className="rounded-card border border-primary/15 bg-summary p-5 shadow-card lg:p-6">
       <h2 id="accounts-total-title" className="text-[1.08rem] font-semibold tracking-[-0.01em]">
-        Saldo total
+        {t('Saldo total')}
       </h2>
       <BigFigure amount={total} />
       <p className="mt-3.5 max-w-[52ch] text-ink-2">
-        {accounts.length === 1 ? 'Es el Saldo de tu única Cuenta.' : `Es la suma de tus ${accounts.length} Cuentas.`}{' '}
-        {archived > 0 && 'Incluye las archivadas. '}
-        Cada Saldo sale de su Saldo inicial y de lo que registras; no se escribe a mano.
+        {accounts.length === 1 ? t('Es el Saldo de tu única Cuenta.') : t('Es la suma de tus {count} Cuentas.', { count: accounts.length })}{' '}
+        {archived > 0 && `${t('Incluye las archivadas.')} `}
+        {t('Cada Saldo sale de su Saldo inicial y de lo que registras; no se escribe a mano.')}
       </p>
       <Link to="/accounts/create" className={`${smallSecondaryButtonClassName} mt-5`}>
         <Plus size={18} strokeWidth={2.4} aria-hidden="true" />
-        Crear cuenta
+        {t('Crear cuenta')}
       </Link>
     </section>
   )
@@ -82,18 +83,18 @@ export function Accounts() {
 
   return (
     <>
-      <ScreenHeader title="Cuentas" />
+      <ScreenHeader title={t('Cuentas')} />
 
       <NoticeBanner notice={notice} />
 
       {state.status !== 'ready' ? (
-        <Pending state={state} retry={retry} loading="Cargando tus Cuentas…" />
+        <Pending state={state} retry={retry} loading={t('Cargando tus Cuentas…')} />
       ) : state.value.length === 0 ? (
         <EmptyState
           icon={Wallet}
-          title="Aún no tienes Cuentas"
-          text="Empieza por la Cuenta que más usas: tu cuenta del banco, tu efectivo o tu tarjeta de crédito. Le pones un nombre, el dinero que tiene hoy y desde cuándo quieres llevar su registro."
-          action={{ to: '/accounts/create', label: 'Crear tu primera cuenta' }}
+          title={t('Aún no tienes Cuentas')}
+          text={t('Empieza por la Cuenta que más usas: tu cuenta del banco, tu efectivo o tu tarjeta de crédito. Le pones un nombre, el dinero que tiene hoy y desde cuándo quieres llevar su registro.')}
+          action={{ to: '/accounts/create', label: t('Crear tu primera cuenta') }}
         />
       ) : (
         <AccountGroups accounts={state.value} />
@@ -123,15 +124,15 @@ function AccountGroups({ accounts }: { accounts: Account[] }) {
         {archived.length > 0 && (
           <Group
             id="accounts-archived"
-            title="Archivadas"
-            note="Ya no se ofrecen para registrar nada nuevo. Su Saldo y su historial se conservan."
+            title={t('Archivadas')}
+            note={t('Ya no se ofrecen para registrar nada nuevo. Su Saldo y su historial se conservan.')}
             accounts={archived}
           />
         )}
         {active.length === 0 && (
           <p className="flex items-start gap-2.5 px-1 text-[0.95rem] text-ink-2">
             <Archive size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
-            Todas tus Cuentas están archivadas. Crea una para registrar algo nuevo.
+            {t('Todas tus Cuentas están archivadas. Crea una para registrar algo nuevo.')}
           </p>
         )}
       </div>

@@ -8,6 +8,7 @@ import { formatMoney } from '../lib/money'
 import { deleteTransfer, type Transfer } from '../transfers/api'
 import { describeTransfer, transfersBack } from '../transfers/presentation'
 import { useAfterTransferChange } from '../transfers/useAfterTransferChange'
+import { t } from '../i18n/t'
 
 function Confirmation({ transfer, accounts }: { transfer: Transfer; accounts: Account[] }) {
   const { csrfToken } = useSignedInUser()
@@ -19,23 +20,23 @@ function Confirmation({ transfer, accounts }: { transfer: Transfer; accounts: Ac
 
   return (
     <>
-      <ScreenHeader title="Eliminar transferencia" back={transfersBack} />
+      <ScreenHeader title={t('Eliminar transferencia')} back={transfersBack} />
       <ConfirmCard
         summary={<RecordSummary icon={<TransferChip />} title={title} details={details} amount={transfer.amount} />}
         message={
           <>
-            Se borrará por completo y no podrás recuperarla.
+            {t('Se borrará por completo y no podrás recuperarla.')}
             {source && destination &&
-              ` El Saldo de ${source.name} subirá ${formatMoney(transfer.amount)} y el de ${destination.name} bajará ${formatMoney(transfer.amount)}.`}
+              ` ${t('El Saldo de {source} subirá {amount} y el de {destination} bajará {amount}.', { source: source.name, amount: formatMoney(transfer.amount), destination: destination.name })}`}
           </>
         }
-        cancel={{ to: '/transfers', label: 'Cancelar' }}
+        cancel={{ to: '/transfers', label: t('Cancelar') }}
         confirm={{
-          label: 'Eliminar transferencia',
-          busyLabel: 'Eliminando…',
+          label: t('Eliminar transferencia'),
+          busyLabel: t('Eliminando…'),
           run: () => deleteTransfer(transfer.id, csrfToken),
           onSaved: () => afterChange('deleted', transfer),
-          failure: 'No pudimos eliminar la transferencia. Inténtalo de nuevo.',
+          failure: t('No pudimos eliminar la transferencia. Inténtalo de nuevo.'),
         }}
       />
     </>
@@ -45,7 +46,7 @@ function Confirmation({ transfer, accounts }: { transfer: Transfer; accounts: Ac
 /** Deletes a Transfer on its own screen, saying what happens to both Balances first. */
 export function TransferDelete() {
   return (
-    <OneTransferScreen title="Eliminar transferencia">
+    <OneTransferScreen title={t('Eliminar transferencia')}>
       {(transfer, accounts) => <Confirmation transfer={transfer} accounts={accounts} />}
     </OneTransferScreen>
   )

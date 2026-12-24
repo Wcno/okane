@@ -10,6 +10,7 @@ import { todayInPanama } from '../lib/dates'
 import { useNavigateWithNotice, type ScreenNotice } from '../lib/notice'
 import { useLoaded } from '../lib/useLoaded'
 import { useRecordForm } from '../lib/useRecordForm'
+import { t } from '../i18n/t'
 
 function PriceEditor({ record }: { record: AssetPriceRecord }) {
   const { csrfToken } = useSignedInUser()
@@ -25,7 +26,7 @@ function PriceEditor({ record }: { record: AssetPriceRecord }) {
     dateDependsOn: [],
     save: (input) => saveAssetPrice(asset.id, input, csrfToken),
     onSaved: () => {
-      const notice: ScreenNotice = { notice: `Precio de ${asset.symbol} guardado.` }
+      const notice: ScreenNotice = { notice: t('Precio de {symbol} guardado.', { symbol: asset.symbol }) }
       navigate(destination, { state: notice })
     },
   })
@@ -33,32 +34,32 @@ function PriceEditor({ record }: { record: AssetPriceRecord }) {
   return (
     <>
       <p className="mb-5 max-w-[60ch] rounded-2xl bg-surface-2 p-3.5 text-[0.95rem] text-ink-2">
-        {price === null ? 'Aún no hay un precio para este Activo.' : priceOrigin(price, asset.provider)}
+        {price === null ? t('Aún no hay un precio para este Activo.') : priceOrigin(price, asset.provider)}
       </p>
       <RecordEditor
         formRef={form}
         onSubmit={submit}
         isSubmitting={isSubmitting}
         formError={errors.form}
-        submitLabel="Guardar precio"
-        submittingLabel="Guardando…"
+        submitLabel={t('Guardar precio')}
+        submittingLabel={t('Guardando…')}
         cancelTo={destination}
         fields={
           <>
             <TextField
               id="price-value"
-              label="Precio por unidad"
+              label={t('Precio por unidad')}
               inputMode="decimal"
               autoComplete="off"
               placeholder="187.35"
-              hint="Usa el precio en USD. Tu corrección tiene prioridad sobre el cierre del mismo día y solo afecta tus valoraciones."
+              hint={t('Usa el precio en USD. Tu corrección tiene prioridad sobre el cierre del mismo día y solo afecta tus valoraciones.')}
               value={draft.value}
               onChange={(event) => change({ value: event.target.value })}
               errors={errors.value}
             />
             <TextField
               id="price-date"
-              label="Fecha del precio"
+              label={t('Fecha del precio')}
               type="date"
               max={todayInPanama()}
               value={draft.date}
@@ -78,23 +79,23 @@ export function AssetPrice() {
   const { state, retry } = useLoaded(() => getAssetPrice(id), { scope: id })
 
   if (state.status === 'gone') {
-    return <NotHere title="Corregir precio" text={state.message} back={positionsBack} />
+    return <NotHere title={t('Corregir precio')} text={state.message} back={positionsBack} />
   }
   return (
     <>
       <ScreenHeader
-        title="Corregir precio"
-        back={state.status === 'ready' && state.value.asset.assetType === 'Digital Currency' ? {to:'/investments/crypto?tab=activos', label:'Criptomonedas'} : positionsBack}
+        title={t('Corregir precio')}
+        back={state.status === 'ready' && state.value.asset.assetType === 'Digital Currency' ? {to:'/investments/crypto?tab=activos', label:t('Criptomonedas')} : positionsBack}
         intro={
           state.status === 'ready'
-            ? `${describeAsset(state.value.asset)}. Fija el precio que usarás para valorar este Activo.`
-            : 'Fija el precio que usarás para valorar este Activo.'
+            ? t('{asset}. Fija el precio que usarás para valorar este Activo.', { asset: describeAsset(state.value.asset) })
+            : t('Fija el precio que usarás para valorar este Activo.')
         }
       />
       {state.status === 'ready' ? (
         <PriceEditor record={state.value} />
       ) : (
-        <Pending state={state} retry={retry} loading="Cargando el precio…" />
+        <Pending state={state} retry={retry} loading={t('Cargando el precio…')} />
       )}
     </>
   )

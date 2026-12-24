@@ -8,10 +8,11 @@ import { primaryButtonClassName } from './buttons'
 import { FormAlert } from './FormAlert'
 import { PasswordField } from './PasswordField'
 import { TextField } from './TextField'
+import { t } from '../i18n/t'
 
 const SUBMIT_LABEL: Record<CredentialsMode, { idle: string; busy: string }> = {
-  login: { idle: 'Iniciar sesión', busy: 'Iniciando sesión…' },
-  register: { idle: 'Crear usuario', busy: 'Creando usuario…' },
+  login: { idle: t('Iniciar sesión'), busy: t('Iniciando sesión…') },
+  register: { idle: t('Crear usuario'), busy: t('Creando usuario…') },
 }
 
 export function CredentialsForm({ mode }: { mode: CredentialsMode }) {
@@ -56,9 +57,9 @@ export function CredentialsForm({ mode }: { mode: CredentialsMode }) {
       <TextField
         ref={emailField}
         id="email"
-        label="Correo"
+        label={t('Correo')}
         type="email"
-        placeholder="tu@ejemplo.com"
+        placeholder={t('tu@ejemplo.com')}
         inputMode="email"
         autoComplete={mode === 'login' ? 'username' : 'email'}
         autoCapitalize="none"
@@ -75,7 +76,7 @@ export function CredentialsForm({ mode }: { mode: CredentialsMode }) {
         <PasswordField
           ref={passwordField}
           id="password"
-          label="Contraseña"
+          label={t('Contraseña')}
           autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
           value={password}
           onChange={(event) => {
@@ -92,7 +93,7 @@ export function CredentialsForm({ mode }: { mode: CredentialsMode }) {
               state={location.state}
               className="inline-block py-1 text-[0.95rem] font-medium text-primary underline decoration-primary/40 hover:decoration-primary"
             >
-              ¿Olvidaste tu contraseña?
+              {t('¿Olvidaste tu contraseña?')}
             </Link>
           </div>
         )}

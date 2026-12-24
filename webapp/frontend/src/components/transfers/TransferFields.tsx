@@ -3,6 +3,7 @@ import type { TransferErrors } from '../../transfers/api'
 import type { TransferDraft } from '../../transfers/form'
 import { accountOptionLabel, isContribution, startOfRecords } from '../../transfers/presentation'
 import { AccountField, AmountField, DateField, DescriptionField, FieldError } from '../record/RecordFields'
+import { t } from '../../i18n/t'
 
 /** The fields of a Transfer: amount, the two Accounts, date and description. */
 export function TransferFields({
@@ -34,7 +35,7 @@ export function TransferFields({
         <div>
           <AccountField
             id={id('source')}
-            label="Sale de"
+            label={t('Sale de')}
             value={draft.sourceAccountId}
             accounts={accounts}
             errors={errors.sourceAccountId}
@@ -46,7 +47,7 @@ export function TransferFields({
         <div>
           <AccountField
             id={id('destination')}
-            label="Llega a"
+            label={t('Llega a')}
             value={draft.destinationAccountId}
             accounts={accounts}
             errors={errors.destinationAccountId}
@@ -59,7 +60,7 @@ export function TransferFields({
         {/* Always in the page, so a screen reader hears the hint when it appears; empty, it takes no room. */}
         <div id={id('contribution')} aria-live="polite">
           {isContribution(destination) && (
-            <p className="text-[0.9rem] text-ink-2">Una transferencia a una Cuenta de inversión es un Aporte.</p>
+            <p className="text-[0.9rem] text-ink-2">{t('Una transferencia a una Cuenta de inversión es un Aporte.')}</p>
           )}
         </div>
         {accountNote && <p className="-mt-1 text-[0.87rem] text-ink-3">{accountNote}</p>}
@@ -68,7 +69,7 @@ export function TransferFields({
       <DateField {...shared} min={startOfRecords(accounts, [draft.sourceAccountId, draft.destinationAccountId])} />
       <FieldError id={id('date-error')} errors={errors.date} />
 
-      <DescriptionField {...shared} placeholder="Ahorro de noviembre, aporte al bróker" />
+      <DescriptionField {...shared} placeholder={t('Ahorro de noviembre, aporte al bróker')} />
     </>
   )
 }

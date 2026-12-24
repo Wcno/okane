@@ -8,6 +8,7 @@ import { CategoryField } from '../record/CategoryField'
 import { borderClassName, fieldClassName } from '../record/fieldStyles'
 import { AmountField, DescriptionField, FieldError } from '../record/RecordFields'
 import { RecordEditor } from '../record/RecordEditor'
+import { t } from '../../i18n/t'
 
 /** The form that creates or corrects one rule; Create and Edit differ in what they pass. */
 export function RecurringPaymentEditor({
@@ -61,7 +62,7 @@ export function RecurringPaymentEditor({
 
           <div>
             <label htmlFor={id('account')} className="text-[0.9rem] font-medium text-ink-2">
-              Cuenta
+              {t('Cuenta')}
             </label>
             <select
               id={id('account')}
@@ -74,7 +75,7 @@ export function RecurringPaymentEditor({
               {accounts.map((account) => (
                 <option key={account.id} value={account.id}>
                   {account.name}
-                  {account.archivedAt !== null && ' (archivada)'}
+                  {account.archivedAt !== null && ` ${t('(archivada)')}`}
                 </option>
               ))}
             </select>
@@ -89,7 +90,7 @@ export function RecurringPaymentEditor({
           <div className="grid grid-cols-1 gap-4 min-[420px]:grid-cols-2 min-[420px]:gap-3">
             <div className="min-w-0">
               <label htmlFor={id('day')} className="text-[0.9rem] font-medium text-ink-2">
-                Día del mes
+                {t('Día del mes')}
               </label>
               <input
                 id={id('day')}
@@ -106,7 +107,7 @@ export function RecurringPaymentEditor({
             </div>
             <div className="min-w-0">
               <label htmlFor={id('start')} className="text-[0.9rem] font-medium text-ink-2">
-                Desde
+                {t('Desde')}
               </label>
               <input
                 id={id('start')}
@@ -120,7 +121,7 @@ export function RecurringPaymentEditor({
             </div>
           </div>
           <p id={id('day-hint')} className="-mt-2 text-[0.87rem] text-ink-3">
-            Si el mes no tiene ese día, vence el último. Cada mes se reserva el dinero hasta que confirmes el pago.
+            {t('Si el mes no tiene ese día, vence el último. Cada mes se reserva el dinero hasta que confirmes el pago.')}
           </p>
           <FieldError id={id('day-error')} errors={errors.dayOfMonth} />
           <FieldError id={id('start-error')} errors={errors.startDate} />
@@ -130,7 +131,7 @@ export function RecurringPaymentEditor({
             draft={draft}
             onChange={change}
             errors={errors}
-            placeholder="Alquiler, internet, seguro"
+            placeholder={t('Alquiler, internet, seguro')}
           />
         </>
       }

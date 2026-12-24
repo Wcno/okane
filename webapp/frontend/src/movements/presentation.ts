@@ -4,15 +4,18 @@ import { describeIncome } from '../incomes/presentation'
 import { cashMoved, describeTransaction } from '../investments/presentation'
 import { describeTransfer } from '../transfers/presentation'
 import type { Movement, MovementType } from './api'
+import { t } from '../i18n/t'
+
+export const PERIOD_REVERSED = t('El período no puede terminar antes de empezar.')
 
 /** What the type filter offers, in the plural. */
 export const movementTypeFilterNames: Record<MovementType, string> = {
-  expense: 'Gastos',
-  income: 'Ingresos',
-  transfer: 'Transferencias',
-  buy: 'Compras',
-  sell: 'Ventas',
-  dividend: 'Dividendos',
+  expense: t('Gastos'),
+  income: t('Ingresos'),
+  transfer: t('Transferencias'),
+  buy: t('Compras'),
+  sell: t('Ventas'),
+  dividend: t('Dividendos'),
 }
 
 const editPaths: Record<MovementType, string> = {
@@ -25,12 +28,12 @@ const editPaths: Record<MovementType, string> = {
 }
 
 export const editActions: Record<MovementType, string> = {
-  expense: 'Editar gasto',
-  income: 'Editar ingreso',
-  transfer: 'Editar transferencia',
-  buy: 'Editar compra',
-  sell: 'Editar venta',
-  dividend: 'Editar dividendo',
+  expense: t('Editar gasto'),
+  income: t('Editar ingreso'),
+  transfer: t('Editar transferencia'),
+  buy: t('Editar compra'),
+  sell: t('Editar venta'),
+  dividend: t('Editar dividendo'),
 }
 
 interface MovementText {
@@ -66,9 +69,9 @@ function describe(movement: Movement, accounts: Map<number, Account>): MovementT
 
 /** The type in words for the kinds whose own text does not say it; a purchase, a sale and a Dividend do. */
 const typeLabels: Partial<Record<MovementType, string>> = {
-  expense: 'Gasto',
-  income: 'Ingreso',
-  transfer: 'Transferencia',
+  expense: t('Gasto'),
+  income: t('Ingreso'),
+  transfer: t('Transferencia'),
 }
 
 /** A line of the view: what it is called, its type in words, where it is edited and how much it moved. */

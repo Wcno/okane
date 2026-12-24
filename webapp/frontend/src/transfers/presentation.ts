@@ -2,8 +2,9 @@ import type { Account } from '../accounts/api'
 import { accountTypeLabels } from '../accounts/presentation'
 import { formatDay } from '../lib/dates'
 import type { Transfer } from './api'
+import { t } from '../i18n/t'
 
-export const transfersBack = { to: '/transfers', label: 'Transferencias' }
+export const transfersBack = { to: '/transfers', label: t('Transferencias') }
 
 /** Accounts that can take a Transfer: any type, not archived. `keep` stay even if archived. */
 export function transferAccounts(accounts: Account[], keep: number[] = []): Account[] {
@@ -12,7 +13,7 @@ export function transferAccounts(accounts: Account[], keep: number[] = []): Acco
 
 /** "Cuenta corriente · Gastos": the name, and the type that tells a Contribution apart. */
 export const accountOptionLabel = (account: Account) =>
-  `${account.name} · ${accountTypeLabels[account.type]}${account.archivedAt === null ? '' : ' (archivada)'}`
+  `${account.name} · ${accountTypeLabels[account.type]}${account.archivedAt === null ? '' : ` ${t('(archivada)')}`}`
 
 /** A Transfer into an investment Account is a Contribution (GLOSSARY.md, Aporte). */
 export const isContribution = (destination: Pick<Account, 'type'> | undefined) => destination?.type === 'investment'
@@ -28,10 +29,10 @@ export function describeTransfer(
 ): { title: string; details: string } {
   const source = accounts.get(transfer.sourceAccountId)
   const destination = accounts.get(transfer.destinationAccountId)
-  const route = routeText(source?.name ?? 'Cuenta', destination?.name ?? 'Cuenta')
+  const route = routeText(source?.name ?? t('Cuenta'), destination?.name ?? t('Cuenta'))
   const contribution = isContribution(destination)
   const details = [
-    contribution && 'Aporte',
+    contribution && t('Aporte'),
     transfer.description && route,
     options.withDate && formatDay(transfer.date),
   ]
@@ -52,4 +53,4 @@ export function startOfRecords(accounts: Account[], accountIds: Array<number | n
 
 /** Why the screens that register a Transfer ask for a second Account first. */
 export const NEEDS_TWO_ACCOUNTS =
-  'Una transferencia mueve dinero entre dos de tus Cuentas. Crea la que te falta y vuelve aquí.'
+  t('Una transferencia mueve dinero entre dos de tus Cuentas. Crea la que te falta y vuelve aquí.')

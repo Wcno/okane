@@ -7,7 +7,8 @@ coordina su revisión y los tickets derivados enumerados en [plan-de-trabajo.md]
 
 ## Idioma y autorización para implementar
 
-La interfaz pública, validaciones y etiquetas accesibles están en español.
+La interfaz pública, validaciones y etiquetas accesibles se escriben en español y
+se traducen al inglés para quien lo elige en Preferencias ([#115](https://github.com/Wcno/okane/issues/115)).
 El código, identificadores, nombres de archivos fuente, comentarios y
 nombres de pruebas se escriben en inglés, según [code-language.md](code-language.md).
 El equipo aprobó los 25 tickets del plan, con las precisiones de esta revisión y
@@ -334,3 +335,9 @@ La API pública permite además consultar las Categorías, necesarias para crear
 ## Ocultar montos (23 de diciembre de 2026)
 
 El Usuario puede ocultar y volver a mostrar los montos con un botón junto al logotipo, para usar Okane donde otros ven la pantalla ([#113](https://github.com/Wcno/okane/issues/113)). Mientras están ocultos, cada monto se ve como `$••••`, sin revelar tamaño, signo ni color, también en frases, avisos, ejes de gráficos y textos para lectores de pantalla. Los campos de los formularios, los porcentajes, las unidades y los archivos de Excel conservan sus valores. La elección se guarda en el dispositivo.
+
+## Idioma de la interfaz (23 de diciembre de 2026)
+
+El Usuario puede elegir en Preferencias entre español e inglés ([#115](https://github.com/Wcno/okane/issues/115)). El español sigue siendo el idioma inicial. La elección se guarda en el dispositivo, vale también para las pantallas de inicio de sesión y vuelve a cargar la página. Cambian todos los textos, etiquetas accesibles, avisos, fechas, meses, gráficos y archivos de Excel, además de los rechazos que responden los servidores.
+
+Las Categorías y Fuentes iniciales se muestran traducidas mientras el Usuario no las renombre; su nombre guardado no cambia. No se traducen lo que escribió el Usuario, los correos, ni los mensajes de la API pública y del conector de Claude.

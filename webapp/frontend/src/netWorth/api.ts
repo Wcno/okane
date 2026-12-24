@@ -1,4 +1,5 @@
 import { readJson } from '../lib/http'
+import { t } from '../i18n/t'
 
 /** One month of the Patrimonio series, as api-service derived it. Amounts stay decimal strings. */
 export interface NetWorthPeriod {
@@ -30,7 +31,7 @@ interface PeriodBody {
   estimated: boolean
 }
 
-const LOAD_FAILED = 'Okane no pudo consultar la evolución de tu Patrimonio. Espera un momento e inténtalo de nuevo.'
+const LOAD_FAILED = t('Okane no pudo consultar la evolución de tu Patrimonio. Espera un momento e inténtalo de nuevo.')
 
 /** The User's monthly Patrimonio, oldest month first, up to the current month. */
 export async function getNetWorthHistory(): Promise<NetWorthPeriod[]> {

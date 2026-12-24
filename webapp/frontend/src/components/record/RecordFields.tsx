@@ -4,6 +4,7 @@ import { formatDay, todayInPanama } from '../../lib/dates'
 import type { FieldErrors } from '../../lib/http'
 import { borderClassName, fieldClassName } from './fieldStyles'
 import { DESCRIPTION_MAX_LENGTH, type RecordDraft, type RecordField } from '../../lib/recordForm'
+import { t } from '../../i18n/t'
 
 export function FieldError({ id, errors }: { id: string; errors?: string[] }) {
   if (!errors) return null
@@ -41,7 +42,7 @@ export function AmountField({
   return (
     <div>
       <label htmlFor={`${idPrefix}-amount`} className="text-[0.9rem] font-medium text-ink-2">
-        Monto
+        {t('Monto')}
       </label>
       <div
         className={`mt-1.5 flex items-baseline gap-1 rounded-2xl border bg-surface px-4 py-2.5 transition-colors duration-150 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20 ${
@@ -77,7 +78,7 @@ export function AccountField({
   accounts,
   errors,
   describedBy,
-  optionLabel = (account) => `${account.name}${account.archivedAt === null ? '' : ' (archivada)'}`,
+  optionLabel = (account) => `${account.name}${account.archivedAt === null ? '' : ` ${t('(archivada)')}`}`,
   onChange,
 }: {
   id: string
@@ -139,7 +140,7 @@ export function AccountAndDateFields({
       <div className="grid grid-cols-1 gap-4 min-[420px]:grid-cols-2 min-[420px]:gap-3">
         <AccountField
           id={id('account')}
-          label="Cuenta"
+          label={t('Cuenta')}
           value={draft.accountId}
           accounts={accounts}
           errors={errors.accountId}
@@ -149,10 +150,10 @@ export function AccountAndDateFields({
         <DateField {...{ idPrefix, draft, onChange, errors }} />
         {chosenAccount && draft.date && draft.date < chosenAccount.openingDate && (
           <p role="status" className="mt-2 text-sm leading-snug text-ink-2">
-            Esta fecha es anterior al inicio de la Cuenta ({formatDay(chosenAccount.openingDate)}).
+            {t('Esta fecha es anterior al inicio de la Cuenta ({date}).', { date: formatDay(chosenAccount.openingDate) })}{' '}
             {fromReservation
-              ? 'Para un pago confirmado, elige una fecha desde el inicio de la Cuenta.'
-              : 'Se registrará como histórico y no cambiará el Saldo.'}
+              ? t('Para un pago confirmado, elige una fecha desde el inicio de la Cuenta.')
+              : t('Se registrará como histórico y no cambiará el Saldo.')}
           </p>
         )}
       </div>
@@ -182,7 +183,7 @@ export function DateField({
   return (
     <div className="min-w-0">
       <label htmlFor={id} className="text-[0.9rem] font-medium text-ink-2">
-        Fecha
+        {t('Fecha')}
       </label>
       <input
         id={id}
@@ -209,7 +210,7 @@ export function DescriptionField({
   return (
     <div>
       <label htmlFor={`${idPrefix}-description`} className="text-[0.9rem] font-medium text-ink-2">
-        Descripción <span className="font-normal text-ink-3">(opcional)</span>
+        {t('Descripción')} <span className="font-normal text-ink-3">{t('(opcional)')}</span>
       </label>
       <input
         id={`${idPrefix}-description`}

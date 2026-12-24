@@ -9,8 +9,9 @@ import { ConfirmCard, RecordSummary } from '../components/screen/ConfirmCard'
 import { ScreenHeader } from '../components/screen/Screen'
 import { useFieldErrors } from '../lib/useFieldErrors'
 import type { Outcome } from '../lib/http'
+import { t } from '../i18n/t'
 
-const PASSWORD_REQUIRED = 'Escribe tu contraseña para confirmar.'
+const PASSWORD_REQUIRED = t('Escribe tu contraseña para confirmar.')
 
 /** Delete user: asks for the password again, because nothing brings the User back. */
 export function UserDelete() {
@@ -28,7 +29,7 @@ export function UserDelete() {
 
   return (
     <>
-      <ScreenHeader title="Eliminar usuario" back={{ to: '/menu', label: 'Secciones' }} />
+      <ScreenHeader title={t('Eliminar usuario')} back={{ to: '/menu', label: t('Secciones') }} />
       <ConfirmCard
         summary={
           <RecordSummary
@@ -38,20 +39,20 @@ export function UserDelete() {
               </span>
             }
             title={user.email}
-            details="Tu usuario"
+            details={t('Tu usuario')}
           />
         }
-        message="Se borrarán tu usuario y todos tus datos financieros: Cuentas, Gastos y lo que hayas registrado. No se puede deshacer. Tu correo quedará libre para registrarte de nuevo."
-        cancel={{ to: '/dashboard', label: 'Cancelar' }}
+        message={t('Se borrarán tu usuario y todos tus datos financieros: Cuentas, Gastos y lo que hayas registrado. No se puede deshacer. Tu correo quedará libre para registrarte de nuevo.')}
+        cancel={{ to: '/dashboard', label: t('Cancelar') }}
         confirm={{
-          label: 'Eliminar mi usuario',
-          busyLabel: 'Eliminando…',
+          label: t('Eliminar mi usuario'),
+          busyLabel: t('Eliminando…'),
           run,
           onSaved: () => {
             navigate('/logout', { replace: true, state: USER_DELETED })
             reload()
           },
-          failure: 'No pudimos eliminar tu usuario. No se borró nada; inténtalo de nuevo.',
+          failure: t('No pudimos eliminar tu usuario. No se borró nada; inténtalo de nuevo.'),
           onRejected: (found) => {
             setErrors(found)
             if (found.password) passwordField.current?.focus()
@@ -63,7 +64,7 @@ export function UserDelete() {
         <TextField
           ref={passwordField}
           id="delete-password"
-          label="Tu contraseña"
+          label={t('Tu contraseña')}
           type="password"
           autoComplete="current-password"
           value={password}

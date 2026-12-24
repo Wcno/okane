@@ -1,4 +1,6 @@
 import { readJson, write, type FieldErrors, type Outcome } from '../lib/http'
+import { shownName } from '../i18n/initialNames'
+import { t } from '../i18n/t'
 
 /**
  * A Category of the User, theirs to rename, re-icon, archive or delete. `key` says which of
@@ -24,8 +26,8 @@ export interface CategoryInput {
 export type CategoryField = 'name' | 'icon'
 export type CategoryErrors = FieldErrors<CategoryField>
 
-const LIST_FAILED = 'Okane no pudo consultar tus Categorías. Espera un momento e inténtalo de nuevo.'
-const CATEGORY_GONE = 'Esta Categoría ya no existe. Vuelve a tus Categorías para ver la lista al día.'
+const LIST_FAILED = t('Okane no pudo consultar tus Categorías. Espera un momento e inténtalo de nuevo.')
+const CATEGORY_GONE = t('Esta Categoría ya no existe. Vuelve a tus Categorías para ver la lista al día.')
 
 interface CategoryBody {
   id: number
@@ -38,7 +40,7 @@ interface CategoryBody {
 
 const toCategory = (body: CategoryBody): Category => ({
   id: body.id,
-  name: body.name,
+  name: shownName(body.key, body.name),
   key: body.key,
   icon: body.icon,
   hasRecords: body.has_records,

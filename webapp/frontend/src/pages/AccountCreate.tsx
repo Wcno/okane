@@ -14,6 +14,7 @@ import { formatMoney } from '../lib/money'
 import { useNavigateWithNotice, type ScreenNotice } from '../lib/notice'
 import { useSubmission } from '../lib/useSubmission'
 import { useData } from '../state/context'
+import { t } from '../i18n/t'
 
 /** Create account: name, type, opening balance and the day its record starts. */
 export function AccountCreate() {
@@ -22,7 +23,7 @@ export function AccountCreate() {
   const navigate = useNavigateWithNotice()
   const { announce } = useData()
   const fromDashboard = useLocation().state?.fromDashboard === true
-  const back = fromDashboard ? { to: '/dashboard', label: 'Panel' } : accountsBack
+  const back = fromDashboard ? { to: '/dashboard', label: t('Panel') } : accountsBack
   const today = todayInPanama()
 
   const nameField = useRef<HTMLInputElement>(null)
@@ -61,7 +62,7 @@ export function AccountCreate() {
       () => createAccount(checked.account, csrfToken),
       (created) => {
         const state: ScreenNotice = {
-          notice: `Creaste ${created.name} con un Saldo inicial de ${formatMoney(created.openingBalance)}.`,
+          notice: t('Creaste {created} con un Saldo inicial de {openingBalance}.', { created: created.name, openingBalance: formatMoney(created.openingBalance) }),
         }
         if (fromDashboard) {
           announce(state.notice)
@@ -77,9 +78,9 @@ export function AccountCreate() {
   return (
     <>
       <ScreenHeader
-        title={fromDashboard ? 'Crear tu primera Cuenta' : 'Crear cuenta'}
+        title={fromDashboard ? t('Crear tu primera Cuenta') : t('Crear cuenta')}
         back={back}
-        intro="Ponle un nombre que reconozcas. Okane actualizará el Saldo con cada movimiento que registres."
+        intro={t('Ponle un nombre que reconozcas. Okane actualizará el Saldo con cada movimiento que registres.')}
       />
 
       <section className={`${cardClassName} max-w-[64rem]`}>
@@ -94,10 +95,10 @@ export function AccountCreate() {
             <TextField
               ref={nameField}
               id="account-name"
-              label="Nombre"
+              label={t('Nombre')}
               autoComplete="off"
               maxLength={NAME_MAX_LENGTH}
-              placeholder="Cuenta corriente"
+              placeholder={t('Cuenta corriente')}
               value={name}
               onChange={(event) => {
                 setName(event.target.value)
@@ -107,7 +108,7 @@ export function AccountCreate() {
             />
 
             <fieldset aria-describedby={errors.type ? 'account-type-error' : undefined}>
-              <legend className="text-[0.9rem] font-medium text-ink-2">Tipo de Cuenta</legend>
+              <legend className="text-[0.9rem] font-medium text-ink-2">{t('Tipo de Cuenta')}</legend>
               <div className="mt-2 space-y-1.5">
                 {accountTypes.map((option, index) => {
                   const selected = type === option
@@ -147,7 +148,7 @@ export function AccountCreate() {
                   {errors.type.join(' ')}
                 </p>
               ) : (
-                <p className="mt-1.5 text-[0.87rem] text-ink-3">El tipo no se puede cambiar después.</p>
+                <p className="mt-1.5 text-[0.87rem] text-ink-3">{t('El tipo no se puede cambiar después.')}</p>
               )}
             </fieldset>
           </div>
@@ -157,11 +158,11 @@ export function AccountCreate() {
               <TextField
                 ref={openingBalanceField}
                 id="account-opening-balance"
-                label="Saldo inicial"
+                label={t('Saldo inicial')}
                 inputMode="decimal"
                 autoComplete="off"
                 // A placeholder that reads as an example, so an empty field is not taken for a balance of zero.
-                placeholder={type === 'spending' && isDebt ? 'Ej.: 312.45' : 'Ej.: 1250.00'}
+                placeholder={type === 'spending' && isDebt ? t('Ej.: 312.45') : t('Ej.: 1250.00')}
                 aria-required="true"
                 value={openingBalance}
                 onChange={(event) => {
@@ -170,8 +171,8 @@ export function AccountCreate() {
                 }}
                 hint={
                   type === 'spending' && isDebt
-                    ? 'Obligatorio. Lo que debías al empezar. Se guardará en negativo y no podrás cambiarlo después.'
-                    : 'Obligatorio; escribe 0 si empiezas sin dinero. El dinero que tenías en la fecha de inicio, en dólares. No podrás cambiar este monto después.'
+                    ? t('Obligatorio. Lo que debías al empezar. Se guardará en negativo y no podrás cambiarlo después.')
+                    : t('Obligatorio; escribe 0 si empiezas sin dinero. El dinero que tenías en la fecha de inicio, en dólares. No podrás cambiar este monto después.')
                 }
                 errors={errors.openingBalance}
               />
@@ -184,8 +185,8 @@ export function AccountCreate() {
                     className="mt-0.5 size-4 shrink-0 accent-primary"
                   />
                   <span>
-                    Es una deuda, como una tarjeta de crédito
-                    <span className="block text-[0.87rem] text-ink-3">Lo que debes resta de lo que puedes gastar.</span>
+                    {t('Es una deuda, como una tarjeta de crédito')}
+                    <span className="block text-[0.87rem] text-ink-3">{t('Lo que debes resta de lo que puedes gastar.')}</span>
                   </span>
                 </label>
               )}
@@ -194,7 +195,7 @@ export function AccountCreate() {
             <TextField
               ref={openingDateField}
               id="account-opening-date"
-              label="Fecha de inicio del registro"
+              label={t('Fecha de inicio del registro')}
               type="date"
               min="0001-02-01"
               max={today}
@@ -203,7 +204,7 @@ export function AccountCreate() {
                 setOpeningDate(event.target.value)
                 clearErrors('openingDate')
               }}
-              hint="Elige una fecha anterior si quieres registrar movimientos pasados. No podrás cambiarla después."
+              hint={t('Elige una fecha anterior si quieres registrar movimientos pasados. No podrás cambiarla después.')}
               errors={errors.openingDate}
             />
 
@@ -211,7 +212,7 @@ export function AccountCreate() {
               <TextField
                 ref={rateField}
                 id="account-annual-rate"
-                label="Tasa de interés anual (%)"
+                label={t('Tasa de interés anual (%)')}
                 inputMode="decimal"
                 autoComplete="off"
                 placeholder="4.25"
@@ -220,7 +221,7 @@ export function AccountCreate() {
                   setAnnualRatePercent(event.target.value)
                   clearErrors('annualInterestRate')
                 }}
-                hint="Opcional. La que paga tu banco; sirve para proyectar tu ahorro."
+                hint={t('Opcional. La que paga tu banco; sirve para proyectar tu ahorro.')}
                 errors={errors.annualInterestRate}
               />
             )}
@@ -228,10 +229,10 @@ export function AccountCreate() {
 
           <div className="flex flex-col-reverse gap-3 border-t border-line pt-5 sm:flex-row md:col-span-2 md:justify-end">
             <Link to={back.to} className={`${secondaryButtonClassName} sm:max-w-40`}>
-              Cancelar
+              {t('Cancelar')}
             </Link>
             <button type="submit" disabled={isSubmitting} className={`${primaryButtonClassName} sm:max-w-64`}>
-              {isSubmitting ? 'Creando cuenta…' : 'Crear cuenta'}
+              {isSubmitting ? t('Creando cuenta…') : t('Crear cuenta')}
             </button>
           </div>
         </form>

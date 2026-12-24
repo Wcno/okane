@@ -10,6 +10,7 @@ import { useSessionEnd } from '../../lib/useSessionEnd'
 import { smallSecondaryButtonClassName } from '../buttons'
 import { TextField } from '../TextField'
 import { FieldError } from '../record/RecordFields'
+import { t } from '../../i18n/t'
 
 type Lookup =
   | { status: 'idle' }
@@ -18,17 +19,17 @@ type Lookup =
   | ({ status: 'found' } & AssetSearch)
 
 const NOT_FOUND =
-  'No encontramos Activos con esa búsqueda. Prueba con el símbolo, por ejemplo AAPL, o con parte del nombre.'
+  t('No encontramos Activos con esa búsqueda. Prueba con el símbolo, por ejemplo AAPL, o con parte del nombre.')
 const PROVIDER_DOWN =
-  'No pudimos consultar el servicio de cotizaciones, así que solo vemos los Activos que Okane ya conoce.'
+  t('No pudimos consultar el servicio de cotizaciones, así que solo vemos los Activos que Okane ya conoce.')
 
 /** The pause after the last key before the search runs, to spare the quotes provider's limit. */
 const SEARCH_DELAY_MS = 350
 
-const resultsCount = (count: number) => (count === 1 ? '1 resultado' : `${count} resultados`)
+const resultsCount = (count: number) => (count === 1 ? t('1 resultado') : t('{count} resultados', { count }))
 
 function listing(asset: Asset) {
-  return `${asset.market} · ${asset.currency || 'Moneda sin confirmar'} · ${providerName(asset.provider)}`
+  return `${asset.market} · ${asset.currency || t('Moneda sin confirmar')} · ${providerName(asset.provider)}`
 }
 
 /**
@@ -91,7 +92,7 @@ export function AssetPicker({
         setIsOpen(found.assets.length > 0)
       } catch (failure) {
         if (attempt !== latestSearch.current || endSession(failure)) return
-        setLookup({ status: 'failed', message: failure instanceof Error ? failure.message : 'No pudimos buscar.' })
+        setLookup({ status: 'failed', message: failure instanceof Error ? failure.message : t('No pudimos buscar.') })
         setIsOpen(false)
       }
     },
@@ -174,7 +175,7 @@ export function AssetPicker({
         <div>
           <input type="hidden" id={id} name="asset_id" value={asset.id} />
           <p id={`${id}-label`} className="text-[0.9rem] font-medium text-ink-2">
-            Activo
+            {t('Activo')}
           </p>
           <div className="mt-1.5 flex items-center gap-3 rounded-2xl border border-line-strong bg-surface-2 p-3">
             <div className="min-w-0 flex-1" role="group" aria-labelledby={`${id}-label`}>
@@ -187,15 +188,15 @@ export function AssetPicker({
               ref={changeButton}
               type="button"
               onClick={() => choose(null)}
-              aria-label={`Cambiar el Activo ${asset.symbol}`}
+              aria-label={t('Cambiar el Activo {symbol}', { symbol: asset.symbol })}
               className={`${smallSecondaryButtonClassName} shrink-0`}
             >
-              Cambiar
+              {t('Cambiar')}
             </button>
           </div>
           {asset.currency !== 'USD' && (
             <p className="mt-2 text-[0.9rem] text-ink-2">
-              Escribe los importes en USD. Okane no convierte monedas ni actualiza el precio de este Activo.
+              {t('Escribe los importes en USD. Okane no convierte monedas ni actualiza el precio de este Activo.')}
             </p>
           )}
           <FieldError id={`${id}-error`} errors={errors} />
@@ -206,7 +207,7 @@ export function AssetPicker({
             ref={input}
             id={`${id}-query`}
             name="asset_query"
-            label="Activo"
+            label={t('Activo')}
             value={query}
             onChange={(event) => type(event.target.value)}
             onKeyDown={handleKeyDown}
@@ -217,30 +218,30 @@ export function AssetPicker({
             aria-activedescendant={isListOpen && active >= 0 ? optionId(active) : undefined}
             autoComplete="off"
             maxLength={ASSET_QUERY_MAX_LENGTH}
-            placeholder="Símbolo o nombre, por ejemplo AAPL"
+            placeholder={t('Símbolo o nombre, por ejemplo AAPL')}
             errors={errors}
           />
           <button type="button" onClick={search} className={`${smallSecondaryButtonClassName} mt-2`}>
             <Search size={17} aria-hidden="true" />
-            Buscar
+            {t('Buscar')}
           </button>
 
           <div role="status" aria-live="polite" className="empty:hidden">
-            {lookup.status === 'searching' && <p className="mt-2 text-[0.9rem] text-ink-3">Buscando…</p>}
+            {lookup.status === 'searching' && <p className="mt-2 text-[0.9rem] text-ink-3">{t('Buscando…')}</p>}
             {lookup.status === 'failed' && <p className="mt-2 text-[0.9rem] text-ink-2">{lookup.message}</p>}
             {lookup.status === 'found' && !lookup.providerAvailable && (
               <p className="mt-2 text-[0.9rem] text-ink-2">{PROVIDER_DOWN}</p>
             )}
             {lookup.status === 'found' && lookup.catalog === 'sample' && (
               <p className="mt-2 text-[0.9rem] text-ink-2">
-                Catálogo de ejemplo sin cotizaciones de mercado. Los precios se registran en USD.
+                {t('Catálogo de ejemplo sin cotizaciones de mercado. Los precios se registran en USD.')}
                 {!results.length &&
-                  ' Este catálogo tiene pocos Activos. Pide a quien administra Okane que active la búsqueda completa.'}
+                  ` ${t('Este catálogo tiene pocos Activos. Pide a quien administra Okane que active la búsqueda completa.')}`}
               </p>
             )}
             {lookup.status === 'found' && lookup.assets.length === 0 && (
               <p className="mt-2 text-[0.9rem] text-ink-2">
-                {dividend ? 'No hay compras de ese valor en esta cuenta.' : NOT_FOUND}
+                {dividend ? t('No hay compras de ese valor en esta cuenta.') : NOT_FOUND}
               </p>
             )}
             {lookup.status === 'found' && lookup.assets.length > 0 && (
@@ -254,7 +255,7 @@ export function AssetPicker({
           <ul
             id={listId}
             role="listbox"
-            aria-label="Resultados de la búsqueda"
+            aria-label={t('Resultados de la búsqueda')}
             hidden={!isListOpen}
             className="mt-2 divide-y divide-line rounded-2xl border border-line"
           >
@@ -303,8 +304,8 @@ function ManualAsset({
   const [busy, setBusy] = useState(false)
   const save = async () => {
     if (!/^[A-Z0-9./-]{1,15}$/.test(symbol))
-      return setError('Revisa el símbolo. Usa hasta 15 letras, números, puntos, guiones o barras.')
-    if (!name.trim()) return setError('Escribe el nombre del Activo.')
+      return setError(t('Revisa el símbolo. Usa hasta 15 letras, números, puntos, guiones o barras.'))
+    if (!name.trim()) return setError(t('Escribe el nombre del Activo.'))
     setBusy(true)
     const result = await write<Asset, 'symbol' | 'name'>({
       path: '/api/investments/assets/manual',
@@ -317,11 +318,11 @@ function ManualAsset({
     setBusy(false)
     if (result.ok) choose(result.value)
     else if (result.sessionEnded) end(new SessionEndedError())
-    else setError(Object.values(result.errors).flat()[0] ?? 'No se pudo guardar el Activo.')
+    else setError(Object.values(result.errors).flat()[0] ?? t('No se pudo guardar el Activo.'))
   }
   return (
     <details className="mt-3 rounded-xl border border-line p-4">
-      <summary className="cursor-pointer break-words font-semibold text-primary">Agregar «{query}» a mano</summary>
+      <summary className="cursor-pointer break-words font-semibold text-primary">{t('Agregar «{query}» a mano', { query })}</summary>
       <fieldset
         className="mt-3 grid gap-3"
         disabled={busy}
@@ -332,11 +333,11 @@ function ManualAsset({
           }
         }}
       >
-        <p>Solo tú verás este Activo. Usaremos tu precio manual o el de la última operación.</p>
+        <p>{t('Solo tú verás este Activo. Usaremos tu precio manual o el de la última operación.')}</p>
         <TextField
           id="manual-symbol"
           name="symbol"
-          label="Símbolo"
+          label={t('Símbolo')}
           value={symbol}
           onChange={(e) => setSymbol(e.target.value.toUpperCase())}
           maxLength={15}
@@ -344,13 +345,13 @@ function ManualAsset({
         <TextField
           id="manual-name"
           name="asset_name"
-          label="Nombre del Activo"
+          label={t('Nombre del Activo')}
           value={name}
           onChange={(e) => setName(e.target.value)}
           maxLength={160}
         />
         <label>
-          Tipo de Activo
+          {t('Tipo de Activo')}
           <select
             id="manual-type"
             name="asset_type"
@@ -358,13 +359,13 @@ function ManualAsset({
             value={type}
             onChange={(e) => setType(e.target.value)}
           >
-            {kind !== 'crypto' && <option value="Common Stock">Acción</option>}
+            {kind !== 'crypto' && <option value="Common Stock">{t('Acción')}</option>}
             {kind !== 'crypto' && <option value="ETF">ETF</option>}
-            {kind !== 'securities' && <option value="Digital Currency">Criptomoneda</option>}
+            {kind !== 'securities' && <option value="Digital Currency">{t('Criptomoneda')}</option>}
           </select>
         </label>
         <label>
-          Moneda{' '}
+          {t('Moneda')}{' '}
           <select id="manual-currency" name="currency" disabled className="bg-surface">
             <option>USD</option>
           </select>
@@ -375,7 +376,7 @@ function ManualAsset({
           </p>
         )}
         <button type="button" onClick={save} className={smallSecondaryButtonClassName}>
-          Guardar Activo
+          {t('Guardar Activo')}
         </button>
       </fieldset>
     </details>

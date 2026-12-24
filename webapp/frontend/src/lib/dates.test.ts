@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { dayBefore, formatDay, isCalendarDay, spanishDayFields, todayInPanama } from './dates'
+import { dayBefore, formatDay, isCalendarDay, dayFields, todayInPanama } from './dates'
 
 describe('calendar days', () => {
   it('is the day it is in Panama, not in UTC', () => {
@@ -26,7 +26,7 @@ describe('calendar days', () => {
   })
 
   it('names the fields of a day in Spanish, without the dots', () => {
-    const field = spanishDayFields('2026-11-09')
+    const field = dayFields('2026-11-09')
     expect([field('weekday'), field('day'), field('month'), field('year')]).toEqual(['lun', '9', 'nov', '2026'])
   })
 

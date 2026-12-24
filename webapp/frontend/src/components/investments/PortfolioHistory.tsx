@@ -3,6 +3,7 @@ import { choice, shortRange, names, ranges, type Series, type Mark } from '../..
 import { formatMoney } from '../../lib/money'
 import { formatDay } from '../../lib/dates'
 import { formatUnits } from '../../investments/presentation'
+import { t } from '../../i18n/t'
 
 export function PortfolioHistory({
   range,
@@ -33,17 +34,17 @@ export function PortfolioHistory({
         ))}
       </div>
       {!hasCloses && (
-        <p className="mt-2 text-xs text-ink-2">1D y 1W se habilitan al recibir cierres de mercado.</p>
+        <p className="mt-2 text-xs text-ink-2">{t('1D y 1W se habilitan al recibir cierres de mercado.')}</p>
       )}
       <PortfolioChart key={range} global={global} {...series} />
       {series.estimated && (
         <p className="mt-2 text-xs text-ink-3">
-          Serie estimada en las fechas sin cotización, según la última operación.
+          {t('Serie estimada en las fechas sin cotización, según la última operación.')}
         </p>
       )}
 
       {range === '1D' && (
-        <p className="mt-2 text-xs text-ink-3">Valor al cierre de ayer y valoración de hoy. Sin datos intradía.</p>
+        <p className="mt-2 text-xs text-ink-3">{t('Valor al cierre de ayer y valoración de hoy. Sin datos intradía.')}</p>
       )}
     </>
   )
@@ -93,8 +94,8 @@ function PortfolioChart({ points, marks, global }: Series & { global: boolean })
             role="img"
             aria-label={
               global
-                ? 'Evolución diaria del portafolio con efectivo en USD'
-                : 'Evolución diaria del valor de las posiciones en USD'
+                ? t('Evolución diaria del portafolio con efectivo en USD')
+                : t('Evolución diaria del valor de las posiciones en USD')
             }
             className={'h-48 w-full touch-pan-y ' + (values.at(-1)! < values[0] ? 'text-critical' : 'text-good')}
             onPointerMove={(e) => {
@@ -154,7 +155,7 @@ function PortfolioChart({ points, marks, global }: Series & { global: boolean })
       {marks.some((m) => m.type === 'buy') && (
         <div className="mt-2 flex items-center gap-2 text-xs text-ink-2">
           <span className="size-2.5 rounded-full bg-blue-600 ring-1 ring-white" />
-          Compras
+          {t('Compras')}
         </div>
       )}
       <input
@@ -164,7 +165,7 @@ function PortfolioChart({ points, marks, global }: Series & { global: boolean })
         value={selected}
         onChange={(e) => setCursor(Number(e.target.value))}
         className="sr-only focus:not-sr-only focus:w-full"
-        aria-label="Explorar fechas del gráfico"
+        aria-label={t('Explorar fechas del gráfico')}
         aria-valuetext={formatDay(points[selected].date) + ' ' + formatMoney(points[selected].value)}
       />
       <div className="mt-2 flex justify-between text-xs text-ink-3">

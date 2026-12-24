@@ -22,6 +22,7 @@ import { RecordRow } from '../components/screen/RecordRow'
 import { Pending, ScreenHeader } from '../components/screen/Screen'
 import { TransferChip } from '../components/transfers/TransferChip'
 import { useRecordFeed } from '../lib/useRecordFeed'
+import { t, tx } from '../i18n/t'
 
 const rowId = (line: StatementLine) => `statement-line-${line.id}`
 
@@ -51,7 +52,7 @@ function Chip({ line }: { line: StatementLine }) {
 function BalanceFigure({ line }: { line: StatementLine }) {
   return (
     <span className="block text-[0.82rem] tabular-nums text-ink-3">
-      {line.balance === null ? 'Histórico' : <>Saldo <Money amount={line.balance} /></>}
+      {line.balance === null ? t('Histórico') : <>{t('Saldo')} <Money amount={line.balance} /></>}
     </span>
   )
 }
@@ -106,18 +107,20 @@ function Statement({ account }: { account: Account }) {
   return (
     <>
       <ScreenHeader
-        title="Estado de cuenta"
+        title={t('Estado de cuenta')}
         back={accountsBack}
         intro={
           <>
-            {account.name} · Saldo <Money amount={account.balance} className="font-medium tabular-nums" />. Cada
-            línea muestra el Saldo después de ella, del movimiento más antiguo al más reciente.
+            {tx('{account} · Saldo {balance}. Cada línea muestra el Saldo después de ella, del movimiento más antiguo al más reciente.', {
+              account: account.name,
+              balance: <Money amount={account.balance} className="font-medium tabular-nums" />,
+            })}
           </>
         }
       />
 
       {state.status !== 'ready' ? (
-        <Pending state={state} retry={retry} loading="Cargando el estado de cuenta…" />
+        <Pending state={state} retry={retry} loading={t('Cargando el estado de cuenta…')} />
       ) : (
         <>
           <div className="mb-3 max-w-[44rem]">
@@ -129,7 +132,7 @@ function Statement({ account }: { account: Account }) {
             showMore={showMore}
             rowId={rowId}
             row={(line) => <Row key={line.id} line={line} accounts={byId} />}
-            countText={(shown, total) => `Mostrando ${shown} de ${total} líneas.`}
+            countText={(shown, total) => t('Mostrando {shown} de {total} líneas.', { shown, total })}
           />
         </>
       )}
@@ -139,5 +142,5 @@ function Statement({ account }: { account: Account }) {
 
 /** The movements of one Account with the Balance after each, to compare with the bank's statement. */
 export function AccountStatement() {
-  return <OneAccountScreen title="Estado de cuenta">{(account) => <Statement account={account} />}</OneAccountScreen>
+  return <OneAccountScreen title={t('Estado de cuenta')}>{(account) => <Statement account={account} />}</OneAccountScreen>
 }

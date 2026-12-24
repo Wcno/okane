@@ -15,6 +15,7 @@ import { formatDay } from '../lib/dates'
 import { useFieldErrors } from '../lib/useFieldErrors'
 import { useNavigateWithNotice, type ScreenNotice } from '../lib/notice'
 import { useSubmission } from '../lib/useSubmission'
+import { t } from '../i18n/t'
 
 function EditForm({ account }: { account: Account }) {
   const { csrfToken } = useSignedInUser()
@@ -48,7 +49,7 @@ function EditForm({ account }: { account: Account }) {
     const outcome = await submit(
       () => updateAccount(account.id, checked.changes, csrfToken),
       (saved) => {
-        const state: ScreenNotice = { notice: `Guardaste los cambios de ${saved.name}.` }
+        const state: ScreenNotice = { notice: t('Guardaste los cambios de {saved}.', { saved: saved.name }) }
         navigate('/accounts', { state })
       },
     )
@@ -57,7 +58,7 @@ function EditForm({ account }: { account: Account }) {
 
   return (
     <>
-      <ScreenHeader title="Editar cuenta" back={accountsBack} />
+      <ScreenHeader title={t('Editar cuenta')} back={accountsBack} />
 
       <section className={`${cardClassName} max-w-[34rem]`}>
         <form onSubmit={handleSubmit} noValidate className="space-y-5">
@@ -66,7 +67,7 @@ function EditForm({ account }: { account: Account }) {
           <TextField
             ref={nameField}
             id="account-name"
-            label="Nombre"
+            label={t('Nombre')}
             autoComplete="off"
             maxLength={NAME_MAX_LENGTH}
             value={name}
@@ -81,7 +82,7 @@ function EditForm({ account }: { account: Account }) {
             <TextField
               ref={rateField}
               id="account-annual-rate"
-              label="Tasa de interés anual (%)"
+              label={t('Tasa de interés anual (%)')}
               inputMode="decimal"
               autoComplete="off"
               placeholder="4.25"
@@ -90,55 +91,54 @@ function EditForm({ account }: { account: Account }) {
                 setAnnualRatePercent(event.target.value)
                 clearErrors('annualInterestRate')
               }}
-              hint="Opcional. Déjala vacía si la Cuenta no paga intereses."
+              hint={t('Opcional. Déjala vacía si la Cuenta no paga intereses.')}
               errors={errors.annualInterestRate}
             />
           )}
 
           <div className="rounded-2xl bg-surface-2 p-4">
-            <h2 className="text-[0.9rem] font-medium text-ink-2">Lo que no se edita</h2>
+            <h2 className="text-[0.9rem] font-medium text-ink-2">{t('Lo que no se edita')}</h2>
             <dl className="mt-2.5 space-y-1.5 text-[0.95rem]">
               <div className="flex items-baseline justify-between gap-4">
-                <dt className="text-ink-2">Saldo</dt>
+                <dt className="text-ink-2">{t('Saldo')}</dt>
                 <dd className="font-semibold tabular-nums"><Money amount={account.balance} /></dd>
               </div>
               <div className="flex items-baseline justify-between gap-4">
-                <dt className="text-ink-2">Saldo inicial</dt>
+                <dt className="text-ink-2">{t('Saldo inicial')}</dt>
                 <dd className="tabular-nums"><Money amount={account.openingBalance} /></dd>
               </div>
               <div className="flex items-baseline justify-between gap-4">
-                <dt className="text-ink-2">Fecha de inicio del registro</dt>
+                <dt className="text-ink-2">{t('Fecha de inicio del registro')}</dt>
                 <dd className="tabular-nums">{formatDay(account.openingDate)}</dd>
               </div>
               <div className="flex items-baseline justify-between gap-4">
-                <dt className="text-ink-2">Tipo</dt>
+                <dt className="text-ink-2">{t('Tipo')}</dt>
                 <dd>{accountTypeLabels[account.type]}</dd>
               </div>
             </dl>
             <p className="mt-3 text-[0.87rem] leading-snug text-ink-3">
-              El Saldo se calcula a partir del Saldo inicial y de lo que registras. Para corregirlo, registra o corrige
-              un movimiento.
+              {t('El Saldo se calcula a partir del Saldo inicial y de lo que registras. Para corregirlo, registra o corrige un movimiento.')}
             </p>
             <Link
               to={`/accounts/${account.id}/statement`}
               className="mt-3 inline-flex min-h-[44px] items-center text-[0.95rem] font-semibold text-primary underline decoration-primary/40 hover:decoration-primary"
             >
-              Ver estado de cuenta
+              {t('Ver estado de cuenta')}
             </Link>
           </div>
 
           <div className="flex flex-col-reverse gap-3 pt-1 sm:flex-row">
             <Link to="/accounts" className={`${secondaryButtonClassName} sm:flex-1`}>
-              Cancelar
+              {t('Cancelar')}
             </Link>
             <button type="submit" disabled={isSubmitting} className={`${primaryButtonClassName} sm:flex-[1.6]`}>
-              {isSubmitting ? 'Guardando…' : 'Guardar cambios'}
+              {isSubmitting ? t('Guardando…') : t('Guardar cambios')}
             </button>
           </div>
         </form>
         {account.archivedAt === null && (
           <DeleteLink to={`/accounts/${account.id}/delete`}>
-            {account.hasRecords ? 'Archivar esta cuenta' : 'Eliminar esta cuenta'}
+            {account.hasRecords ? t('Archivar esta cuenta') : t('Eliminar esta cuenta')}
           </DeleteLink>
         )}
       </section>
@@ -149,7 +149,7 @@ function EditForm({ account }: { account: Account }) {
 /** Edit account: the name and, on savings, the annual rate. Never the Balance (ADR 0002). */
 export function AccountEdit() {
   return (
-    <OneAccountScreen title="Editar cuenta">
+    <OneAccountScreen title={t('Editar cuenta')}>
       {(account) => <EditForm key={account.id} account={account} />}
     </OneAccountScreen>
   )

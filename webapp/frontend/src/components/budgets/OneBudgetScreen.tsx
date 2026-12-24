@@ -2,13 +2,14 @@ import type { ReactNode } from 'react'
 import { getBudget, type Budget } from '../../budgets/api'
 import { budgetsBack } from '../../budgets/presentation'
 import { OneRecordScreen, type OneRecordWording } from '../record/OneRecordScreen'
+import { t } from '../../i18n/t'
 
 const wording: OneRecordWording = {
   back: budgetsBack,
-  loading: 'Cargando el Presupuesto…',
+  loading: t('Cargando el Presupuesto…'),
   notHere: {
-    title: 'No encontramos este Presupuesto',
-    text: 'Puede que lo hayas eliminado o que la dirección esté incompleta. Vuelve a tus Presupuestos para elegirlo de la lista.',
+    title: t('No encontramos este Presupuesto'),
+    text: t('Puede que lo hayas eliminado o que la dirección esté incompleta. Vuelve a tus Presupuestos para elegirlo de la lista.'),
   },
 }
 

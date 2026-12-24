@@ -4,6 +4,7 @@ import { percentOf } from '../../dashboard/presentation'
 import { sumAmounts } from '../../lib/decimal'
 import { CategoryChip } from '../expenses/CategoryChip'
 import { RecordRow } from '../screen/RecordRow'
+import { t } from '../../i18n/t'
 
 /** The amounts and any overrun are spelled out beside the meter. */
 function BudgetMeter({ budget }: { budget: Budget }) {
@@ -30,7 +31,7 @@ export function BudgetRow({ budget }: { budget: Budget }) {
   return (
     <RecordRow
       to={`/budgets/${budget.id}/edit`}
-      action="Editar Presupuesto"
+      action={t('Editar Presupuesto')}
       icon={<CategoryChip categoryId={budget.categoryId} />}
       title={title}
       details={details}

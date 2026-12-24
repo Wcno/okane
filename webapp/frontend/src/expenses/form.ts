@@ -1,6 +1,7 @@
 import type { Account } from '../accounts/api'
 import { checkRecord, type RecordDraft, type RecordWording } from '../lib/recordForm'
 import type { ExpenseErrors, ExpenseInput } from './api'
+import { t } from '../i18n/t'
 
 /** What the form holds while the User types. */
 export interface ExpenseDraft extends RecordDraft {
@@ -8,10 +9,10 @@ export interface ExpenseDraft extends RecordDraft {
   fromReservation?: boolean
 }
 
-const CATEGORY_REQUIRED = 'Elige la Categoría del gasto.'
+const CATEGORY_REQUIRED = t('Elige la Categoría del gasto.')
 const wording: RecordWording = {
-  accountRequired: 'Elige la Cuenta de la que salió el dinero.',
-  dateInvalid: 'Elige la fecha del gasto.',
+  accountRequired: t('Elige la Cuenta de la que salió el dinero.'),
+  dateInvalid: t('Elige la fecha del gasto.'),
 }
 
 export type ExpenseOutcome = { ok: true; expense: ExpenseInput } | { ok: false; errors: ExpenseErrors }

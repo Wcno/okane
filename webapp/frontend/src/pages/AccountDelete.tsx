@@ -7,6 +7,7 @@ import { ConfirmCard, RecordSummary } from '../components/screen/ConfirmCard'
 import { ScreenHeader } from '../components/screen/Screen'
 import { formatMoney } from '../lib/money'
 import { useNavigateWithNotice, type ScreenNotice } from '../lib/notice'
+import { t } from '../i18n/t'
 
 function Confirmation({ account }: { account: Account }) {
   const { csrfToken } = useSignedInUser()
@@ -15,7 +16,7 @@ function Confirmation({ account }: { account: Account }) {
   const isArchived = account.archivedAt !== null
   // An Account with records is archived instead: deleting it would rewrite history.
   const willArchive = account.hasRecords
-  const title = isArchived ? 'Esta Cuenta ya está archivada' : willArchive ? 'Archivar cuenta' : 'Eliminar cuenta'
+  const title = isArchived ? t('Esta Cuenta ya está archivada') : willArchive ? t('Archivar cuenta') : t('Eliminar cuenta')
 
   return (
     <>
@@ -31,29 +32,29 @@ function Confirmation({ account }: { account: Account }) {
         }
         message={
           isArchived
-            ? 'Ya no se ofrece para registrar nada nuevo. Su Saldo y su historial se conservan en tus totales.'
+            ? t('Ya no se ofrece para registrar nada nuevo. Su Saldo y su historial se conservan en tus totales.')
             : willArchive
-              ? `Esta Cuenta tiene movimientos, así que no se borra: se archiva. Dejará de ofrecerse para registrar algo nuevo, y su Saldo de ${formatMoney(account.balance)} y su historial seguirán contando en tus totales.`
-              : 'Esta Cuenta no tiene movimientos. Se borrará por completo y no podrás recuperarla.'
+              ? t('Esta Cuenta tiene movimientos, así que no se borra: se archiva. Dejará de ofrecerse para registrar algo nuevo, y su Saldo de {balance} y su historial seguirán contando en tus totales.', { balance: formatMoney(account.balance) })
+              : t('Esta Cuenta no tiene movimientos. Se borrará por completo y no podrás recuperarla.')
         }
-        cancel={{ to: '/accounts', label: isArchived ? 'Volver a Cuentas' : 'Cancelar' }}
+        cancel={{ to: '/accounts', label: isArchived ? t('Volver a Cuentas') : t('Cancelar') }}
         confirm={
           isArchived
             ? undefined
             : {
-                label: willArchive ? 'Archivar cuenta' : 'Eliminar cuenta',
-                busyLabel: willArchive ? 'Archivando…' : 'Eliminando…',
+                label: willArchive ? t('Archivar cuenta') : t('Eliminar cuenta'),
+                busyLabel: willArchive ? t('Archivando…') : t('Eliminando…'),
                 run: () => deleteAccount(account.id, csrfToken),
                 onSaved: (removal) => {
                   const state: ScreenNotice = {
                     notice:
                       removal.result === 'deleted'
-                        ? `Eliminaste ${account.name}.`
-                        : `Archivaste ${account.name}. Su Saldo de ${formatMoney(removal.account.balance)} sigue en tus totales.`,
+                        ? t('Eliminaste {account}.', { account: account.name })
+                        : t('Archivaste {account}. Su Saldo de {balance} sigue en tus totales.', { account: account.name, balance: formatMoney(removal.account.balance) }),
                   }
                   navigate('/accounts', { state })
                 },
-                failure: 'No pudimos completar el cambio. Inténtalo de nuevo.',
+                failure: t('No pudimos completar el cambio. Inténtalo de nuevo.'),
               }
         }
       />
@@ -63,5 +64,5 @@ function Confirmation({ account }: { account: Account }) {
 
 /** Delete account: removes one without records, archives one that has them. */
 export function AccountDelete() {
-  return <OneAccountScreen title="Eliminar cuenta">{(account) => <Confirmation account={account} />}</OneAccountScreen>
+  return <OneAccountScreen title={t('Eliminar cuenta')}>{(account) => <Confirmation account={account} />}</OneAccountScreen>
 }

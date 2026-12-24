@@ -1,5 +1,6 @@
 import { readJson } from '../lib/http'
 import type { TradeKind } from './api'
+import { t } from '../i18n/t'
 
 export type Kind = 'crypto' | 'securities'
 export type Mark = {
@@ -22,16 +23,16 @@ export type Series = {
   marks: Mark[]
   estimated: boolean
 }
-export const names = { buy: 'Compra', sell: 'Venta', dividend: 'Dividendo' }
+export const names = { buy: t('Compra'), sell: t('Venta'), dividend: t('Dividendo') }
 export const ranges = {
   '1D': '1D',
   '1W': '1W',
   '1M': '1M',
   '6M': '6M',
   YTD: 'YTD',
-  '1Y': '1A',
-  '5Y': '5A',
-  MAX: 'MÁX',
+  '1Y': t('1A'),
+  '5Y': t('5A'),
+  MAX: t('MÁX'),
 }
 
 export const choice =
@@ -43,6 +44,6 @@ export const chartRange = (requested: string, hasCloses: boolean) =>
 
 export function loadSeries(kind: Kind | 'all', range: string) {
   return readJson<Series>('/api/investments/performance/series?kind=' + kind + '&range=' + range, {
-    failed: 'No se pudo cargar la evolución.',
+    failed: t('No se pudo cargar la evolución.'),
   })
 }

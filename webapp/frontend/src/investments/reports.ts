@@ -5,13 +5,14 @@ import { isCrypto } from './crypto'
 import type { InvestmentsDashboard } from './portfolio'
 import { priceOrigin } from './presentation'
 import { returnOnCost } from './valuation'
+import { t } from '../i18n/t'
 
 const numeric = (value: string | null | undefined) => (value == null ? null : Number(value))
 
 export function transactionSheet(marks: Mark[]): ExcelSheet {
   return {
-    name: 'Transacciones',
-    headers: ['Fecha', 'Símbolo', 'Operación', 'Unidades', 'Precio (USD)', 'Importe (USD)', 'Comisión (USD)'],
+    name: t('Transacciones'),
+    headers: [t('Fecha'), t('Símbolo'), t('Operación'), t('Unidades'), t('Precio (USD)'), t('Importe (USD)'), t('Comisión (USD)')],
     rows: marks.map((m) => [
       m.date,
       m.symbol,
@@ -33,14 +34,14 @@ export function portfolioSheets(
   if (dashboard) {
     sheets.push(
       {
-        name: 'Resumen',
+        name: t('Resumen'),
         headers: [
-          'Fecha',
-          'Valor total (USD)',
-          'Efectivo (USD)',
-          'Posiciones (USD)',
-          'Aporte neto (USD)',
-          'Rendimiento (USD)',
+          t('Fecha'),
+          t('Valor total (USD)'),
+          t('Efectivo (USD)'),
+          t('Posiciones (USD)'),
+          t('Aporte neto (USD)'),
+          t('Rendimiento (USD)'),
         ],
         rows: [
           [
@@ -54,19 +55,19 @@ export function portfolioSheets(
         ],
       },
       {
-        name: 'Cuentas',
+        name: t('Cuentas'),
         headers: [
-          'Cuenta',
-          'Estado',
-          'Valor (USD)',
-          'Efectivo (USD)',
-          'Posiciones (USD)',
-          'Aporte neto (USD)',
-          'Rendimiento (USD)',
+          t('Cuenta'),
+          t('Estado'),
+          t('Valor (USD)'),
+          t('Efectivo (USD)'),
+          t('Posiciones (USD)'),
+          t('Aporte neto (USD)'),
+          t('Rendimiento (USD)'),
         ],
         rows: dashboard.accounts.map((a) => [
           a.name,
-          a.archived ? 'Archivada' : 'Activa',
+          a.archived ? t('Archivada') : t('Activa'),
           Number(a.value),
           Number(a.cash),
           Number(a.positionsValue),
@@ -78,25 +79,25 @@ export function portfolioSheets(
   }
   sheets.push(
     {
-      name: 'Posiciones',
+      name: t('Posiciones'),
       headers: [
-        'Cartera',
-        'Símbolo',
-        'Activo',
-        'Mercado',
-        'Unidades',
-        'Costo (USD)',
-        'Costo promedio (USD)',
-        'Precio (USD)',
-        'Fecha del precio',
-        'Origen',
-        'Valor (USD)',
-        'Ganancia (USD)',
-        'Cambio diario (USD)',
-        'Peso (%)',
+        t('Cartera'),
+        t('Símbolo'),
+        t('Activo'),
+        t('Mercado'),
+        t('Unidades'),
+        t('Costo (USD)'),
+        t('Costo promedio (USD)'),
+        t('Precio (USD)'),
+        t('Fecha del precio'),
+        t('Origen'),
+        t('Valor (USD)'),
+        t('Ganancia (USD)'),
+        t('Cambio diario (USD)'),
+        t('Peso (%)'),
       ],
       rows: positions.map((p) => [
-        isCrypto(p.asset) ? 'Criptomonedas' : 'Bolsa de valores',
+        isCrypto(p.asset) ? t('Criptomonedas') : t('Bolsa de valores'),
         p.asset.symbol,
         p.asset.name,
         p.asset.market,
@@ -113,10 +114,10 @@ export function portfolioSheets(
       ]),
     },
     {
-      name: 'Evolución',
+      name: t('Evolución'),
       headers: dashboard
-        ? ['Fecha', 'Valor total (USD)', 'Efectivo (USD)', 'Posiciones (USD)', 'Aporte neto (USD)']
-        : ['Fecha', 'Posiciones (USD)'],
+        ? [t('Fecha'), t('Valor total (USD)'), t('Efectivo (USD)'), t('Posiciones (USD)'), t('Aporte neto (USD)')]
+        : [t('Fecha'), t('Posiciones (USD)')],
       rows: series.points.map((p) =>
         dashboard
           ? [p.date, Number(p.value), Number(p.cash), Number(p.positions_value), Number(p.net_contribution)]

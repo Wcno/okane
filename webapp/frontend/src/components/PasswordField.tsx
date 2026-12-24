@@ -1,6 +1,7 @@
 import { Eye, EyeOff } from 'lucide-react'
 import { useState, type ComponentProps } from 'react'
 import { TextField } from './TextField'
+import { t } from '../i18n/t'
 
 type PasswordProps = Omit<ComponentProps<typeof TextField>, 'type' | 'endAction'>
 
@@ -23,7 +24,7 @@ export function PasswordField(props: PasswordProps) {
           onClick={() => setVisible((shown) => !shown)}
         >
           <Icon size={19} aria-hidden="true" />
-          <span className="sr-only">{visible ? 'Ocultar contraseña' : 'Mostrar contraseña'}</span>
+          <span className="sr-only">{visible ? t('Ocultar contraseña') : t('Mostrar contraseña')}</span>
         </button>
       }
     />

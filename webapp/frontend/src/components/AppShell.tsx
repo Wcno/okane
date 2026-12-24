@@ -17,6 +17,7 @@ import { CatalogGate } from './CatalogGate'
 import { ExpenseForm } from './ExpenseForm'
 import { Logo } from './Logo'
 import { SignOutButton } from './SignOutButton'
+import { t } from '../i18n/t'
 
 /** Whether the route on screen is the destination, below it or another route of the same screen. */
 const isCurrent = (destination: Destination, pathname: string) =>
@@ -76,7 +77,7 @@ function ProfileMenu() {
           {user.email[0]}
         </span>
         <span className="min-w-0 flex-1 truncate">
-          <span className="sr-only">Sesión iniciada como </span>
+          <span className="sr-only">{t('Sesión iniciada como')} </span>
           {user.email}
         </span>
         <ChevronDown
@@ -126,7 +127,7 @@ function Sidebar() {
         <Logo />
         <AmountsToggle className="hover:bg-white/10 focus-visible:-outline-offset-2" />
       </div>
-      <nav aria-label="Secciones" className="mt-8 flex-1 space-y-5 pb-6">
+      <nav aria-label={t('Secciones')} className="mt-8 flex-1 space-y-5 pb-6">
         <ul className="space-y-1">
           {standaloneDestinations.map((destination) => (
             <li key={destination.path}>
@@ -211,7 +212,7 @@ function BottomBar() {
   return (
     <nav
       data-bottom-bar=""
-      aria-label="Secciones"
+      aria-label={t('Secciones')}
       className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden"
     >
       <div className={`mx-auto grid h-16 max-w-xl items-stretch ${showQuickRegister ? 'grid-cols-5 group-has-data-first-account/shell:grid-cols-4' : 'grid-cols-4'}`}>
@@ -223,7 +224,7 @@ function BottomBar() {
             <button
               type="button"
               onClick={openForm}
-              aria-label="Registrar gasto"
+              aria-label={t('Registrar gasto')}
               className="grid size-13 -translate-y-3 place-items-center rounded-full border-4 border-surface bg-primary text-on-primary shadow-float transition-transform duration-150 active:scale-95"
             >
               <Plus size={26} strokeWidth={2.4} aria-hidden="true" />
@@ -233,7 +234,7 @@ function BottomBar() {
         {bottomBarDestinations.right.map((destination) => (
           <BottomBarLink key={destination.path} destination={destination} current={isCurrent(destination, pathname)} />
         ))}
-        <BottomBarLink current={moreActive} destination={{ path: '/menu', name: 'Más', icon: Ellipsis }} />
+        <BottomBarLink current={moreActive} destination={{ path: '/menu', name: t('Más'), icon: Ellipsis }} />
       </div>
     </nav>
   )
@@ -278,7 +279,7 @@ function NoticeToast({ text, onDismiss }: { text: string; onDismiss: () => void 
       <button
         type="button"
         onClick={onDismiss}
-        aria-label="Cerrar aviso"
+        aria-label={t('Cerrar aviso')}
         className="grid size-7 shrink-0 place-items-center rounded-full opacity-70 hover:opacity-100 focus-visible:outline-on-primary"
       >
         <X size={16} aria-hidden="true" />
@@ -321,13 +322,13 @@ export function AppShell() {
                 className="inline-flex h-10 items-center gap-2 rounded-full bg-primary pl-3.5 pr-4.5 text-[0.95rem] font-semibold text-on-primary transition-transform duration-150 hover:-translate-y-px active:translate-y-0"
               >
                 <Plus size={18} strokeWidth={2.4} aria-hidden="true" />
-                Registrar gasto
+                {t('Registrar gasto')}
               </button>
             </div>
           )}
           <main className="w-full px-4 pb-28 pt-2 sm:px-6 lg:px-10 lg:pb-14 lg:pt-9">
             <CatalogGate>
-              <Suspense fallback={<p role="status" className="text-ink-2">Cargando la pantalla…</p>}>
+              <Suspense fallback={<p role="status" className="text-ink-2">{t('Cargando la pantalla…')}</p>}>
                 <Outlet />
               </Suspense>
             </CatalogGate>

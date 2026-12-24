@@ -7,6 +7,7 @@ import { CategoryChip } from '../components/expenses/CategoryChip'
 import { ConfirmCard, RecordSummary } from '../components/screen/ConfirmCard'
 import { ScreenHeader } from '../components/screen/Screen'
 import { monthName } from '../lib/months'
+import { t } from '../i18n/t'
 
 function Confirmation({ budget }: { budget: Budget }) {
   const { csrfToken } = useSignedInUser()
@@ -15,7 +16,7 @@ function Confirmation({ budget }: { budget: Budget }) {
 
   return (
     <>
-      <ScreenHeader title="Eliminar Presupuesto" back={budgetsBack} />
+      <ScreenHeader title={t('Eliminar Presupuesto')} back={budgetsBack} />
       <ConfirmCard
         summary={
           <RecordSummary
@@ -25,14 +26,14 @@ function Confirmation({ budget }: { budget: Budget }) {
             amount={budget.amount}
           />
         }
-        message="Se borrará el Presupuesto y la Categoría dejará de mostrar un Restante este mes. Tus gastos no cambian."
-        cancel={{ to: budgetsOf(budget.month), label: 'Cancelar' }}
+        message={t('Se borrará el Presupuesto y la Categoría dejará de mostrar un Restante este mes. Tus gastos no cambian.')}
+        cancel={{ to: budgetsOf(budget.month), label: t('Cancelar') }}
         confirm={{
-          label: 'Eliminar Presupuesto',
-          busyLabel: 'Eliminando…',
+          label: t('Eliminar Presupuesto'),
+          busyLabel: t('Eliminando…'),
           run: () => deleteBudget(budget.id, csrfToken),
           onSaved: () => afterChange('deleted', budget),
-          failure: 'No pudimos eliminar el Presupuesto. Inténtalo de nuevo.',
+          failure: t('No pudimos eliminar el Presupuesto. Inténtalo de nuevo.'),
         }}
       />
     </>
@@ -41,5 +42,5 @@ function Confirmation({ budget }: { budget: Budget }) {
 
 /** Deletes a Budget on its own screen, saying what stays as it is first. */
 export function BudgetDelete() {
-  return <OneBudgetScreen title="Eliminar Presupuesto">{(budget) => <Confirmation budget={budget} />}</OneBudgetScreen>
+  return <OneBudgetScreen title={t('Eliminar Presupuesto')}>{(budget) => <Confirmation budget={budget} />}</OneBudgetScreen>
 }

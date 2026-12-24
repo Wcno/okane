@@ -16,6 +16,7 @@ import type {
   RecurringPaymentField,
   RecurringPaymentInput,
 } from './api'
+import { t } from '../i18n/t'
 
 /** What the form of a rule holds while the User types. */
 export interface RecurringPaymentDraft {
@@ -45,10 +46,10 @@ export function validateRecurringPayment(
   const day = DAY_OF_MONTH.test(draft.dayOfMonth.trim()) ? Number(draft.dayOfMonth.trim()) : null
 
   if ('error' in parsed) errors.amount = [parsed.error === 'too-large' ? AMOUNT_TOO_LARGE : AMOUNT_INVALID]
-  if (draft.categoryId === null) errors.categoryId = ['Elige la Categoría del pago.']
-  if (account === undefined) errors.accountId = ['Elige la Cuenta de la que sale el pago.']
-  if (day === null || day < 1 || day > 31) errors.dayOfMonth = ['Escribe un día del mes entre 1 y 31.']
-  if (!isCalendarDay(draft.startDate)) errors.startDate = ['Elige desde qué fecha se reserva el pago.']
+  if (draft.categoryId === null) errors.categoryId = [t('Elige la Categoría del pago.')]
+  if (account === undefined) errors.accountId = [t('Elige la Cuenta de la que sale el pago.')]
+  if (day === null || day < 1 || day > 31) errors.dayOfMonth = [t('Escribe un día del mes entre 1 y 31.')]
+  if (!isCalendarDay(draft.startDate)) errors.startDate = [t('Elige desde qué fecha se reserva el pago.')]
   if (description.length > DESCRIPTION_MAX_LENGTH) errors.description = [DESCRIPTION_TOO_LONG]
 
   if (
@@ -81,8 +82,8 @@ export interface ConfirmationDraft {
 }
 
 const confirmationWording: RecordWording = {
-  accountRequired: 'Elige la Cuenta de la que salió el dinero.',
-  dateInvalid: 'Elige el día en que pagaste.',
+  accountRequired: t('Elige la Cuenta de la que salió el dinero.'),
+  dateInvalid: t('Elige el día en que pagaste.'),
 }
 
 /**
@@ -95,7 +96,7 @@ export function validateConfirmation(
 ): Validated<Confirmation, ConfirmationField> {
   const { errors, amount, account } = checkRecord({ ...draft, description: '' }, context.accounts, confirmationWording)
   if (errors.date === undefined && draft.date < context.reservedFrom) {
-    errors.date = [`La fecha no puede ser anterior a la entrada de la reserva (${formatDay(context.reservedFrom)}).`]
+    errors.date = [t('La fecha no puede ser anterior a la entrada de la reserva ({reservedFrom}).', { reservedFrom: formatDay(context.reservedFrom) })]
   }
   if (Object.keys(errors).length > 0 || amount === null || account === undefined) return { ok: false, errors }
   return { ok: true, value: { amount, accountId: account.id, date: draft.date } }

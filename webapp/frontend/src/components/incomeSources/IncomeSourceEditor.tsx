@@ -7,6 +7,7 @@ import { useRecordForm } from '../../lib/useRecordForm'
 import { RecordEditor } from '../record/RecordEditor'
 import { TextField } from '../TextField'
 import { IncomeSourceChip } from './IncomeSourceChip'
+import { t } from '../../i18n/t'
 
 /** The card with the form that creates or renames one Income Source; Create and Edit differ in what they pass. */
 export function IncomeSourceEditor({
@@ -50,10 +51,10 @@ export function IncomeSourceEditor({
           <div className="min-w-0 flex-1">
             <TextField
               id="income-source-name"
-              label="Nombre"
+              label={t('Nombre')}
               autoComplete="off"
               maxLength={NAME_MAX_LENGTH}
-              placeholder="Alquiler de cuarto"
+              placeholder={t('Alquiler de cuarto')}
               value={draft.name}
               onChange={(event) => change({ name: event.target.value })}
               errors={errors.name}

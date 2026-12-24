@@ -478,6 +478,10 @@ Ampliación aprobada por el equipo el 2026-12-15 ([#88](https://github.com/Wcno/
 - Ocultar los montos es una elección del dispositivo, no una preferencia del
   Usuario: el navegador la guarda y no llega al servidor. Solo cambia lo que se
   muestra; las respuestas de la API y los archivos de Excel llevan los valores.
+- El idioma de la interfaz también es una elección del dispositivo. Los servidores
+  responden siempre en español y el navegador traduce sus mensajes: uno nuevo o
+  cambiado se añade a `webapp/frontend/src/i18n/enServer.ts`; mientras falte, se
+  muestra en español.
 - Un valor inválido responde `400` con `{"errors": {campo: [...]}}` y no guarda
   nada. Una `account_id` se confirma contra `api-service` con el Usuario de la
   sesión: una Cuenta ajena o inexistente responde `400` en `account_id`, y si

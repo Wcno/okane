@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import { listIncomeSources, type IncomeSource } from './api'
+import { t } from '../i18n/t'
 
 let catalog: IncomeSource[] = []
 const listeners = new Set<() => void>()
@@ -26,7 +27,7 @@ export const useSourceCatalog = (): IncomeSource[] =>
   )
 
 /** What an Income's Source is called; an Income without one is «Sin fuente». */
-export const UNASSIGNED_NAME = 'Sin fuente'
+export const UNASSIGNED_NAME = t('Sin fuente')
 
 export const findSource = (id: number | null): IncomeSource | undefined =>
   id === null ? undefined : catalog.find((source) => source.id === id)

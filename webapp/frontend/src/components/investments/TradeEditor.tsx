@@ -14,11 +14,12 @@ import { borderClassName, fieldClassName } from '../record/fieldStyles'
 import { FieldError } from '../record/RecordFields'
 import { TextField } from '../TextField'
 import { AssetPicker } from './AssetPicker'
+import { t } from '../../i18n/t'
 
 const copy: Record<TradeKind, { submit: string; submitting: string; cash: string }> = {
-  buy: { submit: 'Registrar compra', submitting: 'Registrando…', cash: 'Saldrá de la Cuenta' },
-  sell: { submit: 'Registrar venta', submitting: 'Registrando…', cash: 'Volverá a la Cuenta' },
-  dividend: { submit: 'Registrar dividendo', submitting: 'Registrando…', cash: 'Entrará en la Cuenta' },
+  buy: { submit: t('Registrar compra'), submitting: t('Registrando…'), cash: t('Saldrá de la Cuenta') },
+  sell: { submit: t('Registrar venta'), submitting: t('Registrando…'), cash: t('Volverá a la Cuenta') },
+  dividend: { submit: t('Registrar dividendo'), submitting: t('Registrando…'), cash: t('Entrará en la Cuenta') },
 }
 
 /**
@@ -80,7 +81,7 @@ export function TradeEditor({
         <>
           <div>
             <label htmlFor={id('account')} className="text-[0.9rem] font-medium text-ink-2">
-              Cuenta de inversión
+              {t('Cuenta de inversión')}
             </label>
             <select
               id={id('account')}
@@ -117,8 +118,8 @@ export function TradeEditor({
             <TextField
               id={id('amount')}
               name="amount"
-              label="Importe del dividendo"
-              hint="Escribe el importe neto acreditado por el bróker después de retenciones."
+              label={t('Importe del dividendo')}
+              hint={t('Escribe el importe neto acreditado por el bróker después de retenciones.')}
               inputMode="decimal"
               autoComplete="off"
               placeholder="12.40"
@@ -132,7 +133,7 @@ export function TradeEditor({
                 <TextField
                   id={id('units')}
                   name="units"
-                  label="Unidades"
+                  label={t('Unidades')}
                   inputMode="decimal"
                   autoComplete="off"
                   placeholder="0.25"
@@ -143,7 +144,7 @@ export function TradeEditor({
                 <TextField
                   id={id('price')}
                   name="unit_price"
-                  label="Precio por unidad"
+                  label={t('Precio por unidad')}
                   inputMode="decimal"
                   autoComplete="off"
                   placeholder="187.35"
@@ -155,11 +156,11 @@ export function TradeEditor({
               <TextField
                 id={id('commission')}
                 name="commission"
-                label="Comisión (opcional)"
+                label={t('Comisión (opcional)')}
                 inputMode="decimal"
                 autoComplete="off"
                 placeholder="0.00"
-                hint={kind === 'buy' ? 'Se suma al costo de la compra.' : 'Se descuenta de lo que recibes.'}
+                hint={kind === 'buy' ? t('Se suma al costo de la compra.') : t('Se descuenta de lo que recibes.')}
                 value={draft.commission}
                 onChange={(event) => change({ commission: event.target.value })}
                 errors={errors.commission}
@@ -177,8 +178,7 @@ export function TradeEditor({
             {warnAboutCash && account && (
               <p className="mt-2 flex scroll-mb-40 items-start gap-2.5 rounded-2xl bg-surface-2 p-3.5 text-[0.95rem]">
                 <TriangleAlert size={18} className="mt-0.5 shrink-0 text-critical" aria-hidden="true" />
-                Esta compra supera el efectivo de {account.name} ({formatMoney(account.balance)}). Se registra
-                igual y el Saldo quedará en negativo.
+                {t('Esta compra supera el efectivo de {account} ({balance}). Se registra igual y el Saldo quedará en negativo.', { account: account.name, balance: formatMoney(account.balance) })}
               </p>
             )}
           </div>
@@ -186,7 +186,7 @@ export function TradeEditor({
           <TextField
             id={id('date')}
             name="date"
-            label="Fecha"
+            label={t('Fecha')}
             type="date"
             value={draft.date}
             min={account?.openingDate}

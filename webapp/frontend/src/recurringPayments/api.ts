@@ -1,4 +1,5 @@
 import { readJson, write, type FieldErrors, type Outcome } from '../lib/http'
+import { t } from '../i18n/t'
 
 export type OccurrenceStatus = 'pending' | 'overdue' | 'confirmed' | 'cancelled'
 
@@ -66,11 +67,11 @@ export type RecurringPaymentErrors = FieldErrors<RecurringPaymentField>
 export type ConfirmationField = 'amount' | 'accountId' | 'date'
 export type ConfirmationErrors = FieldErrors<ConfirmationField>
 
-const LIST_FAILED = 'Okane no pudo consultar tus pagos recurrentes. Espera un momento e inténtalo de nuevo.'
-const RULE_GONE = 'Este pago recurrente ya no existe. Vuelve a tus pagos recurrentes para ver la lista al día.'
+const LIST_FAILED = t('Okane no pudo consultar tus pagos recurrentes. Espera un momento e inténtalo de nuevo.')
+const RULE_GONE = t('Este pago recurrente ya no existe. Vuelve a tus pagos recurrentes para ver la lista al día.')
 const RULE_OR_ACCOUNT_GONE =
-  'No encontramos este pago recurrente o la Cuenta elegida. Vuelve a tus pagos recurrentes para ver la lista al día.'
-const OCCURRENCE_GONE = 'Esta reserva ya no existe. Vuelve a tus pagos recurrentes para ver la lista al día.'
+  t('No encontramos este pago recurrente o la Cuenta elegida. Vuelve a tus pagos recurrentes para ver la lista al día.')
+const OCCURRENCE_GONE = t('Esta reserva ya no existe. Vuelve a tus pagos recurrentes para ver la lista al día.')
 
 const PAGE_SIZE = 50
 
@@ -197,7 +198,7 @@ export function createRecurringPayment(
     csrfToken,
     body: toBody(rule),
     fields: RULE_FIELDS,
-    gone: 'Esta Cuenta ya no existe. Elige otra para el pago recurrente.',
+    gone: t('Esta Cuenta ya no existe. Elige otra para el pago recurrente.'),
     read: readRule,
   })
 }
@@ -239,7 +240,7 @@ export function confirmOccurrence(
     csrfToken,
     body: { amount: confirmation.amount, account_id: confirmation.accountId, date: confirmation.date },
     fields: CONFIRMATION_FIELDS,
-    gone: 'No encontramos esta reserva o la Cuenta elegida. Vuelve a tus pagos recurrentes para ver la lista al día.',
+    gone: t('No encontramos esta reserva o la Cuenta elegida. Vuelve a tus pagos recurrentes para ver la lista al día.'),
     read: readOccurrence,
   })
 }

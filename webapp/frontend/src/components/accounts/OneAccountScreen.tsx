@@ -4,6 +4,7 @@ import type { Account } from '../../accounts/api'
 import { accountsBack, findAccount } from '../../accounts/presentation'
 import { useAccounts } from '../../accounts/useAccounts'
 import { NotHere, Pending, ScreenHeader } from '../screen/Screen'
+import { t } from '../../i18n/t'
 
 /**
  * Frame of the screens that act on one Account, named by the `:id` of the
@@ -23,7 +24,7 @@ export function OneAccountScreen({
     return (
       <>
         <ScreenHeader title={title} back={accountsBack} />
-        <Pending state={state} retry={retry} loading="Cargando tus Cuentas…" />
+        <Pending state={state} retry={retry} loading={t('Cargando tus Cuentas…')} />
       </>
     )
   }
@@ -31,8 +32,8 @@ export function OneAccountScreen({
   if (!account) {
     return (
       <NotHere
-        title="No encontramos esta Cuenta"
-        text="Puede que la hayas eliminado o que la dirección esté incompleta. Vuelve a tus Cuentas para elegirla de la lista."
+        title={t('No encontramos esta Cuenta')}
+        text={t('Puede que la hayas eliminado o que la dirección esté incompleta. Vuelve a tus Cuentas para elegirla de la lista.')}
         back={accountsBack}
       />
     )

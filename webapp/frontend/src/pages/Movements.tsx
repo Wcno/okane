@@ -25,6 +25,7 @@ import { movementViews, sameTypes, type Create, type MovementViewName, type Need
 import { INITIAL_PREFERENCES, movementFilterOf, type Preferences } from '../preferences/api'
 import { usePreferences } from '../preferences/usePreferences'
 import { transferAccounts } from '../transfers/presentation'
+import { t } from '../i18n/t'
 
 const rowId = (movement: Movement) => `movement-${movementKey(movement)}`
 
@@ -178,18 +179,18 @@ function MovementsView({ view, preferences }: { view: MovementViewName; preferen
             title={
               startsFromPreferences
                 ? onlyThisMonth
-                  ? 'Aún no hay movimientos este mes'
-                  : 'Ningún movimiento coincide con tus preferencias'
+                  ? t('Aún no hay movimientos este mes')
+                  : t('Ningún movimiento coincide con tus preferencias')
                 : atRest
                   ? preset.empty.title
-                  : 'Ningún movimiento coincide con estos filtros'
+                  : t('Ningún movimiento coincide con estos filtros')
             }
             text={
               startsFromPreferences
-                ? 'Tu vista empieza con tus preferencias. Cambia los filtros aquí o en Preferencias para ver otros movimientos.'
+                ? t('Tu vista empieza con tus preferencias. Cambia los filtros aquí o en Preferencias para ver otros movimientos.')
                 : atRest
                   ? (note ?? preset.empty.text)
-                  : 'Prueba con otro tipo, otra Cuenta, otra Fuente u otro período.'
+                  : t('Prueba con otro tipo, otra Cuenta, otra Fuente u otro período.')
             }
             action={{ to: first.to, label: first.label }}
           />
@@ -204,7 +205,7 @@ function MovementsView({ view, preferences }: { view: MovementViewName; preferen
               showMore={showMore}
               rowId={rowId}
               row={(movement) => <Row key={movementKey(movement)} movement={movement} accounts={byId} />}
-              countText={(shown, total) => `Mostrando ${shown} de ${total} ${preset.noun}.`}
+              countText={(shown, total) => t('Mostrando {shown} de {total} {noun}.', { shown, total, noun: preset.noun })}
               groupBy={preferences?.grouping === 'type' ? groupByType : undefined}
             />
           </div>
@@ -217,7 +218,7 @@ function MovementsView({ view, preferences }: { view: MovementViewName; preferen
 /** The main screen waits for the preferences it starts from, but never depends on them. */
 function MovementsWithPreferences() {
   const { state, retry } = usePreferences()
-  if (state.status === 'loading') return <Pending state={state} retry={retry} loading="Cargando tus movimientos…" />
+  if (state.status === 'loading') return <Pending state={state} retry={retry} loading={t('Cargando tus movimientos…')} />
   return <MovementsView view="all" preferences={state.status === 'ready' ? state.value : INITIAL_PREFERENCES} />
 }
 
