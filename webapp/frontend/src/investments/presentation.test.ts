@@ -71,6 +71,15 @@ describe('tradeNotice', () => {
     )
   })
 
+  it('names the commission, which the Account pays apart from the trade', () => {
+    expect(tradeNotice('created', trade({ units: '1.00000000', cashAmount: '141.00', commission: '1.00' }), asset, account)).toBe(
+      'Compraste 1 unidad de AAPL por $141.00 más $1.00 de comisión. Saldo de Bróker: $800.00.',
+    )
+    expect(tradeNotice('deleted', trade({ type: 'sell', commission: '2.25' }), asset, undefined)).toBe(
+      'Eliminaste la venta de 2 unidades de AAPL por $200.00 menos $2.25 de comisión.',
+    )
+  })
+
   it('leaves the Balance out when the Account is not known', () => {
     expect(tradeNotice('deleted', trade({}), asset, undefined)).toBe(
       'Eliminaste la compra de 2 unidades de AAPL por $200.00.',

@@ -12,7 +12,7 @@ import { announceMovementsRevision } from '../movements/revision'
 export function useAfterTradeChange() {
   const navigate = useNavigateWithNotice()
   return useCallback(
-    async (change: TradeChange, trade: Pick<Trade, 'type' | 'units' | 'cashAmount' | 'accountId'>, asset: Pick<Asset, 'symbol'>) => {
+    async (change: TradeChange, trade: Pick<Trade, 'type' | 'units' | 'cashAmount' | 'commission' | 'accountId'>, asset: Pick<Asset, 'symbol'>) => {
       const account = await currentAccount(trade.accountId)
       const state: ScreenNotice = { notice: tradeNotice(change, trade, asset, account) }
       announceMovementsRevision()

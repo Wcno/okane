@@ -113,14 +113,23 @@ export const nouns: Record<TradeKind, string> = { buy: t('compra'), sell: t('ven
  */
 export function tradeNotice(
   change: TradeChange,
-  trade: Pick<Trade, 'type' | 'units' | 'cashAmount'>,
+  trade: Pick<Trade, 'type' | 'units' | 'cashAmount' | 'commission'>,
   asset: Pick<Asset, 'symbol'>,
   account: { name: string; balance: string } | undefined,
 ): string {
+  const price = formatMoney(trade.cashAmount)
+  const commission = formatMoney(trade.commission)
+  // The commission moves cash too: without it the notice would not match the Balance.
+  const cashAmount =
+    trade.commission === '0.00'
+      ? price
+      : trade.type === 'sell'
+        ? t('{price} menos {commission} de comisión', { price, commission })
+        : t('{price} más {commission} de comisión', { price, commission })
   const amount =
     trade.units === null
-      ? t('{symbol} por {cashAmount}', { symbol: asset.symbol, cashAmount: formatMoney(trade.cashAmount) })
-      : t('{units} de {symbol} por {cashAmount}', { units: unitsPhrase(trade.units), symbol: asset.symbol, cashAmount: formatMoney(trade.cashAmount) })
+      ? t('{symbol} por {cashAmount}', { symbol: asset.symbol, cashAmount })
+      : t('{units} de {symbol} por {cashAmount}', { units: unitsPhrase(trade.units), symbol: asset.symbol, cashAmount })
   const created = { buy: t('Compraste'), sell: t('Vendiste'), dividend: t('Registraste el dividendo de') }[trade.type]
   const changed: Record<TradeKind, string> = {
     buy: t('la compra de {amount}', { amount }),

@@ -1691,6 +1691,15 @@ class CommissionTests(TransactionsApiTestCase):
         [position] = self.positions()["results"]
         self.assertEqual(position["cost"], "100.00")
 
+    def test_a_sale_commission_larger_than_the_sale_lowers_the_balance(self):
+        account = self.bourse(opening_balance="1000.00")
+        asset = self.asset()
+        self.bought(account, asset, "2", "100", date="2026-03-10")
+
+        sale = self.sold(account, asset, "1", "0.50", commission="2.00", date="2026-04-10")
+
+        self.assertEqual(sale["account_balance"], "798.50")
+
     def test_the_commission_is_optional_and_zero_by_default(self):
         account = self.bourse(opening_balance="1000.00")
 

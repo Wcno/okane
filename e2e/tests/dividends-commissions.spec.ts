@@ -39,7 +39,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await expectScreenQuality(page, `buy-with-commission-${colorScheme}`)
     await submit(page, 'Registrar compra').click()
     await expect(page.getByRole('status').filter({ hasText: 'Compraste' })).toHaveText(
-      'Compraste 2 unidades de AAPL por $200.00. Saldo de Bróker: $798.50.',
+      'Compraste 2 unidades de AAPL por $200.00 más $1.50 de comisión. Saldo de Bróker: $798.50.',
     )
     await expect(page.getByRole('listitem').filter({ hasText: 'AAPL' })).toContainText('costo promedio $100.75')
 
