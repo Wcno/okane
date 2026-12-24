@@ -1,6 +1,7 @@
 import type { Account } from '../accounts/api'
 import { parsePositiveAmount } from '../lib/amount'
-import { formatDay, isCalendarDay } from '../lib/dates'
+import { formatDay, isCalendarDay, lastDayOfMonth, todayInPanama } from '../lib/dates'
+import { monthOf, shiftMonth } from '../lib/months'
 import {
   AMOUNT_INVALID,
   AMOUNT_TOO_LARGE,
@@ -31,25 +32,59 @@ export interface RecurringPaymentDraft {
 
 const DAY_OF_MONTH = /^\d{1,2}$/
 
+/** The day of the month typed, or null while it is not one from 1 to 31. */
+function typedDay(text: string): number | null {
+  const day = DAY_OF_MONTH.test(text.trim()) ? Number(text.trim()) : 0
+  return day >= 1 && day <= 31 ? day : null
+}
+
+const MAX_MONTHS_BACK = 12
+
+/** The first day a rule may start on: every month since then gets a reservation, so an older one is a slip. */
+export const earliestStart = (today = todayInPanama()) => `${shiftMonth(monthOf(today), -MAX_MONTHS_BACK)}-01`
+
+/** How many reservations a new rule creates at once, this month's included; 0 while the draft cannot be saved. */
+export function reservationsUntilNow(draft: Pick<RecurringPaymentDraft, 'dayOfMonth' | 'startDate'>): number {
+  const day = typedDay(draft.dayOfMonth)
+  const thisMonth = monthOf(todayInPanama())
+  if (day === null || !isCalendarDay(draft.startDate) || draft.startDate < earliestStart()) return 0
+  let count = 0
+  for (let month = monthOf(draft.startDate); month <= thisMonth; month = shiftMonth(month, 1)) {
+    const last = lastDayOfMonth(month)
+    const due = `${month}-${String(day).padStart(2, '0')}`
+    if ((due < last ? due : last) >= draft.startDate) count += 1
+  }
+  return count
+}
+
 /**
  * Checks what the browser can know before sending; api-service has the last
- * word. `accounts` are the ones the rule may name. A rule may start in the future.
+ * word. `accounts` are the ones the rule may name. A rule may start in the future,
+ * and keep the `currentStart` it already had however old it is.
  */
 export function validateRecurringPayment(
   draft: RecurringPaymentDraft,
-  context: { accounts: Account[] },
+  context: { accounts: Account[]; currentStart?: string },
 ): Validated<RecurringPaymentInput, RecurringPaymentField> {
   const errors: Partial<Record<RecurringPaymentField, string[]>> = {}
   const parsed = parsePositiveAmount(draft.amount)
   const description = draft.description.trim()
   const account = context.accounts.find((candidate) => candidate.id === draft.accountId)
-  const day = DAY_OF_MONTH.test(draft.dayOfMonth.trim()) ? Number(draft.dayOfMonth.trim()) : null
+  const day = typedDay(draft.dayOfMonth)
 
   if ('error' in parsed) errors.amount = [parsed.error === 'too-large' ? AMOUNT_TOO_LARGE : AMOUNT_INVALID]
   if (draft.categoryId === null) errors.categoryId = [t('Elige la Categoría del pago.')]
   if (account === undefined) errors.accountId = [t('Elige la Cuenta de la que sale el pago.')]
-  if (day === null || day < 1 || day > 31) errors.dayOfMonth = [t('Escribe un día del mes entre 1 y 31.')]
+  if (day === null) errors.dayOfMonth = [t('Escribe un día del mes entre 1 y 31.')]
   if (!isCalendarDay(draft.startDate)) errors.startDate = [t('Elige desde qué fecha se reserva el pago.')]
+  else if (draft.startDate !== context.currentStart && draft.startDate < earliestStart()) {
+    errors.startDate = [
+      t('Un pago recurrente puede empezar hasta {months} meses atrás. Elige una fecha desde el {earliest}.', {
+        months: MAX_MONTHS_BACK,
+        earliest: formatDay(earliestStart()),
+      }),
+    ]
+  }
   if (description.length > DESCRIPTION_MAX_LENGTH) errors.description = [DESCRIPTION_TOO_LONG]
 
   if (

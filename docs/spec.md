@@ -135,7 +135,7 @@ El vocabulario es el de `GLOSSARY.md`. Los 63 casos de uso, con sus rutas y endp
 
 ### Movimientos, Configuración e integraciones
 
-65. Como Usuario, quiero cancelar una Ocurrencia de pago pendiente y liberar su reserva sin crear un Gasto.
+65. Como Usuario, quiero cancelar una Ocurrencia de pago pendiente y liberar su reserva sin crear un Gasto, o cancelar de una vez todas las pendientes de una regla creada por error.
 66. Como Usuario, quiero consultar Ingresos, Gastos, Transferencias, compras, ventas y Dividendos en una sola vista.
 67. Como Usuario, quiero filtrar esa vista por tipo, Cuenta y período, viendo cada Transferencia una sola vez.
 68. Como Usuario, quiero guardar mis filtros y agrupación preferidos para recuperar mi forma de consultar los datos.
@@ -191,7 +191,7 @@ El vocabulario es el de `GLOSSARY.md`. Los 63 casos de uso, con sus rutas y endp
 
 **Comportamiento**
 
-- Cada regla reserva una ocurrencia única por mes, sin crear Gastos ni modificar Saldos. Las consultas recuperan reservas desde el inicio de la regla hasta el cierre del mes actual. Solo confirmar crea el Gasto y libera la reserva atómicamente; cancelar libera sin Gasto. Las pendientes vencidas siguen comprometidas al cambiar de mes. Editar la regla afecta solo ocurrencias aún no materializadas; eliminarla detiene las futuras y conserva las existentes. Los estados y fechas permiten reconstruir cortes históricos según los [contratos](contratos.md).
+- Cada regla reserva una ocurrencia única por mes, sin crear Gastos ni modificar Saldos. Las consultas recuperan reservas desde el inicio de la regla, que puede estar hasta 12 meses atrás, hasta el cierre del mes actual. Solo confirmar crea el Gasto y libera la reserva atómicamente; cancelar libera sin Gasto. Las pendientes vencidas siguen comprometidas al cambiar de mes. Editar la regla afecta solo ocurrencias aún no materializadas; eliminarla detiene las futuras y conserva las existentes. Los estados y fechas permiten reconstruir cortes históricos según los [contratos](contratos.md).
 - El mes actual se inicializa una vez por Usuario; si no tiene Presupuestos, copia los del mes calendario anterior, excepto los de Categorías archivadas. La marca de inicialización se conserva aunque se borren todos los Presupuestos.
 - Cada Usuario parte de una copia propia del catálogo inicial de dieciséis Categorías y puede crear más, eligiendo para cada una su nombre y su icono.
 - Cada Usuario tiene sus propias Fuentes de ingreso. Parte de un catálogo inicial (Salario, Trabajo independiente, Intereses y Otros ingresos) y puede crear, renombrar, archivar y eliminar Fuentes, igual que las Categorías. Una Fuente con Ingresos se archiva en lugar de borrarse.
@@ -279,6 +279,7 @@ La CI ejecuta las pruebas de cada servicio en cada PR.
 - Metas de ahorro, importación de archivos del banco y alertas por correo.
 - Rendimiento ajustado por tiempo; se usa el rendimiento simple sobre el Aporte neto.
 - Pagos recurrentes con frecuencia distinta de la mensual.
+- Ingresos recurrentes: cada Ingreso se registra cuando llega.
 - Verificación del correo al registrarse.
 - Despliegue en un servidor: se decide después de la entrega.
 - Selector manual de tema claro u oscuro; sigue al sistema.

@@ -61,6 +61,7 @@ urlpatterns = [
     path("api/budgets/<int:budget_id>", budgets.budget_detail),
     path("api/recurring-payments", recurring_payments.rule_collection),
     path("api/recurring-payments/<int:rule_id>", recurring_payments.rule_detail),
+    path("api/recurring-payments/<int:rule_id>/cancel-pending", recurring_payments.rule_cancel_pending),
     path(
         "api/recurring-payments/occurrences/<int:occurrence_id>",
         recurring_payments.occurrence_detail,

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { RecurringPayment, RecurringPaymentOccurrence } from './api'
-import { cancelledNotice, confirmedNotice, ruleNotice } from './notices'
-import { allOccurrences, describeRule, dueText, resolved, ruleTitle, unresolved } from './presentation'
+import { cancelledNotice, cancelledPendingNotice, confirmedNotice, ruleNotice } from './notices'
+import { allOccurrences, describePending, describeRule, dueText, resolved, ruleTitle, unresolved } from './presentation'
 
 const occurrence = (id: number, dueDate: string, status: RecurringPaymentOccurrence['status']): RecurringPaymentOccurrence => ({
   id,
@@ -88,5 +88,31 @@ describe('notices', () => {
 
   it('says a cancellation registered no Expense', () => {
     expect(cancelledNotice('Alquiler', '100.00')).toContain('no se registró ningún gasto')
+  })
+})
+
+describe('cancelling every pending reservation of a rule', () => {
+  it('says how many there are, from when to when and what they add up to', () => {
+    const pending = describePending(
+      rule({
+        occurrences: [
+          occurrence(3, '2026-12-05', 'pending'),
+          occurrence(1, '2026-10-05', 'overdue'),
+          occurrence(2, '2026-11-05', 'overdue'),
+          occurrence(4, '2026-09-05', 'confirmed'),
+        ],
+      }),
+    )
+
+    expect(pending).toEqual({ count: 3, total: '300.00', span: 'Del 5 oct 2026 al 5 dic 2026' })
+  })
+
+  it('counts what was cancelled in the notice', () => {
+    expect(cancelledPendingNotice('Alquiler', 13)).toBe(
+      'Cancelaste 13 reservas de Alquiler. Su dinero quedó libre y no se registró ningún gasto.',
+    )
+    expect(cancelledPendingNotice('Alquiler', 1)).toBe(
+      'Cancelaste 1 reserva de Alquiler. Su dinero quedó libre y no se registró ningún gasto.',
+    )
   })
 })

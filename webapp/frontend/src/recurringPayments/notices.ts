@@ -31,3 +31,9 @@ export function confirmedNotice(
 /** "Cancelaste Alquiler. La reserva de $100.00 quedó libre y no se registró ningún gasto." */
 export const cancelledNotice = (title: string, amount: string) =>
   t('Cancelaste {title}. La reserva de {amount} quedó libre y no se registró ningún gasto.', { title, amount: formatMoney(amount) })
+
+/** "Cancelaste 13 reservas de Alquiler. Su dinero quedó libre y no se registró ningún gasto." */
+export const cancelledPendingNotice = (title: string, count: number) =>
+  count === 1
+    ? t('Cancelaste 1 reserva de {title}. Su dinero quedó libre y no se registró ningún gasto.', { title })
+    : t('Cancelaste {count} reservas de {title}. Su dinero quedó libre y no se registró ningún gasto.', { count, title })

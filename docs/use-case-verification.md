@@ -161,11 +161,11 @@ El segundo se usó únicamente para contrastar cierres reales.
 | # | Caso de uso | Qué se prueba | Vía | Pruebas |
 |---|---|---|---|---|
 | 37 | Consultar pagos recurrentes | Reglas y reservas, reservas de meses anteriores pendientes en orden y carga con fallo y reintento | Navegador y Simulada | [recurring-payments](../e2e/tests/recurring-payments.spec.ts) `rules lifecycle`, `reservations from earlier months stay pending, oldest first`, `the list shows loading, explains a failure and recovers on retry` |
-| 38 | Crear pago recurrente | Creación y errores sin perder lo escrito | Navegador | [recurring-payments](../e2e/tests/recurring-payments.spec.ts) `rules lifecycle`, `creating a rule shows what is wrong without losing what was typed` |
+| 38 | Crear pago recurrente | Creación, errores sin perder lo escrito y rechazo de un inicio de hace más de 12 meses | Navegador | [recurring-payments](../e2e/tests/recurring-payments.spec.ts) `rules lifecycle`, `creating a rule shows what is wrong without losing what was typed`, `a start more than twelve months back is refused` |
 | 39 | Editar pago recurrente | Edición de la regla | Navegador | [recurring-payments](../e2e/tests/recurring-payments.spec.ts) `rules lifecycle` |
 | 40 | Eliminar pago recurrente | Borrado de la regla que conserva la reserva ya creada | Navegador | [recurring-payments](../e2e/tests/recurring-payments.spec.ts) `rules lifecycle` |
 | 41 | Confirmar ocurrencia de pago | Confirmación que crea el Gasto con su origen, fecha inválida, reserva ya resuelta y confirmación desde el Panel sin descontar dos veces | Navegador | [recurring-payments](../e2e/tests/recurring-payments.spec.ts) `confirming and cancelling reservations`, `confirming rejects a bad date and keeps what was typed; a resolved reservation says so`. [dashboard](../e2e/tests/dashboard.spec.ts) `confirming an overdue payment from the Panel moves its money once` |
-| 42 | Cancelar ocurrencia de pago | Cancelación sin Gasto y reserva ya resuelta | Navegador | [recurring-payments](../e2e/tests/recurring-payments.spec.ts) `confirming and cancelling reservations`, `confirming rejects a bad date and keeps what was typed; a resolved reservation says so` |
+| 42 | Cancelar ocurrencia de pago | Cancelación sin Gasto, de una o de todas las pendientes de una regla, y reserva ya resuelta | Navegador | [recurring-payments](../e2e/tests/recurring-payments.spec.ts) `confirming and cancelling reservations`, `every reservation of a rule created by mistake is cancelled at once`, `confirming rejects a bad date and keeps what was typed; a resolved reservation says so` |
 
 ## Panel
 

@@ -1,4 +1,5 @@
-import { Repeat } from 'lucide-react'
+import { ListX, Repeat } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import type { Account } from '../accounts/api'
 import { useAccounts } from '../accounts/useAccounts'
 import { CategoryChip } from '../components/expenses/CategoryChip'
@@ -14,10 +15,12 @@ import {
   NEEDS_AN_ACCOUNT_FOR_RULES,
   STATUS_LABELS,
   allOccurrences,
+  describePending,
   describeRule,
   occurrenceTitle,
   dueText,
   resolved,
+  ruleTitle,
   unresolved,
 } from '../recurringPayments/presentation'
 import { t } from '../i18n/t'
@@ -79,6 +82,8 @@ function Rules({ rules, accounts }: { rules: RecurringPayment[]; accounts: Accou
   const active = rules.filter((rule) => rule.status === 'active')
   const toConfirm = unresolved(occurrences)
   const answered = resolved(occurrences)
+  // One reservation has its own row; several of one rule can be released together.
+  const piledUp = rules.filter((rule) => describePending(rule).count > 1)
 
   return (
     <div className="max-w-[44rem] space-y-4 lg:space-y-5">
@@ -95,6 +100,22 @@ function Rules({ rules, accounts }: { rules: RecurringPayment[]; accounts: Accou
               <PendingRow key={occurrence.id} occurrence={occurrence} names={lookup} />
             ))}
           </ul>
+          {piledUp.length > 0 && (
+            <div className="flex flex-col items-start border-t border-line pt-3">
+              {piledUp.map((rule) => (
+                <Link
+                  key={rule.id}
+                  to={`/recurring-payments/${rule.id}/cancel-pending`}
+                  className="-ml-3 inline-flex min-h-[44px] items-center gap-2 rounded-2xl px-3 py-2 text-[0.95rem] font-semibold text-critical transition-colors duration-150 hover:bg-critical/10"
+                >
+                  <ListX size={17} aria-hidden="true" className="shrink-0" />
+                  <span className="min-w-0 break-words">
+                    {t('Cancelar las {count} reservas de {title}', { count: describePending(rule).count, title: ruleTitle(rule) })}
+                  </span>
+                </Link>
+              ))}
+            </div>
+          )}
         </section>
       )}
 

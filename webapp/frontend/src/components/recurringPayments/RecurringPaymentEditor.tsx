@@ -3,7 +3,12 @@ import type { Account } from '../../accounts/api'
 import type { Outcome } from '../../lib/http'
 import { useRecordForm } from '../../lib/useRecordForm'
 import type { RecurringPayment, RecurringPaymentField, RecurringPaymentInput } from '../../recurringPayments/api'
-import { validateRecurringPayment, type RecurringPaymentDraft } from '../../recurringPayments/form'
+import {
+  earliestStart,
+  reservationsUntilNow,
+  validateRecurringPayment,
+  type RecurringPaymentDraft,
+} from '../../recurringPayments/form'
 import { CategoryField } from '../record/CategoryField'
 import { borderClassName, fieldClassName } from '../record/fieldStyles'
 import { AmountField, DescriptionField, FieldError } from '../record/RecordFields'
@@ -20,6 +25,7 @@ export function RecurringPaymentEditor({
   submitLabel,
   submittingLabel,
   accountNote,
+  isNew = false,
   children,
 }: {
   idPrefix: string
@@ -30,16 +36,19 @@ export function RecurringPaymentEditor({
   submitLabel: string
   submittingLabel: string
   accountNote?: string
+  /** A new rule creates a reservation for each month since its start; a corrected one leaves the past alone. */
+  isNew?: boolean
   /** Extra content below the buttons, such as the way to the delete screen. */
   children?: ReactNode
 }) {
   const { form, draft, change, errors, isSubmitting, submit } = useRecordForm({
     initial,
-    validate: (current) => validateRecurringPayment(current, { accounts }),
+    validate: (current) => validateRecurringPayment(current, { accounts, currentStart: isNew ? undefined : initial.startDate }),
     dateDependsOn: ['accountId'],
     save,
     onSaved,
   })
+  const reservations = isNew ? reservationsUntilNow(draft) : 0
   const id = (name: string) => `${idPrefix}-${name}`
   const accountDescribedBy = [errors.accountId ? id('account-error') : undefined, accountNote ? id('account-note') : undefined]
     .filter(Boolean)
@@ -104,6 +113,7 @@ export function RecurringPaymentEditor({
                 aria-describedby={[id('day-hint'), errors.dayOfMonth ? id('day-error') : undefined].filter(Boolean).join(' ')}
                 className={`${fieldClassName} ${borderClassName(Boolean(errors.dayOfMonth))} mt-1.5`}
               />
+              <FieldError id={id('day-error')} errors={errors.dayOfMonth} />
             </div>
             <div className="min-w-0">
               <label htmlFor={id('start')} className="text-[0.9rem] font-medium text-ink-2">
@@ -113,18 +123,23 @@ export function RecurringPaymentEditor({
                 id={id('start')}
                 type="date"
                 value={draft.startDate}
+                min={!isNew && initial.startDate < earliestStart() ? initial.startDate : earliestStart()}
                 onChange={(event) => change({ startDate: event.target.value })}
                 aria-invalid={Boolean(errors.startDate)}
                 aria-describedby={errors.startDate ? id('start-error') : undefined}
                 className={`${fieldClassName} ${borderClassName(Boolean(errors.startDate))} mt-1.5`}
               />
+              <FieldError id={id('start-error')} errors={errors.startDate} />
             </div>
           </div>
           <p id={id('day-hint')} className="-mt-2 text-[0.87rem] text-ink-3">
             {t('Si el mes no tiene ese día, vence el último. Cada mes se reserva el dinero hasta que confirmes el pago.')}
           </p>
-          <FieldError id={id('day-error')} errors={errors.dayOfMonth} />
-          <FieldError id={id('start-error')} errors={errors.startDate} />
+          {/* Always in the page, so a screen reader hears the count when it appears or changes. */}
+          <p role="status" className={reservations > 1 ? '-mt-2 text-[0.9rem] font-medium text-ink-2' : 'sr-only'}>
+            {reservations > 1 &&
+              t('Se crearán {count} reservas: una por cada mes desde esa fecha, incluido este.', { count: reservations })}
+          </p>
 
           <DescriptionField
             idPrefix={idPrefix}

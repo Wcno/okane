@@ -154,6 +154,43 @@ class CreateRuleTests(RecurringPaymentApiTestCase):
         )
 
 
+class StartDateLimitTests(RecurringPaymentApiTestCase):
+    """A slip in the year must not fill the ledger with reservations nobody made."""
+
+    def test_a_start_more_than_twelve_months_back_creates_no_rule_and_no_reservation(self):
+        account = self.account()
+
+        for start in ("2025-10-31", "2006-12-01", "0001-01-01"):
+            with self.subTest(start=start):
+                response = self.create_rule(account, start_date=start)
+
+                self.assert_rejected(response, "start_date")
+                self.assertIn("1 nov 2025", response.json()["errors"]["start_date"][0])
+        self.assertEqual(RecurringPayment.objects.count(), 0)
+        self.assertEqual(RecurringPaymentOccurrence.objects.count(), 0)
+
+    def test_the_whole_month_twelve_months_back_is_accepted(self):
+        created = self.rule(self.account(), start_date="2025-11-01", day_of_month=5)
+
+        self.assertEqual(len(created["occurrences"]), 13)
+
+    def test_a_rule_that_already_starts_earlier_is_edited_without_changing_its_date(self):
+        account = self.account()
+        rule = self.rule(account)
+        RecurringPayment.objects.filter(pk=rule["id"]).update(start_date=day("2020-03-01"))
+        body = {
+            "amount": "250.00", "category_id": self.FOOD, "account_id": account["id"],
+            "day_of_month": 10, "start_date": "2020-03-01",
+        }
+
+        kept = self.call("PUT", f"{RULES}/{rule['id']}", body)
+        moved = self.call("PUT", f"{RULES}/{rule['id']}", {**body, "start_date": "2020-04-01"})
+
+        self.assertEqual(kept.status_code, 200, kept.content)
+        self.assertEqual(kept.json()["amount"], "250.00")
+        self.assert_rejected(moved, "start_date")
+
+
 class MaterializationTests(RecurringPaymentApiTestCase):
     def test_day_31_becomes_the_last_day_of_shorter_months(self):
         account = self.account(opening_date="2026-01-01")
@@ -504,6 +541,55 @@ class CancelTests(RecurringPaymentApiTestCase):
 
         self.assertEqual(self.confirm(occurrence).status_code, 409)
         self.assertEqual(Expense.objects.count(), 0)
+
+
+class CancelPendingTests(RecurringPaymentApiTestCase):
+    def cancel_pending(self, rule, user=1):
+        return self.call("POST", f"{RULES}/{rule['id']}/cancel-pending", user=user)
+
+    def test_every_pending_reservation_of_the_rule_is_cancelled_at_once(self):
+        account = self.account(opening_date="2026-08-01")
+        rule = self.rule(account, start_date="2026-08-01", day_of_month=20)
+        other = self.rule(account, description="Internet")
+        paid = min(rule["occurrences"], key=lambda item: item["due_date"])
+        self.assertEqual(self.confirm(paid).status_code, 200)
+
+        response = self.cancel_pending(rule)
+
+        self.assertEqual((response.status_code, response.json()), (200, {"cancelled": 3}))
+        cancelled = RecurringPaymentOccurrence.objects.filter(recurring_payment_id=rule["id"], status="cancelled")
+        self.assertEqual({item.resolved_on for item in cancelled}, {expense_tests.TODAY})
+        self.assertFalse(cancelled.filter(resolved_at=None).exists())
+        self.assertEqual(RecurringPaymentOccurrence.objects.get(pk=paid["id"]).status, "confirmed")
+        self.assertEqual(Expense.objects.count(), 1)
+        # Only the reservation of the other rule is left.
+        self.assertEqual(self.committed("2026-11-01"), Decimal("100.00"))
+        self.assertEqual(
+            [item["status"] for item in self.occurrences() if item["recurring_payment_id"] == other["id"]], ["pending"]
+        )
+
+    def test_a_deleted_rule_leaves_the_list_once_its_reservations_are_cancelled(self):
+        rule = self.rule(self.account(), start_date="2025-11-01")
+        self.call("DELETE", f"{RULES}/{rule['id']}")
+
+        self.assertEqual(self.cancel_pending(rule).json(), {"cancelled": 13})
+
+        self.assertEqual(self.rules(), [])
+
+    def test_cancelling_again_changes_nothing(self):
+        rule = self.rule(self.account())
+        self.cancel_pending(rule)
+
+        again = self.cancel_pending(rule)
+
+        self.assertEqual((again.status_code, again.json()), (200, {"cancelled": 0}))
+
+    def test_the_rule_of_another_user_and_an_unknown_one_are_not_found(self):
+        rule = self.rule(self.account())
+
+        self.assertEqual(self.cancel_pending(rule, user=2).status_code, 404)
+        self.assertEqual(self.cancel_pending({"id": 999999}).status_code, 404)
+        self.assertEqual(self.committed("2026-11-01"), Decimal("100.00"))
 
 
 class CommittedAtACutoffTests(RecurringPaymentApiTestCase):

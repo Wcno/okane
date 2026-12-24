@@ -178,3 +178,21 @@ def occurrence_cancel(request, occurrence_id):
         occurrence.resolved_at = timezone.now()
         occurrence.save()
     return Response(represent_occurrence(occurrence))
+
+
+@api_view(["POST"])
+@transaction.atomic
+def rule_cancel_pending(request, rule_id):
+    """Cancel every pending occurrence of a rule at once, also of a deleted one.
+
+    It undoes a rule created by mistake. Nothing is materialized first, so only
+    what already existed is cancelled. The update skips an occurrence that a
+    concurrent request resolves.
+    """
+    rule = RecurringPayment.objects.filter(user_id=request.okane_user_id, pk=rule_id).first()
+    if rule is None:
+        raise NotFound
+    cancelled = rule.occurrences.filter(status=Status.PENDING).update(
+        status=Status.CANCELLED, resolved_on=clock.today(), resolved_at=timezone.now()
+    )
+    return Response({"cancelled": cancelled})

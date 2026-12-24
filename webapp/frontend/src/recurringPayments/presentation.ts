@@ -1,5 +1,6 @@
 import { categoryById } from '../categories/catalog'
 import { formatDay, todayInPanama } from '../lib/dates'
+import { sumAmounts } from '../lib/decimal'
 import type { RecurringPayment, RecurringPaymentOccurrence } from './api'
 import { t } from '../i18n/t'
 
@@ -32,6 +33,18 @@ export function resolved(occurrences: RecurringPaymentOccurrence[]): RecurringPa
   return occurrences
     .filter((occurrence) => occurrence.status === 'confirmed' || occurrence.status === 'cancelled')
     .sort((a, b) => b.dueDate.localeCompare(a.dueDate) || b.id - a.id)
+}
+
+/** What cancelling every pending reservation of a rule releases: how many, how much and between which due days. */
+export function describePending(rule: RecurringPayment) {
+  const pending = unresolved(rule.occurrences)
+  const first = pending.at(0)
+  const last = pending.at(-1)
+  return {
+    count: pending.length,
+    total: sumAmounts(pending.map((occurrence) => occurrence.amount)),
+    span: first && last ? t('Del {first} al {last}', { first: formatDay(first.dueDate), last: formatDay(last.dueDate) }) : '',
+  }
 }
 
 /** Every occurrence of every rule, each once. */
