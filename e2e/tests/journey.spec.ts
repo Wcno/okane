@@ -28,7 +28,7 @@ const rows = (page: Page) => page.getByRole('main').getByRole('listitem')
 async function registerExpenseFromPanel(page: Page, amount: string) {
   await page.getByRole('button', { name: 'Registrar gasto' }).click()
   const sheet = page.getByRole('dialog', { name: 'Registrar gasto' })
-  await sheet.getByLabel('Monto').fill(amount)
+  await sheet.getByLabel('Monto', { exact: true }).fill(amount)
   await sheet.getByText('Alimentación', { exact: true }).click()
   await sheet.getByRole('button', { name: /Registrar gasto/ }).click()
   await expect(sheet).toBeHidden()
@@ -62,7 +62,7 @@ test('a User walks the whole product and stays alone in it', async ({ page, brow
 
   // Income and Expense move Disponible.
   await page.goto('/incomes/create')
-  await page.getByLabel('Monto').fill('500')
+  await page.getByLabel('Monto', { exact: true }).fill('500')
   await page.getByLabel('Descripción').fill('Salario')
   await page.getByRole('main').getByRole('button', { name: 'Registrar ingreso' }).click()
   await expect(page).toHaveURL(/\/incomes$/)

@@ -1,6 +1,7 @@
 import { deferredScreen } from './components/screen/deferredScreen'
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { GuestOnly, RequireSession, SessionGate } from './auth/routes'
+import { useAmountsHidden } from './lib/amountVisibility'
 import { AppShell } from './components/AppShell'
 import { AccountCreate } from './pages/AccountCreate'
 import { AccountDelete } from './pages/AccountDelete'
@@ -70,6 +71,9 @@ const Settings = deferredScreen(async () => (await settings()).Settings)
 const UserDelete = deferredScreen(async () => (await settings()).UserDelete)
 
 export default function App() {
+  // Plain functions format the amounts all over the screens. Subscribing here renders every
+  // screen again when the choice changes, without losing the state of any of them.
+  useAmountsHidden()
   return (
     <Routes>
       <Route element={<SessionGate />}>

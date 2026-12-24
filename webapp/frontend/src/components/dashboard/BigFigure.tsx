@@ -1,8 +1,10 @@
+import { amountsHidden } from '../../lib/amountVisibility'
 import { formatMoney, moneyColor, moneyParts } from '../../lib/money'
 
 /** The dominant figure of a card (`secondary` for a supporting one); a screen reader gets the whole amount as plain text. */
 export function BigFigure({ amount, secondary = false }: { amount: string; secondary?: boolean }) {
-  const { sign, integer, cents } = moneyParts(amount)
+  const hidden = amountsHidden()
+  const { sign, integer, cents } = hidden ? { sign: '', integer: '••••', cents: '' } : moneyParts(amount)
   const color = moneyColor(amount)
   return (
     <p
@@ -10,7 +12,7 @@ export function BigFigure({ amount, secondary = false }: { amount: string; secon
         secondary ? 'text-[2.2rem] lg:text-[2.6rem]' : 'text-[3.2rem] lg:text-[4.25rem]'
       }`}
     >
-      <span className="sr-only">{formatMoney(amount)}</span>
+      <span className="sr-only">{hidden ? 'Monto oculto' : formatMoney(amount)}</span>
       <span
         aria-hidden="true"
         className={color}
@@ -19,7 +21,9 @@ export function BigFigure({ amount, secondary = false }: { amount: string; secon
         {sign}
         <span className={`mr-0.5 text-[0.62em] font-medium ${color ? '' : 'text-ink-3'}`}>$</span>
         {integer}
-        <span className={`text-[0.5em] font-medium tracking-[-0.01em] ${color ? '' : 'text-ink-2'}`}>.{cents}</span>
+        {!hidden && (
+          <span className={`text-[0.5em] font-medium tracking-[-0.01em] ${color ? '' : 'text-ink-2'}`}>.{cents}</span>
+        )}
       </span>
     </p>
   )

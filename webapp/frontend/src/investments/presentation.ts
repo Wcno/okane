@@ -1,5 +1,6 @@
 import { netCash } from './form'
 import { formatDay } from '../lib/dates'
+import { amountsHidden, HIDDEN_AMOUNT } from '../lib/amountVisibility'
 import { formatMoney } from '../lib/money'
 import type { Asset, ReferencePrice, Trade, TradeKind, Transaction } from './api'
 
@@ -59,6 +60,7 @@ export function formatUnits(units: string): string {
 
 /** "187.35000000" as "$187.35" and "0.12345678" as "$0.12345678": at least cents, never more than the price has. */
 export function formatPrice(price: string): string {
+  if (amountsHidden()) return HIDDEN_AMOUNT
   const [whole, fraction = ''] = price.split('.')
   const decimals = fraction.replace(/0+$/, '').padEnd(2, '0')
   return `${formatMoney(`${whole}.00`).replace(/\.00$/, '')}.${decimals}`

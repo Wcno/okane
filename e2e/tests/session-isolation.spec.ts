@@ -144,7 +144,7 @@ test('the quick-expense notice of one User never reaches the next User of the ta
   await page.goto('/dashboard')
   await page.getByRole('button', { name: 'Registrar gasto' }).click()
   const sheet = page.getByRole('dialog', { name: 'Registrar gasto' })
-  await sheet.getByLabel('Monto').fill('42.17')
+  await sheet.getByLabel('Monto', { exact: true }).fill('42.17')
   await sheet.getByText('Transporte', { exact: true }).click()
   await sheet.getByRole('button', { name: /Registrar gasto/ }).click()
   const notice = page.getByRole('status').filter({ hasText: 'Gasto de $42.17 registrado.' })

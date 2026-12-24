@@ -224,7 +224,7 @@ test.describe('the Budgets of a month are never shown under another', () => {
     await page.goto('/dashboard')
     await page.getByRole('button', { name: 'Registrar gasto' }).click()
     const sheet = page.getByRole('dialog', { name: 'Registrar gasto' })
-    await sheet.getByLabel('Monto').fill('5')
+    await sheet.getByLabel('Monto', { exact: true }).fill('5')
     await sheet.getByText('Transporte', { exact: true }).click()
     await expect(sheet.getByText('Transporte no tiene Presupuesto este mes; el gasto se registra igual.')).toBeVisible()
     await sheet.getByLabel('Fecha').fill(`${previous}-15`)

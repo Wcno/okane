@@ -2,6 +2,7 @@ import { ChevronDown, Ellipsis, Plus, X } from 'lucide-react'
 import { Suspense, useEffect, useRef, useState } from 'react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
 import { useSignedInUser } from '../auth/context'
+import { maskAmountsIn } from '../lib/amountVisibility'
 import {
   bottomBarDestinations,
   canQuickRegister,
@@ -11,6 +12,7 @@ import {
   type Destination,
 } from '../navigation'
 import { useData } from '../state/context'
+import { AmountsToggle } from './AmountsToggle'
 import { CatalogGate } from './CatalogGate'
 import { ExpenseForm } from './ExpenseForm'
 import { Logo } from './Logo'
@@ -120,8 +122,9 @@ function Sidebar() {
 
   return (
     <aside className="sidebar sticky top-0 z-30 hidden h-dvh flex-col overflow-y-auto border-r border-line px-4 pb-4 pt-5 lg:flex">
-      <div className="px-3 pt-1">
+      <div className="flex items-center justify-between pl-3 pt-1">
         <Logo />
+        <AmountsToggle className="hover:bg-white/10 focus-visible:-outline-offset-2" />
       </div>
       <nav aria-label="Secciones" className="mt-8 flex-1 space-y-5 pb-6">
         <ul className="space-y-1">
@@ -271,7 +274,7 @@ function NoticeToast({ text, onDismiss }: { text: string; onDismiss: () => void 
       }}
       className="pointer-events-auto flex max-w-md items-start gap-3 rounded-2xl bg-primary py-3 pl-4 pr-2 text-[0.95rem] text-on-primary shadow-float"
     >
-      <p className="py-0.5">{text}</p>
+      <p className="py-0.5">{maskAmountsIn(text)}</p>
       <button
         type="button"
         onClick={onDismiss}
@@ -305,8 +308,9 @@ export function AppShell() {
     <div className="group/shell min-h-dvh lg:grid lg:grid-cols-[248px_minmax(0,1fr)]">
       <Sidebar />
       <div className="relative min-w-0">
-        <header className="flex h-14 items-center px-4 sm:px-6 lg:hidden">
+        <header className="flex h-14 items-center justify-between pl-4 pr-1.5 sm:pl-6 sm:pr-3.5 lg:hidden">
           <Logo />
+          <AmountsToggle className="hover:bg-surface-2" />
         </header>
         <div className="relative mx-auto w-full max-w-[1180px]">
           {showQuickRegister && (

@@ -144,7 +144,7 @@ test('an Expense registered from the Panel updates Disponible and Restante witho
 
   await openQuickForm(page)
   const sheet = page.getByRole('dialog', { name: 'Registrar gasto' })
-  await sheet.getByLabel('Monto').fill('10')
+  await sheet.getByLabel('Monto', { exact: true }).fill('10')
   await sheet.getByText('Alimentación', { exact: true }).click()
   await sheet.getByRole('button', { name: /Registrar gasto/ }).click()
   await expect(sheet).toBeHidden()
@@ -180,7 +180,7 @@ test('the monthly breakdown survives a history outage and links to the exact rec
   await worth.getByRole('link', { name: 'Gastos del mes' }).click()
   await page.getByRole('link', { name: /Cafetería.*Editar gasto/ }).click()
   await expect(page).toHaveURL(new RegExp(`/expenses/${expense.id}/edit$`))
-  await page.getByLabel('Monto').fill('20.10')
+  await page.getByLabel('Monto', { exact: true }).fill('20.10')
   await page.getByRole('button', { name: 'Guardar cambios' }).click()
   await expect(page.getByRole('status').filter({ hasText: 'Guardaste' })).toBeVisible()
   await page.goto('/dashboard')

@@ -243,6 +243,8 @@ Los bordes son siempre de 1px. No hay bordes laterales gruesos ni franjas de col
 - **Barra lateral** en carbón. Planificación y Patrimonio se abren de forma independiente y empiezan visibles. La opción actual usa un fondo marfil y texto oscuro en negrita.
 - **Barra inferior** con cuatro destinos. El botón central de registro aparece únicamente donde se puede registrar un Gasto. La sección activa lleva fondo primario bajo el icono y texto en negrita.
 
+- **Ocultar montos:** botón de icono de 44px a la derecha del logotipo, en la barra lateral y en el encabezado del teléfono. El ojo abierto los oculta y el tachado los muestra. Un monto oculto es siempre `$••••` en tinta, sin signo ni color. Las barras y las líneas de los gráficos conservan su forma.
+
 ### Medidor de Presupuesto
 
 Barra de 8px, píldora. Sobre una pista de tinta al 10%, lo gastado usa el color primario y lo Comprometido usa gris medio. Si la Categoría está excedida, la barra pasa a representar todo lo usado y la parte que sobrepasa el Presupuesto va en crítico, acompañada de la etiqueta "Excedida" y el monto del exceso.

@@ -1,6 +1,7 @@
 import { ArrowLeft, CircleCheck, Plus, type LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link, useLocation } from 'react-router-dom'
+import { maskAmountsIn } from '../../lib/amountVisibility'
 import { useDocumentTitle } from '../../lib/useDocumentTitle'
 import { canQuickRegister } from '../../navigation'
 import type { Loaded } from '../../lib/useLoaded'
@@ -139,7 +140,7 @@ export function NoticeBanner({ notice, className = '' }: { notice: string | null
       {notice && (
         <p className={`mb-4 flex items-start gap-2.5 rounded-2xl bg-good/10 p-3.5 text-[0.95rem] lg:mb-5 ${className}`}>
           <CircleCheck size={18} className="mt-0.5 shrink-0 text-good" aria-hidden="true" />
-          {notice}
+          {maskAmountsIn(notice)}
         </p>
       )}
     </div>

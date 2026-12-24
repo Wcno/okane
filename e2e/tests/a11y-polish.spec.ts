@@ -144,7 +144,7 @@ test('the quick sheet does not move when the Restante hint appears', async ({ pa
   await page.waitForTimeout(400)
   const before = await dialog.boundingBox()
 
-  await dialog.getByLabel('Monto').fill('12')
+  await dialog.getByLabel('Monto', { exact: true }).fill('12')
   await dialog.getByText('Alimentación', { exact: true }).click()
   await expect(dialog.getByText(/no tiene Presupuesto este mes/).first()).toBeVisible()
   const after = await dialog.boundingBox()
